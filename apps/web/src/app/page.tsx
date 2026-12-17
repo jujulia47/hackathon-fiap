@@ -1,0 +1,19 @@
+import { CORE_VERSION } from '@hackathon/core';
+import { messages } from '@/messages/pt-BR';
+
+export default function HomePage() {
+  return (
+    <main className="flex flex-col gap-6 p-8">
+      <h1 className="font-display text-title-xl">{messages.home.title}</h1>
+      <p className="text-body">{messages.home.description}</p>
+      <div aria-hidden="true" className="flex gap-4">
+        <div className="size-12 rounded-md bg-primary" />
+        <div className="size-12 rounded-md bg-forest" />
+        <div className="size-12 rounded-md bg-gold" />
+      </div>
+      <p className="text-caption text-ink-muted">
+        {messages.home.coreVersion} {CORE_VERSION}
+      </p>
+    </main>
+  );
+}
