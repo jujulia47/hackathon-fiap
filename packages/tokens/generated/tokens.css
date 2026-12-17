@@ -1,0 +1,276 @@
+/*
+ * Generated file, do not edit by hand.
+ * Source: packages/tokens/tokens.json. Regenerate with: npm run build --workspace @hackathon/tokens
+ */
+
+:root,
+[data-theme="light"] {
+  --surface-page: #f6eedc;
+  --surface-card: #fff9ec;
+  --surface-sunken: #efe3c8;
+  --ink: #3b2a1a;
+  --ink-muted: #6b5640;
+  --line: #d8c7a4;
+  --line-strong: #8c7556;
+  --primary: #b4532a;
+  --on-primary: #ffffff;
+  --primary-ink: #8e3f1e;
+  --forest: #2f6b4f;
+  --on-forest: #ffffff;
+  --gold: #a6781a;
+  --gold-ink: #80570f;
+  --dusk: #5b6fa8;
+  --error: #9b2c1f;
+  --focus: #1f5e8c;
+  --period-morning: #f7e3b5;
+  --period-morning-ink: #4a3510;
+  --period-afternoon: #f2c38b;
+  --period-afternoon-ink: #4a2e0c;
+  --period-evening: #d9826a;
+  --period-evening-ink: #2e120a;
+  --period-night: #2b2a4a;
+  --period-night-ink: #f3e9d2;
+  --dusk-ink: #2c3d78;
+  --forest-surface: #e3efe6;
+  --gold-surface: #f7ecd2;
+  --dusk-surface: #e8ecf7;
+  --error-surface: #f7e1dc;
+  --scrim: rgba(43, 33, 24, 0.5);
+}
+
+[data-theme="dark"] {
+  --surface-page: #151b30;
+  --surface-card: #20284a;
+  --surface-sunken: #2b3460;
+  --ink: #f3e9d2;
+  --ink-muted: #c3bfd6;
+  --line: #38416c;
+  --line-strong: #8790bb;
+  --primary: #e0855c;
+  --on-primary: #1a1420;
+  --primary-ink: #f0a07c;
+  --forest: #7cc7a0;
+  --on-forest: #151b30;
+  --gold: #e8c276;
+  --gold-ink: #e8c276;
+  --dusk: #b9c8ff;
+  --error: #ff9a88;
+  --focus: #9cc8f2;
+  --period-morning: #2b3460;
+  --period-morning-ink: #f3e9d2;
+  --period-afternoon: #3a3468;
+  --period-afternoon-ink: #f3e9d2;
+  --period-evening: #452c55;
+  --period-evening-ink: #f3e9d2;
+  --period-night: #121a3a;
+  --period-night-ink: #f6ecd9;
+  --dusk-ink: #b9c8ff;
+  --forest-surface: #1e3a33;
+  --gold-surface: #3a3320;
+  --dusk-surface: #262f55;
+  --error-surface: #3d1f24;
+  --scrim: rgba(5, 8, 20, 0.7);
+}
+
+[data-theme="contrast-light"] {
+  --surface-page: #ffffff;
+  --surface-card: #ffffff;
+  --surface-sunken: #f2f2f2;
+  --ink: #000000;
+  --ink-muted: #2b2118;
+  --line: #000000;
+  --line-strong: #000000;
+  --primary: #7a3415;
+  --on-primary: #ffffff;
+  --primary-ink: #7a3415;
+  --forest: #1e4a35;
+  --on-forest: #ffffff;
+  --gold: #8a5f12;
+  --gold-ink: #5c3e06;
+  --dusk: #2c3d78;
+  --error: #8a1a0e;
+  --focus: #003f8a;
+  --period-morning: #ffffff;
+  --period-morning-ink: #000000;
+  --period-afternoon: #ffffff;
+  --period-afternoon-ink: #000000;
+  --period-evening: #ffffff;
+  --period-evening-ink: #000000;
+  --period-night: #ffffff;
+  --period-night-ink: #000000;
+  --dusk-ink: #1c2a5c;
+  --forest-surface: #ffffff;
+  --gold-surface: #ffffff;
+  --dusk-surface: #ffffff;
+  --error-surface: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="contrast-dark"] {
+  --surface-page: #000000;
+  --surface-card: #0e0c0a;
+  --surface-sunken: #1a1a1a;
+  --ink: #ffffff;
+  --ink-muted: #f0e6d2;
+  --line: #ffffff;
+  --line-strong: #ffffff;
+  --primary: #ffb08f;
+  --on-primary: #000000;
+  --primary-ink: #ffb08f;
+  --forest: #8fe0b5;
+  --on-forest: #000000;
+  --gold: #ffd27a;
+  --gold-ink: #ffd27a;
+  --dusk: #b9c8ff;
+  --error: #ff9a88;
+  --focus: #9ccbff;
+  --period-morning: #000000;
+  --period-morning-ink: #ffffff;
+  --period-afternoon: #000000;
+  --period-afternoon-ink: #ffffff;
+  --period-evening: #000000;
+  --period-evening-ink: #ffffff;
+  --period-night: #000000;
+  --period-night-ink: #ffffff;
+  --dusk-ink: #c9d5ff;
+  --forest-surface: #000000;
+  --gold-surface: #000000;
+  --dusk-surface: #000000;
+  --error-surface: #000000;
+  --scrim: rgba(0, 0, 0, 0.85);
+}
+
+:root {
+  --font-scale: 1;
+}
+
+[data-font-scale="1"] {
+  --font-scale: 0.875;
+}
+
+[data-font-scale="2"] {
+  --font-scale: 1;
+}
+
+[data-font-scale="3"] {
+  --font-scale: 1.25;
+}
+
+[data-font-scale="4"] {
+  --font-scale: 1.5;
+}
+
+[data-font="dyslexia"] {
+  --font-display: OpenDyslexic, "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-body: OpenDyslexic, "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+:root {
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-ambient: 3000ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-ambient: 0ms;
+  }
+}
+
+[data-motion="reduced"] {
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --duration-ambient: 0ms;
+}
+
+/* Static values. Utilities point to these variables, so [data-font] can override the fonts. */
+
+@theme {
+  --color-*: initial;
+  --spacing-*: initial;
+  --radius-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --spacing-0: 0px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-12: 48px;
+  --spacing-tap-target: 48px;
+  --spacing-icon-sm: 16px;
+  --spacing-icon-md: 24px;
+  --spacing-icon-lg: 40px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --font-display: Fraunces, Georgia, "Times New Roman", serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-dyslexia: OpenDyslexic, "Atkinson Hyperlegible", system-ui, sans-serif;
+  --default-font-family: var(--font-body);
+}
+
+/*
+ * Values that depend on other variables. "inline" makes each utility read the variable where it
+ * is used, so [data-theme] and [data-font-scale] work on any element, not only on <html>.
+ */
+
+@theme inline {
+  --color-surface-page: var(--surface-page);
+  --color-surface-card: var(--surface-card);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-forest: var(--forest);
+  --color-on-forest: var(--on-forest);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-dusk: var(--dusk);
+  --color-error: var(--error);
+  --color-focus: var(--focus);
+  --color-period-morning: var(--period-morning);
+  --color-period-morning-ink: var(--period-morning-ink);
+  --color-period-afternoon: var(--period-afternoon);
+  --color-period-afternoon-ink: var(--period-afternoon-ink);
+  --color-period-evening: var(--period-evening);
+  --color-period-evening-ink: var(--period-evening-ink);
+  --color-period-night: var(--period-night);
+  --color-period-night-ink: var(--period-night-ink);
+  --color-dusk-ink: var(--dusk-ink);
+  --color-forest-surface: var(--forest-surface);
+  --color-gold-surface: var(--gold-surface);
+  --color-dusk-surface: var(--dusk-surface);
+  --color-error-surface: var(--error-surface);
+  --color-scrim: var(--scrim);
+  --text-title-xl: calc(40px * var(--font-scale));
+  --text-title-xl--line-height: calc(44px * var(--font-scale));
+  --text-title-xl--font-weight: 500;
+  --text-title-lg: calc(30px * var(--font-scale));
+  --text-title-lg--line-height: calc(36px * var(--font-scale));
+  --text-title-lg--font-weight: 500;
+  --text-title-md: calc(22px * var(--font-scale));
+  --text-title-md--line-height: calc(28px * var(--font-scale));
+  --text-title-md--font-weight: 500;
+  --text-body-lg: calc(18px * var(--font-scale));
+  --text-body-lg--line-height: calc(28px * var(--font-scale));
+  --text-body-lg--font-weight: 400;
+  --text-body: calc(16px * var(--font-scale));
+  --text-body--line-height: calc(24px * var(--font-scale));
+  --text-body--font-weight: 400;
+  --text-label: calc(15px * var(--font-scale));
+  --text-label--line-height: calc(20px * var(--font-scale));
+  --text-label--font-weight: 700;
+  --text-caption: calc(13px * var(--font-scale));
+  --text-caption--line-height: calc(18px * var(--font-scale));
+  --text-caption--font-weight: 400;
+}
