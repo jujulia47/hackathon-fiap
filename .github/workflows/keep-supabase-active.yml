@@ -1,0 +1,37 @@
+name: Keep Supabase active
+
+# ADR-003: free projects pause after a week without activity. A light query every 3 days keeps
+# production awake with room for one failed run.
+on:
+  schedule:
+    - cron: '17 9 */3 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keep-supabase-active
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Query the production database
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Set up the Supabase CLI (same version as CI)
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.7.0
+
+      # Runs over HTTPS through the Management API with the access token: no database password,
+      # no IPv6 direct connection, and a read-only transaction that changes nothing.
+      - name: Run select 1
+        run: supabase db query --remote="$SUPABASE_PROJECT_REF" --read-only 'select 1 as alive'

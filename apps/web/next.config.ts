@@ -1,5 +1,11 @@
 import type { NextConfig } from 'next';
 
+import { assertSupabaseEnv } from './src/lib/auth/env';
+
+// Next loads the .env files before this config, so this stops next dev, next build and next start
+// with a clear message instead of building pages that answer 500 at runtime.
+assertSupabaseEnv();
+
 // ADR-012. The Content-Security-Policy comes later, in its own change.
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },

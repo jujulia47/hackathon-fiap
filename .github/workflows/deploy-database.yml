@@ -1,0 +1,64 @@
+name: Deploy database
+
+# Migrations reach production only through this workflow. It runs after CI passes on a push to
+# main, or by hand from the Actions tab (main only).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One deployment at a time, never cancelled halfway: a newer run waits for the current one.
+concurrency:
+  group: deploy-database
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Push migrations and auth config
+    # workflow_run also fires for failed or cancelled CI runs and for pull requests; skip those.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    # Secrets reach the CLI only through the environment; GitHub masks their values in the log.
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Check out the commit CI tested
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up the Supabase CLI (same version as CI)
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.7.0
+
+      - name: Link the production project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
+      # Applies only the migrations missing from the remote history. --yes answers the
+      # confirmation prompt, which the CLI never reads from a pipe.
+      - name: Push new migrations
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
+
+      # Sends only the properties supabase/config.jsonc declares (auth: minimum password length 8,
+      # email confirmation off) and prints the diff before writing. --yes is the CLI's own
+      # non-interactive option for hosted changes.
+      - name: Push auth config
+        run: supabase config push --yes
