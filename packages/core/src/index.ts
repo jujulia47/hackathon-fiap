@@ -10,7 +10,7 @@ export {
   type SignUpInput,
 } from './auth/auth-repository';
 export {
-  PASSWORD_MAX_LENGTH,
+  PASSWORD_MAX_BYTES,
   PASSWORD_MIN_LENGTH,
   validatePassword,
   type PasswordContext,

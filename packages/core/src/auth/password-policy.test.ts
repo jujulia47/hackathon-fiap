@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, validatePassword } from './password-policy';
+import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH, validatePassword } from './password-policy';
 
 const context = { email: 'mariana.souza@example.com', name: 'Mariana Souza' };
 
@@ -14,9 +14,19 @@ describe('validatePassword', () => {
     expect(validatePassword('a'.repeat(PASSWORD_MIN_LENGTH))).not.toContain('too_short');
   });
 
-  it('rejects passwords longer than the maximum', () => {
-    expect(validatePassword('a'.repeat(PASSWORD_MAX_LENGTH + 1))).toContain('too_long');
-    expect(validatePassword('a'.repeat(PASSWORD_MAX_LENGTH))).not.toContain('too_long');
+  it('rejects passwords longer than 72 bytes', () => {
+    expect(validatePassword('a'.repeat(PASSWORD_MAX_BYTES))).not.toContain('too_long');
+    expect(validatePassword('a'.repeat(PASSWORD_MAX_BYTES + 1))).toContain('too_long');
+  });
+
+  it('counts an accented letter as 2 bytes', () => {
+    expect(validatePassword('é'.repeat(36))).not.toContain('too_long');
+    expect(validatePassword('é'.repeat(37))).toContain('too_long');
+  });
+
+  it('counts an emoji as 4 bytes', () => {
+    expect(validatePassword('🐱'.repeat(18))).not.toContain('too_long');
+    expect(validatePassword('🐱'.repeat(19))).toContain('too_long');
   });
 
   it('counts Unicode characters, not code units', () => {

@@ -49,7 +49,7 @@ describe('SupabaseAuthRepository', () => {
     const user = await repository.signUp({ email, password, displayName: 'Test guardian' });
     createdUserIds.push(user.id);
 
-    expect(user).toEqual({ id: expect.any(String), email });
+    expect(user).toEqual({ id: expect.any(String), email, displayName: 'Test guardian' });
     const { data } = await admin.auth.admin.getUserById(user.id);
     expect(data.user?.user_metadata.display_name).toBe('Test guardian');
   });
@@ -77,6 +77,17 @@ describe('SupabaseAuthRepository', () => {
     await expectAuthError(
       newRepository().signUp({ email, password, displayName: 'Someone else' }),
       'email_taken',
+    );
+  });
+
+  it('rejects a password over 72 bytes with weak_password', async () => {
+    await expectAuthError(
+      newRepository().signUp({
+        email: `auth-repo-long-${runId}@example.test`,
+        password: 'a'.repeat(73),
+        displayName: 'Long',
+      }),
+      'weak_password',
     );
   });
 

@@ -6,7 +6,12 @@ import {
   type SignInInput,
   type SignUpInput,
 } from '@hackathon/core';
-import { isAuthError as isSupabaseAuthError, type SupabaseClient, type User } from '@supabase/supabase-js';
+import {
+  isAuthError as isSupabaseAuthError,
+  type AuthError as SupabaseAuthError,
+  type SupabaseClient,
+  type User,
+} from '@supabase/supabase-js';
 
 // Supabase Auth error codes: https://supabase.com/docs/guides/auth/debugging/error-codes
 const ERROR_CODES: Record<string, AuthErrorCode> = {
@@ -21,18 +26,32 @@ const ERROR_CODES: Record<string, AuthErrorCode> = {
 
 const TOO_MANY_REQUESTS = 429;
 
-export function toAuthError(error: unknown): AuthError {
-  if (isSupabaseAuthError(error)) {
-    const code = (error.code && ERROR_CODES[error.code]) ||
-      (error.status === TOO_MANY_REQUESTS ? 'rate_limited' : 'unknown');
-    return new AuthError(code, { cause: error });
+// Supabase answers a password over 72 bytes (the bcrypt limit) with validation_failed.
+const PASSWORD_TOO_LONG = /longer than 72/i;
+
+function codeFor(error: SupabaseAuthError): AuthErrorCode {
+  const mapped = error.code ? ERROR_CODES[error.code] : undefined;
+  if (mapped) return mapped;
+  if (error.code === 'validation_failed' && PASSWORD_TOO_LONG.test(error.message)) {
+    return 'weak_password';
   }
+  if (error.status === TOO_MANY_REQUESTS) return 'rate_limited';
+  return 'unknown';
+}
+
+export function toAuthError(error: unknown): AuthError {
+  if (isSupabaseAuthError(error)) return new AuthError(codeFor(error), { cause: error });
   return new AuthError('unknown', { cause: error });
 }
 
 function toAuthUser(user: User): AuthUser {
   if (!user.email) throw new AuthError('unknown', { cause: new Error('User without email') });
-  return { id: user.id, email: user.email };
+  const displayName: unknown = user.user_metadata?.display_name;
+  return {
+    id: user.id,
+    email: user.email,
+    displayName: typeof displayName === 'string' && displayName.trim() ? displayName : null,
+  };
 }
 
 /** AuthRepository backed by Supabase Auth. Works with any Supabase client (browser, server or plain). */

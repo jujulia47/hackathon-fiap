@@ -1,4 +1,6 @@
 import { CORE_VERSION } from '@hackathon/core';
+import Link from 'next/link';
+import { linkClass } from '@/features/auth/components/form-styles';
 import { messages } from '@/messages/pt-BR';
 
 export default function HomePage() {
@@ -11,6 +13,14 @@ export default function HomePage() {
         <div className="size-12 rounded-md bg-forest" />
         <div className="size-12 rounded-md bg-gold" />
       </div>
+      <nav className="flex gap-4 text-body">
+        <Link href="/login" className={linkClass}>
+          {messages.home.signIn}
+        </Link>
+        <Link href="/signup" className={linkClass}>
+          {messages.home.signUp}
+        </Link>
+      </nav>
       <p className="text-caption text-ink-muted">
         {messages.home.coreVersion} {CORE_VERSION}
       </p>

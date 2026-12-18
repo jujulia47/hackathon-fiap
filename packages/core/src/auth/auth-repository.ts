@@ -3,6 +3,8 @@
 export interface AuthUser {
   id: string;
   email: string;
+  /** Name given at sign up. Null for users created without one. */
+  displayName: string | null;
 }
 
 export interface SignUpInput {
