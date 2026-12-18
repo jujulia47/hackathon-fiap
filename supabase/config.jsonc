@@ -497,5 +497,23 @@
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
+  },
+
+  // Overrides for the hosted production project. The CLI applies them when the linked project ref
+  // (from the SUPABASE_PROJECT_REF secret in the deploy-database workflow) equals project_id.
+  // The ref is not a secret: it is part of the public Supabase URL the web app ships to browsers.
+  // Local runs ignore this block and keep 127.0.0.1:3000.
+  "remotes": {
+    "production": {
+      "project_id": "qlcnvvffobbitllnthza",
+      "auth": {
+        "site_url": "https://hackathon-fiap-lac.vercel.app",
+        // The production site and every Vercel preview deployment of this project.
+        "additional_redirect_urls": [
+          "https://hackathon-fiap-lac.vercel.app/**",
+          "https://hackathon-fiap-*-jujulia47s-projects.vercel.app/**"
+        ]
+      }
+    }
   }
 }

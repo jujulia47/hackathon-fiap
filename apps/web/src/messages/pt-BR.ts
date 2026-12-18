@@ -61,4 +61,16 @@ export const messages = {
     description: 'Este é o seu painel. Em breve, a rotina da família aparece aqui.',
     signOut: 'Sair',
   },
+  errorScreen: {
+    retry: 'Tentar de novo',
+    code: (digest: string) => `Código: ${digest}`,
+    dashboard: {
+      title: 'Não deu para abrir o seu painel agora',
+      description: 'Pode ser uma instabilidade rápida. Tente de novo em instantes.',
+    },
+    global: {
+      title: 'Não deu para abrir esta página agora',
+      description: 'Pode ser uma instabilidade rápida. Tente de novo em instantes.',
+    },
+  },
 } as const;
