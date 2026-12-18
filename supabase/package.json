@@ -1,0 +1,14 @@
+{
+  "name": "@hackathon/database",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "@types/node": "^24.19.5",
+    "vitest": "^5.1.2"
+  }
+}
