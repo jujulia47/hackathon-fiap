@@ -28,6 +28,7 @@ interface TestFamily {
   guardianProfileId: string;
   childProfileId: string;
   guardianEmail: string;
+  childEmail: string;
 }
 
 const createdUserIds: string[] = [];
@@ -53,7 +54,8 @@ async function insertRow<T>(table: string, row: Record<string, unknown>): Promis
 async function createFamily(label: string): Promise<TestFamily> {
   const guardianEmail = `guardian-${label}-${runId}@example.test`;
   const guardianUserId = await createUser(guardianEmail);
-  const childUserId = await createUser(`child-${label}-${runId}@example.test`);
+  const childEmail = `child-${label}-${runId}@example.test`;
+  const childUserId = await createUser(childEmail);
 
   const family = await insertRow<{ id: string }>('families', { name: `Test family ${label}` });
   createdFamilyIds.push(family.id);
@@ -84,6 +86,7 @@ async function createFamily(label: string): Promise<TestFamily> {
     guardianProfileId: guardian.id,
     childProfileId: child.id,
     guardianEmail,
+    childEmail,
   };
 }
 
@@ -206,6 +209,27 @@ describe('guardian cannot write directly', () => {
       .update({ family_id: familyB.familyId })
       .eq('id', familyA.guardianProfileId);
     expect(moved.error?.code).toBe(PERMISSION_DENIED);
+  });
+});
+
+describe('child cannot write directly', () => {
+  it('cannot change their own display_name', async () => {
+    const childA = await signIn(familyA.childEmail);
+    const { data, error } = await childA
+      .from('profiles')
+      .update({ display_name: 'Renamed child' })
+      .eq('id', familyA.childProfileId)
+      .select('display_name');
+    // RLS hides the row from the update: no error, no row changed.
+    expect(error).toBeNull();
+    expect(data).toEqual([]);
+
+    const stored = await admin
+      .from('profiles')
+      .select('display_name')
+      .eq('id', familyA.childProfileId)
+      .single();
+    expect(stored.data?.display_name).toBe('Child a');
   });
 });
 

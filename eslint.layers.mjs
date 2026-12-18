@@ -20,6 +20,7 @@ const climbingImports = {
   message: 'Do not climb two or more folders with ../../. Use an alias (@/...) or the package name.',
 };
 
+// Apps reach Supabase only through @hackathon/infrastructure, which they may import.
 const supabaseImports = {
   regex: '^@supabase/',
   message: 'Apps do not import Supabase directly. Use @hackathon/infrastructure.',
@@ -78,6 +79,25 @@ export function tokensLayer({ files = [`src/${SOURCE_FILES}`, `scripts/${SOURCE_
           regex: '^@hackathon/(?!tokens(/|$))',
           message: 'The tokens package does not import other packages of the monorepo.',
         },
+      ]),
+    },
+  ];
+}
+
+/** packages/infrastructure: Supabase adapters for the core ports. */
+export function infrastructureLayer({ files = [`src/${SOURCE_FILES}`] } = {}) {
+  return [
+    {
+      name: 'layers/infrastructure',
+      files,
+      rules: restrict([
+        climbingImports,
+        {
+          regex: '^(react|react-dom|react-native|next|expo)(/|$)|^expo-',
+          message:
+            'The infrastructure package does not depend on a UI framework. It only uses @supabase/* and @hackathon/core.',
+        },
+        appImports('The infrastructure package does not import the apps.'),
       ]),
     },
   ];
