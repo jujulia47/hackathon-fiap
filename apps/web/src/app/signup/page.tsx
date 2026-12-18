@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AuthPage } from '@/features/auth/components/auth-page';
-import { linkClass } from '@/features/auth/components/form-styles';
+import { linkClass } from '@/components/interactive-styles';
 import { SignUpForm } from '@/features/auth/components/sign-up-form';
 import { messages } from '@/messages/pt-BR';
 

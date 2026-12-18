@@ -1,11 +1,11 @@
 'use client';
 
 import { useActionState } from 'react';
+import { primaryButtonClass } from '@/components/interactive-styles';
 import { messages } from '@/messages/pt-BR';
 import { signInAction } from '../actions';
 import { initialSignInState, type SignInField } from '../form-state';
 import { ErrorSummary } from './error-summary';
-import { submitClass } from './form-styles';
 import { PasswordField } from './password-field';
 import { summaryItems } from './summary-items';
 import { TextField } from './text-field';
@@ -39,7 +39,7 @@ export function SignInForm() {
         autoComplete="current-password"
         errors={state.fieldErrors.password}
       />
-      <button type="submit" disabled={isPending} className={submitClass}>
+      <button type="submit" disabled={isPending} className={primaryButtonClass}>
         {isPending ? text.submitting : text.submit}
       </button>
     </form>

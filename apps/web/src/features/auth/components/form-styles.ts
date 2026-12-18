@@ -1,11 +1,13 @@
-// Class names shared by the auth forms, all built from Design System tokens.
+// Class names of the auth forms, all built from Design System tokens. Buttons and links shared with
+// other features live in @/components/interactive-styles.
+
+import { focusRing } from '@/components/interactive-styles';
 // Not a generic component: the Design System components arrive in block 2.
 
 export const fieldClass = 'flex flex-col gap-2';
 export const labelClass = 'text-label text-ink';
 export const hintClass = 'text-caption text-ink-muted';
 export const errorClass = 'text-caption text-error';
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 // Field box: tap-target height, line-strong border, surface-card background, radius-sm corners.
 // The 1px border is Tailwind's default width: the Design System has no border width token yet.
@@ -25,10 +27,8 @@ export const passwordBoxClass = (invalid: boolean) =>
   'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus';
 export const passwordInputClass =
   'min-w-0 flex-1 rounded-sm bg-surface-card pl-3 pr-tap-target text-body text-ink focus-visible:outline-none';
-// Icon-only toggle: ink-muted icon that turns ink on hover, centered in its area.
+// Icon-only toggle: ink-muted icon on a rounded surface-sunken background on hover, centered in its area.
 export const passwordToggleClass =
   'absolute inset-y-0 right-0 flex w-tap-target items-center justify-center rounded-sm ' +
-  `text-ink-muted hover:text-ink ${focusRing}`;
-export const submitClass =
-  `min-h-tap-target rounded-md bg-primary px-4 text-label text-on-primary ${focusRing} disabled:opacity-60`;
-export const linkClass = `text-primary-ink underline ${focusRing}`;
+  'text-ink-muted transition duration-fast hover:bg-surface-sunken hover:text-ink reduced-motion:transition-none ' +
+  focusRing;

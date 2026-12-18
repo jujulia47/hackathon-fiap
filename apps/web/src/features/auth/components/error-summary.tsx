@@ -1,6 +1,7 @@
 import { messages } from '@/messages/pt-BR';
 import type { AuthMessageCode } from '../form-state';
-import { errorClass, linkClass } from './form-styles';
+import { linkClass } from '@/components/interactive-styles';
+import { errorClass } from './form-styles';
 
 export interface SummaryItem {
   code: AuthMessageCode;

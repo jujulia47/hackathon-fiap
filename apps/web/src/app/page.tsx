@@ -1,6 +1,6 @@
 import { CORE_VERSION } from '@hackathon/core';
 import Link from 'next/link';
-import { linkClass } from '@/features/auth/components/form-styles';
+import { linkClass } from '@/components/interactive-styles';
 import { messages } from '@/messages/pt-BR';
 
 export default function HomePage() {
