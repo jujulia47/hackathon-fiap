@@ -3,7 +3,10 @@
   "extends": ["//"],
   "tasks": {
     "test": {
-      "cache": false
+      // Integration tests depend on the running local Supabase, not only on the code.
+      "cache": false,
+      // Turborepo only passes declared variables to tasks. These come from `supabase status` in CI.
+      "passThroughEnv": ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"]
     }
   }
 }
