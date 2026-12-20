@@ -1,0 +1,32 @@
+// Numbers behind the task and skill rules. The database must use the same values: change them
+// here and in the matching migration together.
+
+export interface RulesConfig {
+  /** Postpones a child may make per day, by mode. Postpones made by a guardian do not count. */
+  postponeLimitPerDay: { child: number; teen: number };
+  /** The system approves an occurrence that has waited for confirmation this long. */
+  autoApprovalAfterHours: number;
+  /** A guardian may send a done occurrence back to review until this long after it was done. */
+  correctionWindowHours: number;
+  /** From this many reminders on, the occurrence gets the "reminded" mark. */
+  remindersForRemindedMark: number;
+  /** Weight of an occurrence in the skill level, by how the task relates to the skill. */
+  skillWeight: { primary: number; secondary: number };
+  /** The skill level only changes once the latest occurrences add up to this weight. */
+  skillWindowWeight: number;
+  /** Share of the window weight at the next level or above needed to move up. */
+  skillLevelUpShare: number;
+  /** Share of the window weight that is not_done needed to move down. */
+  skillLevelDownShare: number;
+}
+
+export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
+  postponeLimitPerDay: Object.freeze({ child: 1, teen: 2 }),
+  autoApprovalAfterHours: 24,
+  correctionWindowHours: 24,
+  remindersForRemindedMark: 2,
+  skillWeight: Object.freeze({ primary: 1, secondary: 0.5 }),
+  skillWindowWeight: 5,
+  skillLevelUpShare: 0.8,
+  skillLevelDownShare: 0.6,
+});
