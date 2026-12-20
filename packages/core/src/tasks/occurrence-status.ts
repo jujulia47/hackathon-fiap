@@ -3,6 +3,7 @@
 import { DEFAULT_RULES_CONFIG, type RulesConfig } from '../rules-config';
 import { addDays, type LocalDate } from './local-date';
 import { checkPostpone } from './postpone-policy';
+import type { RuleErrorCode } from './rule-errors';
 
 export const OCCURRENCE_STATUSES = [
   'todo',
@@ -45,12 +46,8 @@ export const OCCURRENCE_ACTIONS = [
 
 export type OccurrenceAction = (typeof OCCURRENCE_ACTIONS)[number];
 
-export type TransitionErrorCode =
-  | 'invalid_transition'
-  | 'not_allowed_for_actor'
-  | 'postpone_limit_reached'
-  | 'correction_window_closed'
-  | 'too_early_for_auto_approval';
+/** Codes applyTransition can return. The full list, with the database-only ones, is RULE_ERROR_CODES. */
+export type TransitionErrorCode = Exclude<RuleErrorCode, 'not_found' | 'invalid_input' | 'version_conflict'>;
 
 export interface TransitionError {
   code: TransitionErrorCode;
@@ -71,6 +68,8 @@ export interface OccurrenceState {
   awaitingConfirmationSince?: Date | null;
   /** correct: when the occurrence became done (approval, or completion without confirmation). */
   doneAt?: Date | null;
+  /** approve: when it was approved. Approving a done occurrence that has it gives already_approved. */
+  approvedAt?: Date | null;
   /** postpone by a child: postpones this child already made today. */
   childPostponesToday?: number;
   /** postpone of a one-off task: today in the family's timezone. */
@@ -167,8 +166,8 @@ function conditionError(
 
 /**
  * The new status, or the first rule that blocks the action. Checks run in this order:
- * the current status (invalid_transition), the actor (not_allowed_for_actor), then the
- * time and counter conditions.
+ * the current status (already_approved for an approved occurrence, else invalid_transition),
+ * the actor (not_allowed_for_actor), then the time and counter conditions.
  */
 export function applyTransition(
   input: TransitionInput,
@@ -181,6 +180,9 @@ export function applyTransition(
     error: { code, action, from: occurrence.status },
   });
 
+  if (action === 'approve' && occurrence.status === 'done' && occurrence.approvedAt) {
+    return fail('already_approved');
+  }
   if (!rule.from.includes(occurrence.status)) return fail('invalid_transition');
   if (!rule.allowed(actor)) return fail('not_allowed_for_actor');
   const code = conditionError(input, config);

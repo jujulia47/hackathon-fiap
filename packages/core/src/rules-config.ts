@@ -18,6 +18,8 @@ export interface RulesConfig {
   skillLevelUpShare: number;
   /** Share of the window weight that is not_done needed to move down. */
   skillLevelDownShare: number;
+  /** Maximum length, in characters, of a revision or correction note. */
+  revisionNoteMaxLength: number;
 }
 
 export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
@@ -29,4 +31,5 @@ export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
   skillWindowWeight: 5,
   skillLevelUpShare: 0.8,
   skillLevelDownShare: 0.6,
+  revisionNoteMaxLength: 280,
 });

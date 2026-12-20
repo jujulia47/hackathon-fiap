@@ -23,7 +23,45 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audit_log": {
+            "alerts": {
+                  Row: {
+                    "child_id": string | null,"created_at": string,"delivery": Database["public"]['Enums']["alert_delivery"],"family_id": string,"id": string,"kind": Database["public"]['Enums']["alert_kind"],"occurrence_id": string | null,"payload": NonNullable<Json>,"read_by": (string)[],"task_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "child_id"?: string | null,"created_at"?: string,"delivery": Database["public"]['Enums']["alert_delivery"],"family_id": string,"id"?: string,"kind": Database["public"]['Enums']["alert_kind"],"occurrence_id"?: string | null,"payload"?: NonNullable<Json>,"read_by"?: (string)[],"task_id"?: string | null
+                  }
+                  Update: {
+                    "child_id"?: string | null,"created_at"?: string,"delivery"?: Database["public"]['Enums']["alert_delivery"],"family_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["alert_kind"],"occurrence_id"?: string | null,"payload"?: NonNullable<Json>,"read_by"?: (string)[],"task_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alerts_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alerts_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alerts_occurrence_id_fkey"
+      columns: ["occurrence_id"]
+isOneToOne: false
+      referencedRelation: "occurrences"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alerts_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"entity": string,"entity_id": string,"family_id": string,"id": string,"undone_by": string | null
                   }
@@ -491,6 +529,82 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"alert_default_delivery":
+{ Args: { "kind": Database["public"]['Enums']["alert_kind"] }; Returns: Database["public"]['Enums']["alert_delivery"]
+                           },
+"approve_locked":
+{ Args: { "actor": Database["public"]['CompositeTypes']["occurrence_actor"],"target": Omit<Database["public"]['Tables']["occurrences"]['Row'], Database["public"]['Tables']["occurrences"]['ComputedFields']> }; Returns: {
+              "approved_at": string | null,
+"approved_by": string | null,
+"awaiting_confirmation_since": string | null,
+"child_id": string,
+"child_postpone_count": number,
+"completed_step_positions": (number)[],
+"correction_count": number,
+"created_at": string,
+"crystals": number,
+"day": string,
+"done_at": string | null,
+"family_id": string,
+"id": string,
+"mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"needs_confirmation": boolean,
+"postpone_count": number,
+"reminders_sent": number,
+"review_started_on": string | null,
+"revision_count": number,
+"revision_note": string | null,
+"scheduled_at": string,
+"status": Database["public"]['Enums']["occurrence_status"],
+"task_id": string,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "occurrences"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"approve_occurrence":
+{ Args: { "occurrence_id": string }; Returns: {
+              "approved_at": string | null,
+"approved_by": string | null,
+"awaiting_confirmation_since": string | null,
+"child_id": string,
+"child_postpone_count": number,
+"completed_step_positions": (number)[],
+"correction_count": number,
+"created_at": string,
+"crystals": number,
+"day": string,
+"done_at": string | null,
+"family_id": string,
+"id": string,
+"mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"needs_confirmation": boolean,
+"postpone_count": number,
+"reminders_sent": number,
+"review_started_on": string | null,
+"revision_count": number,
+"revision_note": string | null,
+"scheduled_at": string,
+"status": Database["public"]['Enums']["occurrence_status"],
+"task_id": string,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "occurrences"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"approve_occurrences":
+{ Args: { "occurrence_ids": (string)[] }; Returns: {
+              "detail": Json,"error_code": string,"occurrence_id": string,"result": string
+            }[]
+                           },
 "assert_child_of_family":
 { Args: { "child_id": string,"family_id": string }; Returns: undefined
                            },
@@ -516,6 +630,43 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "help_requests"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"award_badge":
+{ Args: { "child_id": string,"skill_id"?: string,"type": Database["public"]['Enums']["badge_type"] }; Returns: boolean
+                           },
+"cancel_occurrence":
+{ Args: { "occurrence_id": string }; Returns: {
+              "approved_at": string | null,
+"approved_by": string | null,
+"awaiting_confirmation_since": string | null,
+"child_id": string,
+"child_postpone_count": number,
+"completed_step_positions": (number)[],
+"correction_count": number,
+"created_at": string,
+"crystals": number,
+"day": string,
+"done_at": string | null,
+"family_id": string,
+"id": string,
+"mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"needs_confirmation": boolean,
+"postpone_count": number,
+"reminders_sent": number,
+"review_started_on": string | null,
+"revision_count": number,
+"revision_note": string | null,
+"scheduled_at": string,
+"status": Database["public"]['Enums']["occurrence_status"],
+"task_id": string,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "occurrences"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -553,6 +704,59 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"correct_occurrence":
+{ Args: { "occurrence_id": string,"reason": string }; Returns: {
+              "approved_at": string | null,
+"approved_by": string | null,
+"awaiting_confirmation_since": string | null,
+"child_id": string,
+"child_postpone_count": number,
+"completed_step_positions": (number)[],
+"correction_count": number,
+"created_at": string,
+"crystals": number,
+"day": string,
+"done_at": string | null,
+"family_id": string,
+"id": string,
+"mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"needs_confirmation": boolean,
+"postpone_count": number,
+"reminders_sent": number,
+"review_started_on": string | null,
+"revision_count": number,
+"revision_note": string | null,
+"scheduled_at": string,
+"status": Database["public"]['Enums']["occurrence_status"],
+"task_id": string,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "occurrences"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"create_alert":
+{ Args: { "child_id"?: string,"family_id": string,"kind": Database["public"]['Enums']["alert_kind"],"occurrence_id"?: string,"payload"?: Json,"task_id"?: string }; Returns: {
+              "child_id": string | null,
+"created_at": string,
+"delivery": Database["public"]['Enums']["alert_delivery"],
+"family_id": string,
+"id": string,
+"kind": Database["public"]['Enums']["alert_kind"],
+"occurrence_id": string | null,
+"payload": NonNullable<Json>,
+"read_by": (string)[],
+"task_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "alerts"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "current_actor":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['CompositeTypes']["occurrence_actor"]
                           SetofOptions: {
@@ -585,6 +789,9 @@ isOneToOne: false
                            },
 "is_valid_days_of_week":
 { Args: { "days": (number)[] }; Returns: boolean
+                           },
+"lock_child_ledger":
+{ Args: { "child_id": string }; Returns: undefined
                            },
 "lock_occurrence_for":
 { Args: { "actor": Database["public"]['CompositeTypes']["occurrence_actor"],"target_id": string }; Returns: {
@@ -619,6 +826,25 @@ isOneToOne: false
         to: "occurrences"
         isOneToOne: true
         isSetofReturn: false
+      } },
+"mark_alerts_read":
+{ Args: { "alert_ids": (string)[] }; Returns: {
+              "child_id": string | null,
+"created_at": string,
+"delivery": Database["public"]['Enums']["alert_delivery"],
+"family_id": string,
+"id": string,
+"kind": Database["public"]['Enums']["alert_kind"],
+"occurrence_id": string | null,
+"payload": NonNullable<Json>,
+"read_by": (string)[],
+"task_id": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "alerts"
+        isOneToOne: false
+        isSetofReturn: true
       } },
 "mark_step":
 { Args: { "done": boolean,"occurrence_id": string,"step_position": number }; Returns: {
@@ -690,6 +916,9 @@ isOneToOne: false
       } },
 "next_skill_level":
 { Args: { "child_id": string,"current_level": Database["public"]['Enums']["skill_level"],"skill_id": string }; Returns: Database["public"]['Enums']["skill_level"]
+                           },
+"normalize_revision_note":
+{ Args: { "note": string }; Returns: string
                            },
 "occurrence_mark_for":
 { Args: { "target": Omit<Database["public"]['Tables']["occurrences"]['Row'], Database["public"]['Tables']["occurrences"]['ComputedFields']> }; Returns: Database["public"]['Enums']["occurrence_mark"]
@@ -763,7 +992,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "raise_rule_error":
-{ Args: { "code": string }; Returns: undefined
+{ Args: { "code": string,"detail"?: Json }; Returns: undefined
                            },
 "recalculate_skill_levels":
 { Args: { "occurrence_id": string }; Returns: undefined
@@ -781,6 +1010,40 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "help_requests"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"request_revision":
+{ Args: { "note": string,"occurrence_id": string }; Returns: {
+              "approved_at": string | null,
+"approved_by": string | null,
+"awaiting_confirmation_since": string | null,
+"child_id": string,
+"child_postpone_count": number,
+"completed_step_positions": (number)[],
+"correction_count": number,
+"created_at": string,
+"crystals": number,
+"day": string,
+"done_at": string | null,
+"family_id": string,
+"id": string,
+"mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"needs_confirmation": boolean,
+"postpone_count": number,
+"reminders_sent": number,
+"review_started_on": string | null,
+"revision_count": number,
+"revision_note": string | null,
+"scheduled_at": string,
+"status": Database["public"]['Enums']["occurrence_status"],
+"task_id": string,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "occurrences"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -818,8 +1081,14 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"rule_error_codes":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "rules_config":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"rules_hours":
+{ Args: { "key": string }; Returns: string
                            },
 "settle_occurrence":
 { Args: { "occurrence_id": string }; Returns: {
@@ -923,12 +1192,15 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"system_approve_due":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "write_audit":
 { Args: { "action": string,"actor_id": string,"after_data": Json,"before_data": Json,"entity": string,"entity_id": string,"family_id": string }; Returns: string
                            }
           }
           Enums: {
-            "badge_type": "first_task"|"step_by_step"|"focus"|"path_opened"|"on_my_own"|"trust"|"map_revealed"|"did_not_give_up"|"i_decide"|"prepared"|"family_moment"|"my_proposal"|"new_agreement"|"my_week","child_mode": "child"|"teen","choice_group_kind": "order"|"one_of_three","confirmation_released_by": "guardians"|"suggestion"|"app","ledger_kind": "credit"|"redemption"|"reversal"|"family_adjustment","occurrence_mark": "independent"|"reminded"|"helped","occurrence_status": "todo"|"in_progress"|"paused"|"awaiting_confirmation"|"in_review"|"done"|"not_done"|"canceled","profile_kind": "guardian"|"child","skill_level": "with_help"|"with_reminder"|"independent","task_category": "home"|"school"|"self_care"|"family"|"leisure","task_status": "active"|"paused"|"canceled"
+            "alert_delivery": "now"|"digest","alert_kind": "help_requested"|"auto_approved"|"level_up"|"level_down"|"confirmation_released"|"confirmation_release_suggested"|"confirmation_restored"|"confirmation_restore_suggested"|"correction_made"|"completed_without_confirmation"|"not_done"|"returned_to_todo","badge_type": "first_task"|"step_by_step"|"focus"|"path_opened"|"on_my_own"|"trust"|"map_revealed"|"did_not_give_up"|"i_decide"|"prepared"|"family_moment"|"my_proposal"|"new_agreement"|"my_week","child_mode": "child"|"teen","choice_group_kind": "order"|"one_of_three","confirmation_released_by": "guardians"|"suggestion"|"app","ledger_kind": "credit"|"redemption"|"reversal"|"family_adjustment","occurrence_mark": "independent"|"reminded"|"helped","occurrence_status": "todo"|"in_progress"|"paused"|"awaiting_confirmation"|"in_review"|"done"|"not_done"|"canceled","profile_kind": "guardian"|"child","skill_level": "with_help"|"with_reminder"|"independent","task_category": "home"|"school"|"self_care"|"family"|"leisure","task_status": "active"|"paused"|"canceled"
           }
           CompositeTypes: {
             "occurrence_actor": {
@@ -1050,7 +1322,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "badge_type": ["first_task", "step_by_step", "focus", "path_opened", "on_my_own", "trust", "map_revealed", "did_not_give_up", "i_decide", "prepared", "family_moment", "my_proposal", "new_agreement", "my_week"],"child_mode": ["child", "teen"],"choice_group_kind": ["order", "one_of_three"],"confirmation_released_by": ["guardians", "suggestion", "app"],"ledger_kind": ["credit", "redemption", "reversal", "family_adjustment"],"occurrence_mark": ["independent", "reminded", "helped"],"occurrence_status": ["todo", "in_progress", "paused", "awaiting_confirmation", "in_review", "done", "not_done", "canceled"],"profile_kind": ["guardian", "child"],"skill_level": ["with_help", "with_reminder", "independent"],"task_category": ["home", "school", "self_care", "family", "leisure"],"task_status": ["active", "paused", "canceled"]
+            "alert_delivery": ["now", "digest"],"alert_kind": ["help_requested", "auto_approved", "level_up", "level_down", "confirmation_released", "confirmation_release_suggested", "confirmation_restored", "confirmation_restore_suggested", "correction_made", "completed_without_confirmation", "not_done", "returned_to_todo"],"badge_type": ["first_task", "step_by_step", "focus", "path_opened", "on_my_own", "trust", "map_revealed", "did_not_give_up", "i_decide", "prepared", "family_moment", "my_proposal", "new_agreement", "my_week"],"child_mode": ["child", "teen"],"choice_group_kind": ["order", "one_of_three"],"confirmation_released_by": ["guardians", "suggestion", "app"],"ledger_kind": ["credit", "redemption", "reversal", "family_adjustment"],"occurrence_mark": ["independent", "reminded", "helped"],"occurrence_status": ["todo", "in_progress", "paused", "awaiting_confirmation", "in_review", "done", "not_done", "canceled"],"profile_kind": ["guardian", "child"],"skill_level": ["with_help", "with_reminder", "independent"],"task_category": ["home", "school", "self_care", "family", "leisure"],"task_status": ["active", "paused", "canceled"]
           }
         }
 } as const

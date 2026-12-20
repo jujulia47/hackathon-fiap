@@ -192,6 +192,18 @@ describe('denied transitions', () => {
   });
 });
 
+describe('already_approved', () => {
+  it('approving an approved occurrence gives already_approved, for guardian and system', () => {
+    const approved = occurrence('done', { approvedAt: hoursAgo(1), doneAt: hoursAgo(1) });
+    expectError('approve', guardian, approved, 'already_approved');
+    expectError('approve', system, approved, 'already_approved');
+  });
+
+  it('a done occurrence that was never approved still gives invalid_transition', () => {
+    expectError('approve', guardian, occurrence('done', { doneAt: hoursAgo(1) }), 'invalid_transition');
+  });
+});
+
 describe('canTransition', () => {
   it('mirrors applyTransition', () => {
     expect(canTransition({ occurrence: occurrence('todo'), action: 'start', actor: child, now })).toBe(true);

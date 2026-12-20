@@ -1,8 +1,19 @@
 // Integration tests for the occurrence action functions, the settling of a done occurrence and
 // the audit log. They run against the local Supabase (npx supabase start).
 import { DEFAULT_RULES_CONFIG, addDays } from '@hackathon/core';
-import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  act,
+  call,
+  createTimezoneFamily,
+  expectRuleError,
+  ledgerOf,
+  levelOf,
+  minutesFromNow,
+  occurrenceFixtures,
+  today,
+} from './occurrence-fixtures';
 import {
   PERMISSION_DENIED,
   admin,
@@ -16,53 +27,12 @@ import {
   type TestProfile,
 } from './support';
 
-/** SQLSTATE of every rule error; the message is the core error code. */
-const RULE_ERROR = 'RL001';
-
-// "Today" and "later today" must exist in the family's timezone while the tests run, so the
-// family uses a timezone where it is between 01:00 and 18:59.
-const CANDIDATE_TIMEZONES = [
-  'America/Sao_Paulo',
-  'Europe/Lisbon',
-  'Asia/Kolkata',
-  'Asia/Tokyo',
-  'Pacific/Auckland',
-  'America/Los_Angeles',
-];
-
-function localHour(timezone: string): number {
-  const hour = new Intl.DateTimeFormat('en-GB', { timeZone: timezone, hour: '2-digit', hourCycle: 'h23' });
-  return Number(hour.format(new Date()));
-}
-
-const timezone = CANDIDATE_TIMEZONES.find((candidate) => {
-  const hour = localHour(candidate);
-  return hour >= 1 && hour <= 18;
-}) as string;
-
-/** Local date "YYYY-MM-DD" in the family's timezone. */
-const localDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(date);
-const today = localDate(new Date());
-const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
-
 interface TestFamily {
   familyId: string;
   guardian: TestProfile;
   secondGuardian: TestProfile;
   child: TestProfile;
   teen: TestProfile;
-}
-
-interface Occurrence {
-  id: string;
-  status: string;
-  mark: string | null;
-  postpone_count: number;
-  child_postpone_count: number;
-  completed_step_positions: number[];
-  awaiting_confirmation_since: string | null;
-  done_at: string | null;
-  scheduled_at: string;
 }
 
 let family: TestFamily;
@@ -72,127 +42,14 @@ let secondGuardian: SupabaseClient;
 let child: SupabaseClient;
 let teen: SupabaseClient;
 
-function expectRuleError(error: PostgrestError | null, code: string) {
-  expect(error?.code).toBe(RULE_ERROR);
-  expect(error?.message).toBe(code);
-}
-
-async function createSkill(label: string): Promise<string> {
-  const skill = await insertRow('skills', {
-    family_id: family.familyId,
-    name: `${label} ${runId}`,
-    icon: 'star',
-    description: 'Test skill',
-    modes: ['child', 'teen'],
-  });
-  return skill.id;
-}
-
-interface TaskOptions {
-  childId?: string;
-  needsConfirmation?: boolean;
-  crystals?: number;
-  dueDate?: string;
-  skills?: { skillId: string; primary: boolean }[];
-  steps?: number;
-}
-
-async function createTask(options: TaskOptions = {}): Promise<string> {
-  const task = await insertRow('tasks', {
-    family_id: family.familyId,
-    child_id: options.childId ?? family.child.profileId,
-    title: 'Test task',
-    icon: 'star',
-    category: 'home',
-    needs_confirmation: options.needsConfirmation ?? false,
-    crystals: options.crystals ?? 0,
-    days_of_week: options.dueDate ? [] : [0, 1, 2, 3, 4, 5, 6],
-    due_date: options.dueDate ?? null,
-    time_of_day: '20:00',
-    created_by: family.guardian.profileId,
-  });
-  for (const { skillId, primary } of options.skills ?? []) {
-    await insertRow('task_skills', { task_id: task.id, skill_id: skillId, is_primary: primary });
-  }
-  for (let position = 0; position < (options.steps ?? 0); position++) {
-    await insertRow('task_steps', { task_id: task.id, position, text: `Step ${position}` });
-  }
-  return task.id;
-}
-
-interface OccurrenceOptions {
-  childId?: string;
-  day?: string;
-  needsConfirmation?: boolean;
-  crystals?: number;
-  /** Inserts a finished occurrence of the history, with its footprints for the given skills. */
-  finished?: { status: 'done'; mark: string; footprints: { skillId: string; weight: number }[] } | { status: 'not_done' };
-}
-
-async function createOccurrence(taskId: string, options: OccurrenceOptions = {}): Promise<string> {
-  const childId = options.childId ?? family.child.profileId;
-  const finished = options.finished;
-  const occurrence = await insertRow('occurrences', {
-    family_id: family.familyId,
-    task_id: taskId,
-    child_id: childId,
-    day: options.day ?? today,
-    scheduled_at: minutesFromNow(30),
-    crystals: options.crystals ?? 0,
-    needs_confirmation: options.needsConfirmation ?? false,
-    status: finished?.status ?? 'todo',
-    ...(finished?.status === 'done' ? { mark: finished.mark, done_at: new Date().toISOString() } : {}),
-  });
-  if (finished?.status === 'done') {
-    for (const { skillId, weight } of finished.footprints) {
-      await insertRow('footprints', {
-        family_id: family.familyId,
-        occurrence_id: occurrence.id,
-        child_id: childId,
-        skill_id: skillId,
-        mark: finished.mark,
-        weight,
-      });
-    }
-  }
-  return occurrence.id;
-}
-
-async function call<T = Occurrence>(client: SupabaseClient, fn: string, args: Record<string, unknown>) {
-  const { data, error } = await client.rpc(fn, args);
-  return { data: data as T, error };
-}
-
-async function act<T = Occurrence>(client: SupabaseClient, fn: string, args: Record<string, unknown>): Promise<T> {
-  const { data, error } = await call<T>(client, fn, args);
-  expect(error).toBeNull();
-  return data;
-}
-
-async function ledgerOf(occurrenceId: string) {
-  const { data, error } = await admin
-    .from('ledger_entries')
-    .select('amount, kind, occurrence_cycle')
-    .eq('occurrence_id', occurrenceId);
-  if (error) throw error;
-  return data;
-}
-
-async function levelOf(childId: string, skillId: string) {
-  const { data, error } = await admin
-    .from('child_skills')
-    .select('level, level_changed_at')
-    .eq('child_id', childId)
-    .eq('skill_id', skillId)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
-}
+const { createSkill, createTask, createOccurrence } = occurrenceFixtures(() => ({
+  familyId: family.familyId,
+  guardianProfileId: family.guardian.profileId,
+  defaultChildId: family.child.profileId,
+}));
 
 beforeAll(async () => {
-  const familyId = await createFamilyRow(`Actions family ${runId}`);
-  const { error } = await admin.from('families').update({ timezone }).eq('id', familyId);
-  if (error) throw error;
+  const familyId = await createTimezoneFamily(`Actions family ${runId}`);
   family = {
     familyId,
     guardian: await createGuardian(familyId, 'actions'),

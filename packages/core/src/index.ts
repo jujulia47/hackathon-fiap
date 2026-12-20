@@ -50,6 +50,8 @@ export {
   type PostponeInput,
 } from './tasks/postpone-policy';
 export { MARKS, markFor, type Mark, type MarkSignals } from './tasks/mark';
+export { RULE_ERROR_CODES, isRuleErrorCode, type RuleErrorCode } from './tasks/rule-errors';
+export { normalizeRevisionNote, type RevisionNoteResult } from './tasks/revision-note';
 export {
   INITIAL_SKILL_LEVEL,
   SKILL_LEVELS,
