@@ -1,7 +1,6 @@
 import { messages } from '@/messages/pt-BR';
 import type { AuthMessageCode } from '../form-state';
 import { linkClass } from '@/components/interactive-styles';
-import { errorClass } from './form-styles';
 
 export interface SummaryItem {
   code: AuthMessageCode;
@@ -15,7 +14,7 @@ export function ErrorSummary({ items }: { items: SummaryItem[] }) {
   return (
     <div role="alert" className="flex flex-col gap-2 rounded-md border border-error bg-error-surface p-4">
       <p className="text-label text-ink">{messages.auth.errorSummaryTitle}</p>
-      <ul className={errorClass}>
+      <ul className="text-caption text-error">
         {items.map(({ code, fieldId }) => (
           <li key={`${fieldId ?? 'form'}-${code}`}>
             {fieldId ? (

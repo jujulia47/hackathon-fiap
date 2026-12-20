@@ -55,6 +55,17 @@ jobs:
       - name: Lint and typecheck
         run: npx turbo run lint typecheck
 
+      - name: Install Chromium for the story tests
+        # Playwright's Chromium and its system libraries, used by Vitest browser mode.
+        run: npx playwright install --with-deps chromium
+
+      - name: Test the Storybook stories
+        # Every story renders in Chromium with its play function and the axe check; a violation fails.
+        run: npm run test-storybook --workspace @hackathon/web
+
+      - name: Build Storybook
+        run: npm run build-storybook --workspace @hackathon/web
+
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v3
         with:

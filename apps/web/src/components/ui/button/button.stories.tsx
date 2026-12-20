@@ -1,0 +1,109 @@
+import preview from '#.storybook/preview';
+import { expect, fn } from 'storybook/test';
+import { EyeIcon } from '@/components/icons';
+import { ThemeMatrix } from '@/components/ui/story-support';
+import { Button } from './button';
+import { ButtonLink } from './button-link';
+import { BUTTON_SIZES, BUTTON_VARIANTS } from './button-styles';
+
+// Sample texts of the stories (not screens of the app).
+const meta = preview.meta({
+  title: 'UI/Button',
+  component: Button,
+  tags: ['autodocs'],
+  args: { children: 'Salvar rotina', onClick: fn() },
+  argTypes: {
+    variant: { control: 'select', options: BUTTON_VARIANTS },
+    size: { control: 'inline-radio', options: BUTTON_SIZES },
+  },
+});
+
+export const Primary = meta.story({ args: { variant: 'primary' } });
+export const Secondary = meta.story({ args: { variant: 'secondary' } });
+export const Ghost = meta.story({ args: { variant: 'ghost' } });
+export const Danger = meta.story({ args: { variant: 'danger', children: 'Excluir tarefa' } });
+export const Small = meta.story({ args: { size: 'sm' } });
+export const WithIcon = meta.story({ args: { icon: <EyeIcon className="size-icon-sm" />, children: 'Ver detalhes' } });
+
+/** Selectors of every style rule on the page, nested rules (media, layers) included. */
+function cssSelectors(): string[] {
+  const selectors: string[] = [];
+  const walk = (rules: CSSRuleList) => {
+    for (const rule of Array.from(rules)) {
+      if (rule instanceof CSSStyleRule) selectors.push(rule.selectorText);
+      if ('cssRules' in rule) walk((rule as CSSGroupingRule).cssRules);
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules);
+  return selectors;
+}
+
+// The check guards against class names built at runtime, which Tailwind never generates.
+export const Hover = meta.story({
+  parameters: { pseudo: { hover: true } },
+  play: async () => {
+    const hover = cssSelectors().filter((selector) => selector.includes('not-aria-busy\\:hover\\:bg-primary-ink'));
+    await expect(hover.some((selector) => selector.includes(':hover'))).toBe(true);
+  },
+});
+export const Focus = meta.story({ name: 'Foco', parameters: { pseudo: { focusVisible: true } } });
+export const Disabled = meta.story({ args: { disabled: true } });
+
+export const Loading = meta.story({
+  args: { loading: true },
+  play: async ({ canvas, args, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Carregando…' });
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});
+
+export const AsLink = meta.story({
+  name: 'Link com aparência de botão',
+  render: () => (
+    <div className="flex flex-wrap gap-4">
+      {BUTTON_VARIANTS.map((variant) => (
+        <ButtonLink key={variant} href="/signup" variant={variant}>
+          Criar conta
+        </ButtonLink>
+      ))}
+    </div>
+  ),
+});
+
+function AllStatesGrid() {
+  return (
+    <div className="flex flex-col gap-4">
+      {BUTTON_VARIANTS.map((variant) => (
+        <div key={variant} className="flex flex-wrap items-center gap-4">
+          <Button variant={variant}>Salvar</Button>
+          <Button variant={variant} icon={<EyeIcon className="size-icon-sm" />}>
+            Ver
+          </Button>
+          <Button variant={variant} size="sm">
+            Pequeno
+          </Button>
+          <Button variant={variant} disabled>
+            Desabilitado
+          </Button>
+          <Button variant={variant} loading>
+            Salvar
+          </Button>
+          <ButtonLink variant={variant} href="/signup">
+            Link
+          </ButtonLink>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export const AllStates = meta.story({
+  name: 'Todos os estados',
+  render: () => (
+    <ThemeMatrix>
+      <AllStatesGrid />
+    </ThemeMatrix>
+  ),
+});

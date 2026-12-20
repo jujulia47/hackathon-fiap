@@ -3,6 +3,13 @@ export const messages = {
     title: 'Hackathon FIAP',
     description: 'Rotinas para famílias, no ritmo de cada criança.',
   },
+  // Fixed texts of the Design System components in src/components/ui.
+  ui: {
+    loading: 'Carregando…',
+    showPassword: 'Mostrar senha',
+    errorPrefix: 'Erro:',
+    characterCount: (count: number, max: number) => `${count} de ${max} caracteres`,
+  },
   home: {
     title: 'Seu dia, no seu ritmo',
     description: 'Aqui a família organiza a rotina em conjunto, um passo de cada vez.',
@@ -17,7 +24,6 @@ export const messages = {
       password: 'Senha',
       passwordConfirmation: 'Confirme a senha',
     },
-    showPassword: 'Mostrar senha',
     passwordHint:
       'Use pelo menos 8 caracteres. Uma frase fácil de lembrar funciona bem. Evite seu nome, seu e-mail e senhas muito usadas.',
     errorSummaryTitle: 'Falta ajustar algumas coisas:',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { primaryButtonClass } from '@/components/interactive-styles';
+import { Button } from '@/components/ui/button';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.errorScreen;
@@ -53,9 +53,7 @@ export function ErrorScreen({ title, description, error, retry }: ErrorScreenPro
         {title}
       </h1>
       <p className="text-body text-ink-muted">{description}</p>
-      <button type="button" onClick={() => retryOrReload(retry)} className={primaryButtonClass}>
-        {text.retry}
-      </button>
+      <Button onClick={() => retryOrReload(retry)}>{text.retry}</Button>
       {digest && <p className="text-caption text-ink-muted">{text.code(digest)}</p>}
     </main>
   );

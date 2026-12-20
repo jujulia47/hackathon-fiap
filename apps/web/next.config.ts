@@ -4,7 +4,9 @@ import { assertSupabaseEnv } from './src/lib/auth/env';
 
 // Next loads the .env files before this config, so this stops next dev, next build and next start
 // with a clear message instead of building pages that answer 500 at runtime.
-assertSupabaseEnv();
+// Storybook also loads this config (to mirror Next's settings) but never reaches Supabase: its CLI,
+// and vitest.config.ts for the story tests, set STORYBOOK=true.
+if (process.env.STORYBOOK !== 'true') assertSupabaseEnv();
 
 // ADR-012. The Content-Security-Policy comes later, in its own change.
 const securityHeaders = [

@@ -23,7 +23,7 @@ test.describe('feedback on hover and press', () => {
     const main = page.getByRole('main');
     const submit = main.getByRole('button', { name: messages.auth.signIn.submit });
     const link = main.getByRole('link', { name: messages.auth.signIn.signUpLink });
-    const toggle = main.getByRole('button', { name: messages.auth.showPassword });
+    const toggle = main.getByRole('button', { name: messages.ui.showPassword });
 
     expect(await style(submit, 'cursor')).toBe('pointer');
     expect(await style(link, 'cursor')).toBe('pointer');

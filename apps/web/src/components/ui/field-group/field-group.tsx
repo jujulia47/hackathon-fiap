@@ -1,0 +1,46 @@
+import { useId, type ComponentProps, type ReactNode } from 'react';
+import { cx } from '@/components/ui/class-names';
+import { FieldError, FieldHint, describedBy, errorList, fieldIds, type FieldErrorValue } from '@/components/ui/field';
+
+export interface FieldGroupProps extends Omit<ComponentProps<'fieldset'>, 'children'> {
+  /** Name of the group, read before each option inside it. */
+  legend: string;
+  hint?: ReactNode;
+  /** Error of the group as a whole (for example, "Escolha pelo menos um dia"). */
+  error?: FieldErrorValue;
+  /** horizontal wraps the options in a row (days of the week); vertical stacks them. */
+  orientation?: 'vertical' | 'horizontal';
+  children: ReactNode;
+}
+
+/** fieldset + legend that groups related options, such as checkboxes or switches. */
+export function FieldGroup({
+  id: idProp,
+  legend,
+  hint,
+  error,
+  orientation = 'vertical',
+  className,
+  children,
+  ...rest
+}: FieldGroupProps) {
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
+  const ids = fieldIds(id);
+  const errors = errorList(error);
+
+  return (
+    <fieldset
+      {...rest}
+      id={id}
+      // fieldset has no aria-invalid (role group): the error is linked as a description.
+      aria-describedby={describedBy(hint ? ids.hint : undefined, errors.length > 0 && ids.error, rest['aria-describedby'])}
+      className={cx('flex min-w-0 flex-col gap-2', className)}
+    >
+      <legend className="mb-2 text-label text-ink">{legend}</legend>
+      {hint ? <FieldHint id={ids.hint}>{hint}</FieldHint> : null}
+      <FieldError id={ids.error} messages={errors} />
+      <div className={orientation === 'horizontal' ? 'flex flex-wrap gap-x-4' : 'flex flex-col'}>{children}</div>
+    </fieldset>
+  );
+}

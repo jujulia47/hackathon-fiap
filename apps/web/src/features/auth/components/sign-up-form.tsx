@@ -1,14 +1,15 @@
 'use client';
 
 import { useActionState } from 'react';
-import { primaryButtonClass } from '@/components/interactive-styles';
+import { Button } from '@/components/ui/button';
+import { PasswordField } from '@/components/ui/password-field';
+import { TextField } from '@/components/ui/text-field';
 import { messages } from '@/messages/pt-BR';
 import { signUpAction } from '../actions';
 import { initialSignUpState, type SignUpField } from '../form-state';
 import { ErrorSummary } from './error-summary';
-import { PasswordField } from './password-field';
+import { fieldErrorMessages } from './field-error-messages';
 import { summaryItems } from './summary-items';
-import { TextField } from './text-field';
 
 const FIELD_IDS: Record<SignUpField, string> = {
   name: 'signup-name',
@@ -31,8 +32,10 @@ export function SignUpForm() {
         label={fields.name}
         type="text"
         autoComplete="name"
+        autoCapitalize="words"
+        spellCheck={false}
         defaultValue={state.values.name}
-        errors={state.fieldErrors.name}
+        error={fieldErrorMessages(state.fieldErrors.name)}
       />
       <TextField
         id={FIELD_IDS.email}
@@ -40,8 +43,11 @@ export function SignUpForm() {
         label={fields.email}
         type="email"
         autoComplete="email"
+        inputMode="email"
+        autoCapitalize="none"
+        spellCheck={false}
         defaultValue={state.values.email}
-        errors={state.fieldErrors.email}
+        error={fieldErrorMessages(state.fieldErrors.email)}
       />
       <PasswordField
         id={FIELD_IDS.password}
@@ -49,18 +55,18 @@ export function SignUpForm() {
         label={fields.password}
         autoComplete="new-password"
         hint={messages.auth.passwordHint}
-        errors={state.fieldErrors.password}
+        error={fieldErrorMessages(state.fieldErrors.password)}
       />
       <PasswordField
         id={FIELD_IDS.passwordConfirmation}
         name="passwordConfirmation"
         label={fields.passwordConfirmation}
         autoComplete="new-password"
-        errors={state.fieldErrors.passwordConfirmation}
+        error={fieldErrorMessages(state.fieldErrors.passwordConfirmation)}
       />
-      <button type="submit" disabled={isPending} className={primaryButtonClass}>
-        {isPending ? text.submitting : text.submit}
-      </button>
+      <Button type="submit" loading={isPending} loadingLabel={text.submitting}>
+        {text.submit}
+      </Button>
     </form>
   );
 }

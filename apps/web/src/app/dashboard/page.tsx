@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { signOutAction } from '@/features/auth/actions';
-import { primaryButtonClass } from '@/components/interactive-styles';
+import { Button } from '@/components/ui/button';
 import { createServerAuthRepository } from '@/lib/auth/server';
 import { messages } from '@/messages/pt-BR';
 
@@ -19,9 +19,7 @@ export default function DashboardPage() {
       </Suspense>
       <p className="text-body">{text.description}</p>
       <form action={signOutAction}>
-        <button type="submit" className={primaryButtonClass}>
-          {text.signOut}
-        </button>
+        <Button type="submit">{text.signOut}</Button>
       </form>
     </main>
   );

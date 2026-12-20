@@ -1,14 +1,15 @@
 'use client';
 
 import { useActionState } from 'react';
-import { primaryButtonClass } from '@/components/interactive-styles';
+import { Button } from '@/components/ui/button';
+import { PasswordField } from '@/components/ui/password-field';
+import { TextField } from '@/components/ui/text-field';
 import { messages } from '@/messages/pt-BR';
 import { signInAction } from '../actions';
 import { initialSignInState, type SignInField } from '../form-state';
 import { ErrorSummary } from './error-summary';
-import { PasswordField } from './password-field';
+import { fieldErrorMessages } from './field-error-messages';
 import { summaryItems } from './summary-items';
-import { TextField } from './text-field';
 
 const FIELD_IDS: Record<SignInField, string> = {
   email: 'login-email',
@@ -29,19 +30,22 @@ export function SignInForm() {
         label={fields.email}
         type="email"
         autoComplete="email"
+        inputMode="email"
+        autoCapitalize="none"
+        spellCheck={false}
         defaultValue={state.values.email}
-        errors={state.fieldErrors.email}
+        error={fieldErrorMessages(state.fieldErrors.email)}
       />
       <PasswordField
         id={FIELD_IDS.password}
         name="password"
         label={fields.password}
         autoComplete="current-password"
-        errors={state.fieldErrors.password}
+        error={fieldErrorMessages(state.fieldErrors.password)}
       />
-      <button type="submit" disabled={isPending} className={primaryButtonClass}>
-        {isPending ? text.submitting : text.submit}
-      </button>
+      <Button type="submit" loading={isPending} loadingLabel={text.submitting}>
+        {text.submit}
+      </Button>
     </form>
   );
 }
