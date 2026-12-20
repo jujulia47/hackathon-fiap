@@ -43,8 +43,7 @@ export function ErrorScreen({ title, description, error, retry }: ErrorScreenPro
   useEffect(() => headingRef.current?.focus(), []);
 
   return (
-    // max-w-md: Tailwind's container scale, since the Design System has no layout width token yet.
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-content-narrow flex-col gap-6 p-6">
       <h1
         ref={headingRef}
         tabIndex={-1}

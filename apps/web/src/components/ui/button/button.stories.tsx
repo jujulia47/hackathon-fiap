@@ -42,7 +42,7 @@ function cssSelectors(): string[] {
 export const Hover = meta.story({
   parameters: { pseudo: { hover: true } },
   play: async () => {
-    const hover = cssSelectors().filter((selector) => selector.includes('not-aria-busy\\:hover\\:bg-primary-ink'));
+    const hover = cssSelectors().filter((selector) => selector.includes('not-aria-busy\\:hover\\:bg-primary-hover'));
     await expect(hover.some((selector) => selector.includes(':hover'))).toBe(true);
   },
 });
@@ -81,6 +81,9 @@ function AllStatesGrid() {
           <Button variant={variant} icon={<EyeIcon className="size-icon-sm" />}>
             Ver
           </Button>
+          <Button variant={variant} data-story-hover>
+            Hover
+          </Button>
           <Button variant={variant} size="sm">
             Pequeno
           </Button>
@@ -99,8 +102,10 @@ function AllStatesGrid() {
   );
 }
 
+// The buttons marked data-story-hover show the forced hover, in each of the four themes.
 export const AllStates = meta.story({
   name: 'Todos os estados',
+  parameters: { pseudo: { hover: '[data-story-hover]' } },
   render: () => (
     <ThemeMatrix>
       <AllStatesGrid />

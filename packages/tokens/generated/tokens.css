@@ -15,12 +15,14 @@
   --primary: #b4532a;
   --on-primary: #ffffff;
   --primary-ink: #8e3f1e;
+  --primary-hover: #8e3f1e;
   --forest: #2f6b4f;
   --on-forest: #ffffff;
   --gold: #a6781a;
   --gold-ink: #80570f;
   --dusk: #5b6fa8;
   --error: #9b2c1f;
+  --on-error: #ffffff;
   --focus: #1f5e8c;
   --period-morning: #f7e3b5;
   --period-morning-ink: #4a3510;
@@ -35,7 +37,9 @@
   --gold-surface: #f7ecd2;
   --dusk-surface: #e8ecf7;
   --error-surface: #f7e1dc;
+  --danger-hover: #f7e1dc;
   --scrim: rgba(43, 33, 24, 0.5);
+  --hover-edge: 0px;
 }
 
 [data-theme="dark"] {
@@ -49,12 +53,14 @@
   --primary: #e0855c;
   --on-primary: #1a1420;
   --primary-ink: #f0a07c;
+  --primary-hover: #f0a07c;
   --forest: #7cc7a0;
   --on-forest: #151b30;
   --gold: #e8c276;
   --gold-ink: #e8c276;
   --dusk: #b9c8ff;
   --error: #ff9a88;
+  --on-error: #1a1420;
   --focus: #9cc8f2;
   --period-morning: #2b3460;
   --period-morning-ink: #f3e9d2;
@@ -69,7 +75,9 @@
   --gold-surface: #3a3320;
   --dusk-surface: #262f55;
   --error-surface: #3d1f24;
+  --danger-hover: #3d1f24;
   --scrim: rgba(5, 8, 20, 0.7);
+  --hover-edge: 0px;
 }
 
 [data-theme="contrast-light"] {
@@ -83,12 +91,14 @@
   --primary: #7a3415;
   --on-primary: #ffffff;
   --primary-ink: #7a3415;
+  --primary-hover: #4a1e0a;
   --forest: #1e4a35;
   --on-forest: #ffffff;
   --gold: #8a5f12;
   --gold-ink: #5c3e06;
   --dusk: #2c3d78;
   --error: #8a1a0e;
+  --on-error: #ffffff;
   --focus: #003f8a;
   --period-morning: #ffffff;
   --period-morning-ink: #000000;
@@ -103,7 +113,9 @@
   --gold-surface: #ffffff;
   --dusk-surface: #ffffff;
   --error-surface: #ffffff;
+  --danger-hover: #fde0da;
   --scrim: rgba(0, 0, 0, 0.75);
+  --hover-edge: 2px;
 }
 
 [data-theme="contrast-dark"] {
@@ -117,12 +129,14 @@
   --primary: #ffb08f;
   --on-primary: #000000;
   --primary-ink: #ffb08f;
+  --primary-hover: #ffe3d6;
   --forest: #8fe0b5;
   --on-forest: #000000;
   --gold: #ffd27a;
   --gold-ink: #ffd27a;
   --dusk: #b9c8ff;
   --error: #ff9a88;
+  --on-error: #000000;
   --focus: #9ccbff;
   --period-morning: #000000;
   --period-morning-ink: #ffffff;
@@ -137,7 +151,9 @@
   --gold-surface: #000000;
   --dusk-surface: #000000;
   --error-surface: #000000;
+  --danger-hover: #2a0a06;
   --scrim: rgba(0, 0, 0, 0.85);
+  --hover-edge: 2px;
 }
 
 :root {
@@ -171,6 +187,12 @@
   --duration-ambient: 3000ms;
 }
 
+:root {
+  --border-thin: 1px;
+  --border-thick: 2px;
+  --opacity-disabled: 0.6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
@@ -202,9 +224,13 @@
   --spacing-8: 32px;
   --spacing-12: 48px;
   --spacing-tap-target: 48px;
+  --spacing-control-sm: 32px;
   --spacing-icon-sm: 16px;
   --spacing-icon-md: 24px;
   --spacing-icon-lg: 40px;
+  --spacing-content-narrow: 448px;
+  --spacing-border-thin: 1px;
+  --spacing-border-thick: 2px;
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
@@ -231,12 +257,14 @@
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-primary-ink: var(--primary-ink);
+  --color-primary-hover: var(--primary-hover);
   --color-forest: var(--forest);
   --color-on-forest: var(--on-forest);
   --color-gold: var(--gold);
   --color-gold-ink: var(--gold-ink);
   --color-dusk: var(--dusk);
   --color-error: var(--error);
+  --color-on-error: var(--on-error);
   --color-focus: var(--focus);
   --color-period-morning: var(--period-morning);
   --color-period-morning-ink: var(--period-morning-ink);
@@ -251,6 +279,7 @@
   --color-gold-surface: var(--gold-surface);
   --color-dusk-surface: var(--dusk-surface);
   --color-error-surface: var(--error-surface);
+  --color-danger-hover: var(--danger-hover);
   --color-scrim: var(--scrim);
   --text-title-xl: calc(40px * var(--font-scale));
   --text-title-xl--line-height: calc(44px * var(--font-scale));
@@ -273,4 +302,53 @@
   --text-caption: calc(13px * var(--font-scale));
   --text-caption--line-height: calc(18px * var(--font-scale));
   --text-caption--font-weight: 400;
+}
+
+/*
+ * Utilities for the border, opacity and hover-edge tokens. Tailwind takes border, outline and
+ * opacity widths as bare numbers, not from a theme namespace, so each token gets a named utility.
+ */
+
+@utility border-thin {
+  border-style: var(--tw-border-style, solid);
+  border-width: var(--border-thin);
+}
+
+@utility outline-thin {
+  outline-style: var(--tw-outline-style, solid);
+  outline-width: var(--border-thin);
+}
+
+@utility outline-offset-thin {
+  outline-offset: var(--border-thin);
+}
+
+@utility decoration-thin {
+  text-decoration-thickness: var(--border-thin);
+}
+
+@utility border-thick {
+  border-style: var(--tw-border-style, solid);
+  border-width: var(--border-thick);
+}
+
+@utility outline-thick {
+  outline-style: var(--tw-outline-style, solid);
+  outline-width: var(--border-thick);
+}
+
+@utility outline-offset-thick {
+  outline-offset: var(--border-thick);
+}
+
+@utility decoration-thick {
+  text-decoration-thickness: var(--border-thick);
+}
+
+@utility hover-edge {
+  box-shadow: inset 0 0 0 var(--hover-edge) currentcolor;
+}
+
+@utility opacity-disabled {
+  opacity: var(--opacity-disabled);
 }

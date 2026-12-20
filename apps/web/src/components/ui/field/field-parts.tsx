@@ -55,10 +55,9 @@ export function FieldError({ id, messages: list }: { id: string; messages: reado
 
 /** Box of a text control (input or select): tap-target height, border, card background. */
 export function controlClass({ invalid, className }: { invalid: boolean; className?: string }) {
-  // The 1px border is Tailwind's default width: the Design System has no border width token yet.
   return cx(
-    'min-h-tap-target w-full rounded-sm border bg-surface-card px-3 text-body text-ink',
-    'placeholder:text-ink-muted disabled:opacity-60',
+    'min-h-tap-target w-full rounded-sm border-thin bg-surface-card px-3 text-body text-ink',
+    'placeholder:text-ink-muted disabled:opacity-disabled',
     focusRing,
     invalid ? 'border-error' : 'border-line-strong',
     className,

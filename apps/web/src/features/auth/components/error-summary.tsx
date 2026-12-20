@@ -12,7 +12,7 @@ export interface SummaryItem {
 export function ErrorSummary({ items }: { items: SummaryItem[] }) {
   if (items.length === 0) return null;
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-md border border-error bg-error-surface p-4">
+    <div role="alert" className="flex flex-col gap-2 rounded-md border-thin border-error bg-error-surface p-4">
       <p className="text-label text-ink">{messages.auth.errorSummaryTitle}</p>
       <ul className="text-caption text-error">
         {items.map(({ code, fieldId }) => (

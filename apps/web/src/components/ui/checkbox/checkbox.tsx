@@ -26,7 +26,7 @@ export function Checkbox({ id: idProp, label, description, disabled, className, 
       // has-disabled: also dims the row when a disabled FieldGroup (fieldset) disables the input.
       className={cx(
         'flex min-h-tap-target cursor-pointer items-start gap-3 py-3',
-        'has-disabled:cursor-not-allowed has-disabled:opacity-60',
+        'has-disabled:cursor-not-allowed has-disabled:opacity-disabled',
         className,
       )}
     >
@@ -40,7 +40,7 @@ export function Checkbox({ id: idProp, label, description, disabled, className, 
           aria-labelledby={labelId}
           aria-describedby={description ? ids.description : undefined}
           className={cx(
-            'peer size-icon-md appearance-none rounded-sm border border-line-strong bg-surface-card',
+            'peer size-icon-md appearance-none rounded-sm border-thin border-line-strong bg-surface-card',
             'checked:border-primary checked:bg-primary',
             'aria-invalid:border-error',
             focusRing,

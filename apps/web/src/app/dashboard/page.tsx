@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: messages.metadata.title };
 
 export default function DashboardPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-content-narrow flex-col gap-6 p-6">
       {/* Reading the session uses cookies: it stays inside Suspense (Cache Components). */}
       <Suspense fallback={<p className="text-body text-ink-muted">{text.loading}</p>}>
         <Greeting />

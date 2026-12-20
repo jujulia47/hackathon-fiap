@@ -10,13 +10,12 @@ export interface PasswordFieldProps extends Omit<TextFieldProps, 'type' | 'trail
   autoComplete: 'current-password' | 'new-password';
 }
 
-// Icon-only toggle inside the field box, 1px in from the border on each side, tap-target wide:
-// ink-muted icon on a surface-sunken background on hover. inset-y-px and right-px are the same 1px
-// exception as the field border.
+// Icon-only toggle inside the field box, border-thin in from the border on each side, tap-target
+// wide: ink-muted icon on a surface-sunken background on hover.
 const toggleClass =
-  'absolute inset-y-px right-px flex w-tap-target items-center justify-center rounded-sm ' +
+  'absolute inset-y-border-thin right-border-thin flex w-tap-target items-center justify-center rounded-sm ' +
   'text-ink-muted transition duration-fast enabled:hover:bg-surface-sunken enabled:hover:text-ink ' +
-  `disabled:opacity-60 reduced-motion:transition-none ${focusRing}`;
+  `disabled:opacity-disabled reduced-motion:transition-none ${focusRing}`;
 
 /**
  * Password input with an icon-only show/hide toggle. The accessible name stays "Mostrar senha" and the

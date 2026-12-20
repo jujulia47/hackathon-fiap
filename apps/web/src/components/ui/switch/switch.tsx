@@ -46,7 +46,7 @@ export function Switch({
 
   return (
     // has-disabled: also dims the row when a disabled FieldGroup (fieldset) disables the button.
-    <div className={cx('flex min-h-tap-target items-start gap-3 py-3 has-disabled:opacity-60 has-disabled:**:cursor-not-allowed', className)}>
+    <div className={cx('flex min-h-tap-target items-start gap-3 py-3 has-disabled:opacity-disabled has-disabled:**:cursor-not-allowed', className)}>
       <button
         {...rest}
         id={id}
@@ -62,13 +62,11 @@ export function Switch({
           setOwnChecked(!checked);
           onCheckedChange?.(!checked);
         }}
-        // Track: 48 × 24 (spacing-12 × icon-md), pill, inset ring in line-strong as its 3:1 edge
-        // (Tailwind's 1px inset-ring, same exception as the field border). Thumb: icon-sm, moves
-        // spacing-6 to the right when on.
+        // Track: border-thin in line-strong (its 3:1 edge), primary when on, pill, space-1 padding.
+        // Inside: the thumb (icon-sm) and a space-6 spacer, so the thumb travels exactly space-6.
         className={cx(
-          'group inline-flex h-icon-md w-12 shrink-0 items-center rounded-pill p-1',
-          'bg-surface-sunken inset-ring inset-ring-line-strong',
-          'aria-checked:bg-primary aria-checked:inset-ring-primary',
+          'group inline-flex shrink-0 items-center rounded-pill border-thin border-line-strong p-1',
+          'bg-surface-sunken aria-checked:border-primary aria-checked:bg-primary',
           'transition duration-fast reduced-motion:transition-none',
           focusRing,
         )}
@@ -80,6 +78,7 @@ export function Switch({
             'group-aria-checked:translate-x-6 group-aria-checked:bg-on-primary',
           )}
         />
+        <span aria-hidden="true" className="w-6 shrink-0" />
       </button>
       {name && checked ? <input type="hidden" name={name} value={value} /> : null}
       <span className="flex flex-col gap-1">

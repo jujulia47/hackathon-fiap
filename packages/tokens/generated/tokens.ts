@@ -15,12 +15,14 @@ export type ColorName =
   | 'primary'
   | 'on-primary'
   | 'primary-ink'
+  | 'primary-hover'
   | 'forest'
   | 'on-forest'
   | 'gold'
   | 'gold-ink'
   | 'dusk'
   | 'error'
+  | 'on-error'
   | 'focus'
   | 'period-morning'
   | 'period-morning-ink'
@@ -35,6 +37,7 @@ export type ColorName =
   | 'gold-surface'
   | 'dusk-surface'
   | 'error-surface'
+  | 'danger-hover'
   | 'scrim';
 
 export const colors: Record<ThemeId, Record<ColorName, string>> = {
@@ -49,12 +52,14 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'primary': '#b4532a',
     'on-primary': '#ffffff',
     'primary-ink': '#8e3f1e',
+    'primary-hover': '#8e3f1e',
     'forest': '#2f6b4f',
     'on-forest': '#ffffff',
     'gold': '#a6781a',
     'gold-ink': '#80570f',
     'dusk': '#5b6fa8',
     'error': '#9b2c1f',
+    'on-error': '#ffffff',
     'focus': '#1f5e8c',
     'period-morning': '#f7e3b5',
     'period-morning-ink': '#4a3510',
@@ -69,6 +74,7 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'gold-surface': '#f7ecd2',
     'dusk-surface': '#e8ecf7',
     'error-surface': '#f7e1dc',
+    'danger-hover': '#f7e1dc',
     'scrim': 'rgba(43, 33, 24, 0.5)',
   },
   'dark': {
@@ -82,12 +88,14 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'primary': '#e0855c',
     'on-primary': '#1a1420',
     'primary-ink': '#f0a07c',
+    'primary-hover': '#f0a07c',
     'forest': '#7cc7a0',
     'on-forest': '#151b30',
     'gold': '#e8c276',
     'gold-ink': '#e8c276',
     'dusk': '#b9c8ff',
     'error': '#ff9a88',
+    'on-error': '#1a1420',
     'focus': '#9cc8f2',
     'period-morning': '#2b3460',
     'period-morning-ink': '#f3e9d2',
@@ -102,6 +110,7 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'gold-surface': '#3a3320',
     'dusk-surface': '#262f55',
     'error-surface': '#3d1f24',
+    'danger-hover': '#3d1f24',
     'scrim': 'rgba(5, 8, 20, 0.7)',
   },
   'contrast-light': {
@@ -115,12 +124,14 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'primary': '#7a3415',
     'on-primary': '#ffffff',
     'primary-ink': '#7a3415',
+    'primary-hover': '#4a1e0a',
     'forest': '#1e4a35',
     'on-forest': '#ffffff',
     'gold': '#8a5f12',
     'gold-ink': '#5c3e06',
     'dusk': '#2c3d78',
     'error': '#8a1a0e',
+    'on-error': '#ffffff',
     'focus': '#003f8a',
     'period-morning': '#ffffff',
     'period-morning-ink': '#000000',
@@ -135,6 +146,7 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'gold-surface': '#ffffff',
     'dusk-surface': '#ffffff',
     'error-surface': '#ffffff',
+    'danger-hover': '#fde0da',
     'scrim': 'rgba(0, 0, 0, 0.75)',
   },
   'contrast-dark': {
@@ -148,12 +160,14 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'primary': '#ffb08f',
     'on-primary': '#000000',
     'primary-ink': '#ffb08f',
+    'primary-hover': '#ffe3d6',
     'forest': '#8fe0b5',
     'on-forest': '#000000',
     'gold': '#ffd27a',
     'gold-ink': '#ffd27a',
     'dusk': '#b9c8ff',
     'error': '#ff9a88',
+    'on-error': '#000000',
     'focus': '#9ccbff',
     'period-morning': '#000000',
     'period-morning-ink': '#ffffff',
@@ -168,6 +182,7 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'gold-surface': '#000000',
     'dusk-surface': '#000000',
     'error-surface': '#000000',
+    'danger-hover': '#2a0a06',
     'scrim': 'rgba(0, 0, 0, 0.85)',
   },
 };
@@ -193,11 +208,32 @@ export type RadiusName = keyof typeof radius;
 
 export const size = {
   'tap-target': 48,
+  'control-sm': 32,
   'icon-sm': 16,
   'icon-md': 24,
   'icon-lg': 40,
+  'content-narrow': 448,
 } as const;
 export type SizeName = keyof typeof size;
+
+export const borderWidth = {
+  'border-thin': 1,
+  'border-thick': 2,
+} as const;
+export type BorderWidthName = keyof typeof borderWidth;
+
+// Border widths that change per theme.
+export const themedBorderWidth: Record<ThemeId, Record<'hover-edge', number>> = {
+  'light': { 'hover-edge': 0 },
+  'dark': { 'hover-edge': 0 },
+  'contrast-light': { 'hover-edge': 2 },
+  'contrast-dark': { 'hover-edge': 2 },
+};
+
+export const opacity = {
+  'opacity-disabled': 0.6,
+} as const;
+export type OpacityName = keyof typeof opacity;
 
 export const textStyles = {
   'title-xl': { fontSize: 40, lineHeight: 44, fontWeight: '500', family: 'display' },

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
  * @typedef {{ name: string, value: string }} Token
  * @typedef {{ name: string, value: Record<string, string> }} ColorToken
  * @typedef {{ name: string, fontSize: string, lineHeight: string, fontWeight: number }} TextStyle
+ * @typedef {{ name: string, value: Record<string, string> }} ThemedToken
  * @typedef {{
  *   color: { themes: { id: string, name: string }[], tokens: ColorToken[] },
  *   type: {
@@ -19,6 +20,8 @@ import { fileURLToPath } from 'node:url';
  *   },
  *   spacing: { tokens: Token[] },
  *   radius: { tokens: Token[] },
+ *   border: { tokens: Token[], themed: ThemedToken[] },
+ *   opacity: { tokens: Token[] },
  *   size: { tokens: Token[] },
  *   fontScale: { tokens: Token[] },
  *   duration: { tokens: Token[] },
@@ -54,6 +57,8 @@ function validate(source) {
     'type.styles': textStyles.map((style) => style.name),
     'spacing.tokens': source.spacing.tokens.map((token) => token.name),
     'radius.tokens': source.radius.tokens.map((token) => token.name),
+    'border.tokens': [...source.border.tokens, ...source.border.themed].map((token) => token.name),
+    'opacity.tokens': source.opacity.tokens.map((token) => token.name),
     'size.tokens': source.size.tokens.map((token) => token.name),
     'fontScale.tokens': source.fontScale.tokens.map((token) => token.name),
     'duration.tokens': source.duration.tokens.map((token) => token.name),
@@ -70,6 +75,13 @@ function validate(source) {
     const missing = themeIds.filter((id) => !token.value?.[id]?.trim());
     if (missing.length > 0) {
       problems.push(`color.tokens: "${token.name}" has no value for: ${missing.join(', ')}`);
+    }
+  }
+
+  for (const token of source.border.themed) {
+    const missing = themeIds.filter((id) => !token.value?.[id]?.trim());
+    if (missing.length > 0) {
+      problems.push(`border.themed: "${token.name}" has no value for: ${missing.join(', ')}`);
     }
   }
 
@@ -95,6 +107,19 @@ function parsePx(value, name) {
   const match = /^(\d+(?:\.\d+)?)px$/.exec(value);
   if (!match) throw new TokensError(`Invalid tokens.json:\n  - "${name}" must be in px, got "${value}"`);
   return Number(match[1]);
+}
+
+/**
+ * A number between 0 and 1.
+ * @param {string} value
+ * @param {string} name
+ */
+function parseOpacity(value, name) {
+  const number = Number(value);
+  if (!/^\d*\.?\d+$/.test(value) || number < 0 || number > 1) {
+    throw new TokensError(`Invalid tokens.json:\n  - "${name}" must be a number from 0 to 1, got "${value}"`);
+  }
+  return number;
 }
 
 /**
@@ -154,7 +179,12 @@ function renderCss(source) {
   const themeRules = themes.map(({ id }) =>
     rule(
       id === DEFAULT_THEME ? `:root,\n[data-theme="${id}"]` : `[data-theme="${id}"]`,
-      source.color.tokens.map((token) => `--${token.name}: ${token.value[id]};`),
+      [
+        ...source.color.tokens.map((token) => `--${token.name}: ${token.value[id]};`),
+        ...source.border.themed.map(
+          (token) => `--${token.name}: ${parsePx(token.value[id] ?? '', `${token.name} (${id})`)}px;`,
+        ),
+      ],
     ),
   );
 
@@ -179,6 +209,12 @@ function renderCss(source) {
       `--font-body: ${families.dyslexia};`,
     ]),
     rule(':root', durations.map(({ name, ms }) => `--${name}: ${ms}ms;`)),
+    rule(':root', [
+      ...source.border.tokens.map((token) => `--${token.name}: ${parsePx(token.value, token.name)}px;`),
+      ...source.opacity.tokens.map(
+        (token) => `--${token.name}: ${parseOpacity(token.value, token.name)};`,
+      ),
+    ]),
     reducedMotionMedia,
     rule('[data-motion="reduced"]', reducedDurations),
     '/* Static values. Utilities point to these variables, so [data-font] can override the fonts. */',
@@ -190,6 +226,10 @@ function renderCss(source) {
           `--spacing-${stripPrefix(token.name, 'space-')}: ${parsePx(token.value, token.name)}px;`,
       ),
       ...source.size.tokens.map(
+        (token) => `--spacing-${token.name}: ${parsePx(token.value, token.name)}px;`,
+      ),
+      // Border widths as spacing too, for offsets that follow a border (inset-y-border-thin).
+      ...source.border.tokens.map(
         (token) => `--spacing-${token.name}: ${parsePx(token.value, token.name)}px;`,
       ),
       ...source.radius.tokens.map(
@@ -213,8 +253,45 @@ function renderCss(source) {
         `--text-${style.name}--font-weight: ${style.fontWeight};`,
       ]),
     ]),
+    [
+      '/*',
+      ' * Utilities for the border, opacity and hover-edge tokens. Tailwind takes border, outline and',
+      ' * opacity widths as bare numbers, not from a theme namespace, so each token gets a named utility.',
+      ' */',
+    ].join('\n'),
+    ...renderUtilities(source),
   ];
   return `${sections.join('\n\n')}\n`;
+}
+
+/**
+ * @param {string} name
+ * @param {string[]} declarations
+ */
+function utility(name, declarations) {
+  return `@utility ${name} {\n${declarations.map((line) => `  ${line}`).join('\n')}\n}`;
+}
+
+/** @param {TokensSource} source */
+function renderUtilities(source) {
+  const widths = source.border.tokens.map((token) => ({
+    // border-thin -> thin
+    suffix: stripPrefix(token.name, 'border-'),
+    variable: `var(--${token.name})`,
+  }));
+  return [
+    ...widths.flatMap(({ suffix, variable }) => [
+      utility(`border-${suffix}`, ['border-style: var(--tw-border-style, solid);', `border-width: ${variable};`]),
+      utility(`outline-${suffix}`, ['outline-style: var(--tw-outline-style, solid);', `outline-width: ${variable};`]),
+      utility(`outline-offset-${suffix}`, [`outline-offset: ${variable};`]),
+      utility(`decoration-${suffix}`, [`text-decoration-thickness: ${variable};`]),
+    ]),
+    ...source.border.themed.map((token) =>
+      // An inner edge in the text color, inside any border; 0px draws nothing.
+      utility(token.name, [`box-shadow: inset 0 0 0 var(--${token.name}) currentcolor;`]),
+    ),
+    ...source.opacity.tokens.map((token) => utility(token.name, [`opacity: var(--${token.name});`])),
+  ];
 }
 
 /** @param {string} value */
@@ -264,6 +341,21 @@ function renderTs(source) {
     `${constObject('spacing', pxEntries(source.spacing.tokens))}\nexport type SpacingName = keyof typeof spacing;`,
     `${constObject('radius', pxEntries(source.radius.tokens))}\nexport type RadiusName = keyof typeof radius;`,
     `${constObject('size', pxEntries(source.size.tokens))}\nexport type SizeName = keyof typeof size;`,
+    `${constObject('borderWidth', pxEntries(source.border.tokens))}\nexport type BorderWidthName = keyof typeof borderWidth;`,
+    `// Border widths that change per theme.\nexport const themedBorderWidth: Record<ThemeId, Record<${source.border.themed
+      .map((token) => quote(token.name))
+      .join(' | ')}, number>> = {\n${themeIds
+      .map(
+        (id) =>
+          `  ${quote(id)}: { ${source.border.themed
+            .map((token) => `${quote(token.name)}: ${parsePx(token.value[id] ?? '', token.name)}`)
+            .join(', ')} },`,
+      )
+      .join('\n')}\n};`,
+    `${constObject(
+      'opacity',
+      source.opacity.tokens.map((token) => `${quote(token.name)}: ${parseOpacity(token.value, token.name)}`),
+    )}\nexport type OpacityName = keyof typeof opacity;`,
     `${constObject('textStyles', textStyleEntries)}\nexport type TextStyleName = keyof typeof textStyles;`,
     `${constObject(
       'fontScale',
@@ -304,6 +396,8 @@ async function build() {
     colors: source.color.tokens.length,
     spacing: source.spacing.tokens.length,
     radius: source.radius.tokens.length,
+    border: source.border.tokens.length + source.border.themed.length,
+    opacity: source.opacity.tokens.length,
     size: source.size.tokens.length,
     'text styles': source.type.groups.flatMap((group) => group.styles).length,
     'font scales': source.fontScale.tokens.length,

@@ -14,7 +14,7 @@ export function ThemeMatrix({ children }: { children: ReactNode }) {
           key={theme}
           data-theme={theme}
           aria-label={THEME_NAMES[theme]}
-          className="flex flex-col gap-4 rounded-lg border border-line bg-surface-page p-4 text-ink"
+          className="flex flex-col gap-4 rounded-lg border-thin border-line bg-surface-page p-4 text-ink"
         >
           <p className="font-display text-title-md">{THEME_NAMES[theme]}</p>
           {children}

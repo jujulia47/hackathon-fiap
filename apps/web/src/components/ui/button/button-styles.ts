@@ -10,22 +10,23 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
 // Hover and press only while the button can act: not disabled and not loading (aria-busy). Links
 // have no :enabled, so the check is "not disabled" for both elements. Class names are written out
 // in full: Tailwind only generates the classes it finds as whole words in the source.
-
-// The 1px border of secondary and danger is Tailwind's default width: the Design System has no
-// border width token yet (same exception as the field border).
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-on-primary not-disabled:not-aria-busy:hover:bg-primary-ink',
+  primary: 'bg-primary text-on-primary not-disabled:not-aria-busy:hover:bg-primary-hover',
   secondary:
-    'border border-line-strong bg-surface-card text-ink not-disabled:not-aria-busy:hover:bg-surface-sunken',
+    'border-thin border-line-strong bg-surface-card text-ink not-disabled:not-aria-busy:hover:bg-surface-sunken',
   ghost: 'text-primary-ink not-disabled:not-aria-busy:hover:bg-surface-sunken',
-  danger: 'border border-error bg-surface-card text-error not-disabled:not-aria-busy:hover:bg-error-surface',
+  danger: 'border-thin border-error bg-surface-card text-error not-disabled:not-aria-busy:hover:bg-danger-hover',
 };
 
-// md: tap-target tall. sm: 32px visible (spacing-8), with an invisible area above and below
-// (before:, 8px each side) so the touch area still reaches tap-target.
+// In the high contrast themes the hover also draws an inner edge (hover-edge, border-thick there,
+// 0px in light and dark), since the background alone changes little against those themes' 7:1 text.
+const hoverEdge = 'not-disabled:not-aria-busy:hover:hover-edge';
+
+// md: tap-target tall. sm: control-sm visible, with an invisible area above and below (before:,
+// space-2 each side: control-sm + 2 × space-2 = tap-target) so the touch area still reaches tap-target.
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   md: 'min-h-tap-target min-w-tap-target gap-2 px-4',
-  sm: 'min-h-8 min-w-tap-target gap-1 px-3 before:absolute before:inset-x-0 before:-inset-y-2',
+  sm: 'min-h-control-sm min-w-tap-target gap-1 px-3 before:absolute before:inset-x-0 before:-inset-y-2',
 };
 
 export const SPINNER_SIZE: Record<ButtonSize, string> = { md: 'size-icon-md', sm: 'size-icon-sm' };
@@ -48,9 +49,10 @@ export function buttonClass({ variant = 'primary', size = 'md', className }: But
     'relative inline-flex items-center justify-center rounded-md text-label no-underline',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
+    hoverEdge,
     pressFeedback,
     focusRing,
-    'disabled:opacity-60 aria-busy:cursor-progress',
+    'disabled:opacity-disabled aria-busy:cursor-progress',
     className,
   );
 }
