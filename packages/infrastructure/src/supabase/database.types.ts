@@ -1,0 +1,584 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "badges": {
+                  Row: {
+                    "child_id": string,"created_at": string,"earned_at": string,"id": string,"skill_id": string | null,"type": Database["public"]['Enums']["badge_type"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "child_id": string,"created_at"?: string,"earned_at"?: string,"id"?: string,"skill_id"?: string | null,"type": Database["public"]['Enums']["badge_type"]
+                  }
+                  Update: {
+                    "child_id"?: string,"created_at"?: string,"earned_at"?: string,"id"?: string,"skill_id"?: string | null,"type"?: Database["public"]['Enums']["badge_type"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "badges_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "badges_skill_id_fkey"
+      columns: ["skill_id"]
+isOneToOne: false
+      referencedRelation: "skills"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"child_details": {
+                  Row: {
+                    "auto_release_confirmation": boolean,"birth_month": string,"failed_attempts": number,"locked_until": string | null,"mode": Database["public"]['Enums']["child_mode"],"pin_hash": string | null,"pin_version": number,"profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auto_release_confirmation"?: boolean,"birth_month": string,"failed_attempts"?: number,"locked_until"?: string | null,"mode": Database["public"]['Enums']["child_mode"],"pin_hash"?: string | null,"pin_version"?: number,"profile_id": string
+                  }
+                  Update: {
+                    "auto_release_confirmation"?: boolean,"birth_month"?: string,"failed_attempts"?: number,"locked_until"?: string | null,"mode"?: Database["public"]['Enums']["child_mode"],"pin_hash"?: string | null,"pin_version"?: number,"profile_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "child_details_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"child_skills": {
+                  Row: {
+                    "active": boolean,"child_id": string,"created_at": string,"level": Database["public"]['Enums']["skill_level"],"level_changed_at": string | null,"skill_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"child_id": string,"created_at"?: string,"level"?: Database["public"]['Enums']["skill_level"],"level_changed_at"?: string | null,"skill_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"child_id"?: string,"created_at"?: string,"level"?: Database["public"]['Enums']["skill_level"],"level_changed_at"?: string | null,"skill_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "child_skills_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "child_skills_skill_id_fkey"
+      columns: ["skill_id"]
+isOneToOne: false
+      referencedRelation: "skills"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"choice_groups": {
+                  Row: {
+                    "child_id": string,"created_at": string,"family_id": string,"id": string,"kind": Database["public"]['Enums']["choice_group_kind"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "child_id": string,"created_at"?: string,"family_id": string,"id"?: string,"kind": Database["public"]['Enums']["choice_group_kind"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "child_id"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["choice_group_kind"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "choice_groups_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "choice_groups_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"families": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"timezone": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"timezone"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"timezone"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"footprints": {
+                  Row: {
+                    "child_id": string,"created_at": string,"family_id": string,"id": string,"mark": Database["public"]['Enums']["occurrence_mark"],"occurrence_id": string,"removed_at": string | null,"skill_id": string,"updated_at": string,"weight": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "child_id": string,"created_at"?: string,"family_id": string,"id"?: string,"mark": Database["public"]['Enums']["occurrence_mark"],"occurrence_id": string,"removed_at"?: string | null,"skill_id": string,"updated_at"?: string,"weight": number
+                  }
+                  Update: {
+                    "child_id"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"],"occurrence_id"?: string,"removed_at"?: string | null,"skill_id"?: string,"updated_at"?: string,"weight"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "footprints_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "footprints_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "footprints_occurrence_id_fkey"
+      columns: ["occurrence_id"]
+isOneToOne: false
+      referencedRelation: "occurrences"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "footprints_skill_id_fkey"
+      columns: ["skill_id"]
+isOneToOne: false
+      referencedRelation: "skills"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"help_requests": {
+                  Row: {
+                    "attended_at": string | null,"attended_by": string | null,"created_at": string,"id": string,"occurrence_id": string,"step_position": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attended_at"?: string | null,"attended_by"?: string | null,"created_at"?: string,"id"?: string,"occurrence_id": string,"step_position"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "attended_at"?: string | null,"attended_by"?: string | null,"created_at"?: string,"id"?: string,"occurrence_id"?: string,"step_position"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "help_requests_attended_by_fkey"
+      columns: ["attended_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "help_requests_occurrence_id_fkey"
+      columns: ["occurrence_id"]
+isOneToOne: false
+      referencedRelation: "occurrences"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ledger_entries": {
+                  Row: {
+                    "amount": number,"author_id": string | null,"child_id": string,"created_at": string,"family_id": string,"id": string,"idempotency_key": string,"kind": Database["public"]['Enums']["ledger_kind"],"occurrence_cycle": number | null,"occurrence_id": string | null,"reason": string | null,"reverses_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"author_id"?: string | null,"child_id": string,"created_at"?: string,"family_id": string,"id"?: string,"idempotency_key": string,"kind": Database["public"]['Enums']["ledger_kind"],"occurrence_cycle"?: number | null,"occurrence_id"?: string | null,"reason"?: string | null,"reverses_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"author_id"?: string | null,"child_id"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"idempotency_key"?: string,"kind"?: Database["public"]['Enums']["ledger_kind"],"occurrence_cycle"?: number | null,"occurrence_id"?: string | null,"reason"?: string | null,"reverses_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_entries_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_entries_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_entries_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_entries_occurrence_id_fkey"
+      columns: ["occurrence_id"]
+isOneToOne: false
+      referencedRelation: "occurrences"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_entries_reverses_id_fkey"
+      columns: ["reverses_id"]
+isOneToOne: false
+      referencedRelation: "ledger_entries"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"occurrences": {
+                  Row: {
+                    "approved_at": string | null,"approved_by": string | null,"awaiting_confirmation_since": string | null,"child_id": string,"child_postpone_count": number,"completed_step_positions": (number)[],"correction_count": number,"created_at": string,"crystals": number,"day": string,"done_at": string | null,"family_id": string,"id": string,"mark": Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation": boolean,"postpone_count": number,"reminders_sent": number,"review_started_on": string | null,"revision_count": number,"revision_note": string | null,"scheduled_at": string,"status": Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"child_id": string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals": number,"day": string,"done_at"?: string | null,"family_id": string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation": boolean,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at": string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"child_id"?: string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals"?: number,"day"?: string,"done_at"?: string | null,"family_id"?: string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation"?: boolean,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id"?: string,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "occurrences_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "occurrences_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "occurrences_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "occurrences_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_color": string,"created_at": string,"display_name": string,"family_id": string,"id": string,"kind": Database["public"]['Enums']["profile_kind"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_color": string,"created_at"?: string,"display_name": string,"family_id": string,"id"?: string,"kind": Database["public"]['Enums']["profile_kind"],"user_id": string
+                  }
+                  Update: {
+                    "avatar_color"?: string,"created_at"?: string,"display_name"?: string,"family_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["profile_kind"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"skills": {
+                  Row: {
+                    "created_at": string,"description": string,"family_id": string | null,"icon": string,"id": string,"modes": (Database["public"]['Enums']["child_mode"])[],"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description": string,"family_id"?: string | null,"icon": string,"id"?: string,"modes": (Database["public"]['Enums']["child_mode"])[],"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"family_id"?: string | null,"icon"?: string,"id"?: string,"modes"?: (Database["public"]['Enums']["child_mode"])[],"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "skills_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"task_skills": {
+                  Row: {
+                    "created_at": string,"is_primary": boolean,"skill_id": string,"task_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"is_primary"?: boolean,"skill_id": string,"task_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"is_primary"?: boolean,"skill_id"?: string,"task_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_skills_skill_id_fkey"
+      columns: ["skill_id"]
+isOneToOne: false
+      referencedRelation: "skills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_skills_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"task_steps": {
+                  Row: {
+                    "created_at": string,"id": string,"position": number,"task_id": string,"text": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"position": number,"task_id": string,"text": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"position"?: number,"task_id"?: string,"text"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_steps_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tasks": {
+                  Row: {
+                    "category": Database["public"]['Enums']["task_category"],"child_id": string,"choice_group_id": string | null,"confirmation_released_by": Database["public"]['Enums']["confirmation_released_by"] | null,"created_at": string,"created_by": string,"crystals": number,"days_of_week": (number)[],"due_date": string | null,"family_id": string,"icon": string,"id": string,"needs_confirmation": boolean,"status": Database["public"]['Enums']["task_status"],"time_of_day": string,"timer_minutes": number | null,"title": string,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": Database["public"]['Enums']["task_category"],"child_id": string,"choice_group_id"?: string | null,"confirmation_released_by"?: Database["public"]['Enums']["confirmation_released_by"] | null,"created_at"?: string,"created_by": string,"crystals"?: number,"days_of_week"?: (number)[],"due_date"?: string | null,"family_id": string,"icon": string,"id"?: string,"needs_confirmation"?: boolean,"status"?: Database["public"]['Enums']["task_status"],"time_of_day": string,"timer_minutes"?: number | null,"title": string,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "category"?: Database["public"]['Enums']["task_category"],"child_id"?: string,"choice_group_id"?: string | null,"confirmation_released_by"?: Database["public"]['Enums']["confirmation_released_by"] | null,"created_at"?: string,"created_by"?: string,"crystals"?: number,"days_of_week"?: (number)[],"due_date"?: string | null,"family_id"?: string,"icon"?: string,"id"?: string,"needs_confirmation"?: boolean,"status"?: Database["public"]['Enums']["task_status"],"time_of_day"?: string,"timer_minutes"?: number | null,"title"?: string,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_choice_group_id_fkey"
+      columns: ["choice_group_id"]
+isOneToOne: false
+      referencedRelation: "choice_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            "child_balances": {
+                  Row: {
+                    "balance": number | null,"child_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_entries_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Functions: {
+            "assert_child_of_family":
+{ Args: { "child_id": string,"family_id": string }; Returns: undefined
+                           },
+"assert_profile_of_family":
+{ Args: { "column_name": string,"family_id": string,"profile_id": string }; Returns: undefined
+                           },
+"assert_skill_available":
+{ Args: { "family_id": string,"skill_id": string }; Returns: undefined
+                           },
+"current_family_id":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"current_profile":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "avatar_color": string,
+"created_at": string,
+"display_name": string,
+"family_id": string,
+"id": string,
+"kind": Database["public"]['Enums']["profile_kind"],
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"is_valid_days_of_week":
+{ Args: { "days": (number)[] }; Returns: boolean
+                           }
+          }
+          Enums: {
+            "badge_type": "first_task"|"step_by_step"|"focus"|"path_opened"|"on_my_own"|"trust"|"map_revealed"|"did_not_give_up"|"i_decide"|"prepared"|"family_moment"|"my_proposal"|"new_agreement"|"my_week","child_mode": "child"|"teen","choice_group_kind": "order"|"one_of_three","confirmation_released_by": "guardians"|"suggestion"|"app","ledger_kind": "credit"|"redemption"|"reversal"|"family_adjustment","occurrence_mark": "independent"|"reminded"|"helped","occurrence_status": "todo"|"in_progress"|"paused"|"awaiting_confirmation"|"in_review"|"done"|"not_done"|"canceled","profile_kind": "guardian"|"child","skill_level": "with_help"|"with_reminder"|"independent","task_category": "home"|"school"|"self_care"|"family"|"leisure","task_status": "active"|"paused"|"canceled"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "badge_type": ["first_task", "step_by_step", "focus", "path_opened", "on_my_own", "trust", "map_revealed", "did_not_give_up", "i_decide", "prepared", "family_moment", "my_proposal", "new_agreement", "my_week"],"child_mode": ["child", "teen"],"choice_group_kind": ["order", "one_of_three"],"confirmation_released_by": ["guardians", "suggestion", "app"],"ledger_kind": ["credit", "redemption", "reversal", "family_adjustment"],"occurrence_mark": ["independent", "reminded", "helped"],"occurrence_status": ["todo", "in_progress", "paused", "awaiting_confirmation", "in_review", "done", "not_done", "canceled"],"profile_kind": ["guardian", "child"],"skill_level": ["with_help", "with_reminder", "independent"],"task_category": ["home", "school", "self_care", "family", "leisure"],"task_status": ["active", "paused", "canceled"]
+          }
+        }
+} as const

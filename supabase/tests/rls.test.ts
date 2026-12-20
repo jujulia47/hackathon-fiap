@@ -1,27 +1,16 @@
-// Integration tests for row level security. They run against the local Supabase
-// (npx supabase start). The secret key is used only to prepare and remove data.
-import { randomUUID } from 'node:crypto';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+// Integration tests for row level security of families, profiles and child details.
+// They run against the local Supabase (npx supabase start).
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
-function requireEnv(name: string): string {
-  const value = process.env[name];
-  if (!value) {
-    throw new Error(`Missing ${name}. Run npx supabase start and fill supabase/.env.local.`);
-  }
-  return value;
-}
-
-const url = requireEnv('SUPABASE_URL');
-const publishableKey = requireEnv('SUPABASE_PUBLISHABLE_KEY');
-const secretKey = requireEnv('SUPABASE_SECRET_KEY');
-
-const clientOptions = { auth: { persistSession: false, autoRefreshToken: false } };
-const admin = createClient(url, secretKey, clientOptions);
-
-const PERMISSION_DENIED = '42501';
-const runId = randomUUID().slice(0, 8);
-const password = `test-${randomUUID()}`;
+import {
+  PERMISSION_DENIED,
+  admin,
+  cleanup,
+  createChild,
+  createFamilyRow,
+  createGuardian,
+  signIn,
+} from './support';
 
 interface TestFamily {
   familyId: string;
@@ -31,70 +20,17 @@ interface TestFamily {
   childEmail: string;
 }
 
-const createdUserIds: string[] = [];
-const createdFamilyIds: string[] = [];
-
-async function createUser(email: string): Promise<string> {
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-  });
-  if (error) throw error;
-  createdUserIds.push(data.user.id);
-  return data.user.id;
-}
-
-async function insertRow<T>(table: string, row: Record<string, unknown>): Promise<T> {
-  const { data, error } = await admin.from(table).insert(row).select().single();
-  if (error) throw error;
-  return data as T;
-}
-
 async function createFamily(label: string): Promise<TestFamily> {
-  const guardianEmail = `guardian-${label}-${runId}@example.test`;
-  const guardianUserId = await createUser(guardianEmail);
-  const childEmail = `child-${label}-${runId}@example.test`;
-  const childUserId = await createUser(childEmail);
-
-  const family = await insertRow<{ id: string }>('families', { name: `Test family ${label}` });
-  createdFamilyIds.push(family.id);
-
-  const guardian = await insertRow<{ id: string }>('profiles', {
-    family_id: family.id,
-    kind: 'guardian',
-    user_id: guardianUserId,
-    display_name: `Guardian ${label}`,
-    avatar_color: 'gold',
-  });
-  const child = await insertRow<{ id: string }>('profiles', {
-    family_id: family.id,
-    kind: 'child',
-    user_id: childUserId,
-    display_name: `Child ${label}`,
-    avatar_color: 'forest',
-  });
-  await insertRow('child_details', {
-    profile_id: child.id,
-    birth_month: '2017-03-01',
-    mode: 'child',
-    pin_hash: 'test-hash',
-  });
-
+  const familyId = await createFamilyRow(`Test family ${label}`);
+  const guardian = await createGuardian(familyId, label);
+  const child = await createChild(familyId, label);
   return {
-    familyId: family.id,
-    guardianProfileId: guardian.id,
-    childProfileId: child.id,
-    guardianEmail,
-    childEmail,
+    familyId,
+    guardianProfileId: guardian.profileId,
+    childProfileId: child.profileId,
+    guardianEmail: guardian.email,
+    childEmail: child.email,
   };
-}
-
-async function signIn(email: string): Promise<SupabaseClient> {
-  const client = createClient(url, publishableKey, clientOptions);
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  return client;
 }
 
 let familyA: TestFamily;
@@ -107,17 +43,7 @@ beforeAll(async () => {
   guardianA = await signIn(familyA.guardianEmail);
 });
 
-afterAll(async () => {
-  // Deleting a family cascades to its profiles and child details.
-  if (createdFamilyIds.length > 0) {
-    const { error } = await admin.from('families').delete().in('id', createdFamilyIds);
-    if (error) throw error;
-  }
-  for (const userId of createdUserIds) {
-    const { error } = await admin.auth.admin.deleteUser(userId);
-    if (error) throw error;
-  }
-});
+afterAll(cleanup);
 
 describe('guardian reads their own family', () => {
   it('reads the family', async () => {

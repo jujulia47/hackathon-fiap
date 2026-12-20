@@ -1,4 +1,5 @@
 import { createServerClient, type CookieMethodsServer } from '@supabase/ssr';
+import type { Database } from './database.types';
 
 export interface ServerClientOptions {
   url: string;
@@ -10,5 +11,5 @@ export interface ServerClientOptions {
 
 /** Supabase client for server code (server components, route handlers, middleware). */
 export function createSupabaseServerClient({ url, key, cookies }: ServerClientOptions) {
-  return createServerClient(url, key, { cookies });
+  return createServerClient<Database>(url, key, { cookies });
 }
