@@ -44,7 +44,10 @@ export async function createTimezoneFamily(name: string): Promise<string> {
 
 export interface Occurrence {
   id: string;
+  day: string;
   status: string;
+  crystals: number;
+  needs_confirmation: boolean;
   mark: string | null;
   postpone_count: number;
   child_postpone_count: number;
