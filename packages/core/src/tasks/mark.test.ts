@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { markFor, type MarkSignals } from './mark';
 
-const none: MarkSignals = { helpRequested: false, postpones: 0, remindersSent: 0, revisions: 0 };
+const none: MarkSignals = { helpRequested: false, childPostpones: 0, remindersSent: 0, revisions: 0 };
 
 describe('markFor', () => {
   it('independent without help, postpone, second reminder or revision', () => {
@@ -12,8 +12,13 @@ describe('markFor', () => {
     expect(markFor({ ...none, remindersSent: 1 })).toBe('independent');
   });
 
-  it('reminded after a postpone, a second reminder or a revision', () => {
-    expect(markFor({ ...none, postpones: 1 })).toBe('reminded');
+  it('a postpone made by a guardian is not counted, so it stays independent', () => {
+    // The caller passes only the child's postpones (occurrences.child_postpone_count).
+    expect(markFor({ ...none, childPostpones: 0 })).toBe('independent');
+  });
+
+  it('reminded after a postpone by the child, a second reminder or a revision', () => {
+    expect(markFor({ ...none, childPostpones: 1 })).toBe('reminded');
     expect(markFor({ ...none, remindersSent: 2 })).toBe('reminded');
     expect(markFor({ ...none, revisions: 1 })).toBe('reminded');
   });
@@ -23,6 +28,6 @@ describe('markFor', () => {
   });
 
   it('helped wins over every reminded signal', () => {
-    expect(markFor({ helpRequested: true, postpones: 2, remindersSent: 3, revisions: 1 })).toBe('helped');
+    expect(markFor({ helpRequested: true, childPostpones: 2, remindersSent: 3, revisions: 1 })).toBe('helped');
   });
 });
