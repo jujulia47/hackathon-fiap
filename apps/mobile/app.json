@@ -38,6 +38,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "60777b1d-124f-4211-928f-014a76d09ae2"
+      }
+    },
+    "owner": "julia_borges"
   }
 }
