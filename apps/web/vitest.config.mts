@@ -10,8 +10,11 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 // since the story tests load the Next config but never reach Supabase.
 process.env.STORYBOOK ??= 'true';
 
-// Two projects:
-// - unit: Testing Library tests (*.test.tsx) in jsdom. Runs in `npm test` and turbo test.
+// Three projects:
+// - unit: Testing Library tests (*.test.tsx) in jsdom.
+// - unit-browser: tests that need a real browser (*.browser.test.tsx), such as the native <dialog>
+//   with showModal, Esc and focus. Chromium through Playwright, with real keyboard input.
+//   unit and unit-browser run in `npm test` and turbo test.
 // - storybook: every story rendered in Chromium (Playwright), with its play function and the axe
 //   check; a violation fails the test. Runs in `npm run test-storybook`.
 export default defineConfig({
@@ -22,8 +25,25 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['src/**/*.test.{ts,tsx}'],
+          exclude: ['src/**/*.browser.test.{ts,tsx}'],
           environment: 'jsdom',
           setupFiles: ['./vitest.setup.ts'],
+        },
+      },
+      {
+        resolve: { alias: { '@': path.join(dirname, 'src') } },
+        // next/link reads process.env, which only Next defines in the browser.
+        define: { 'process.env': JSON.stringify({ NODE_ENV: 'test' }) },
+        test: {
+          name: 'unit-browser',
+          include: ['src/**/*.browser.test.{ts,tsx}'],
+          setupFiles: ['./vitest.setup.ts'],
+          browser: {
+            enabled: true,
+            provider: playwright({}),
+            headless: true,
+            instances: [{ browser: 'chromium' }],
+          },
         },
       },
       {

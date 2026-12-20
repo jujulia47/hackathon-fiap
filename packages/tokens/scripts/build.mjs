@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
  * @typedef {{ name: string, value: string }} Token
  * @typedef {{ name: string, value: Record<string, string> }} ColorToken
  * @typedef {{ name: string, fontSize: string, lineHeight: string, fontWeight: number }} TextStyle
- * @typedef {{ name: string, value: Record<string, string> }} ThemedToken
+ * @typedef {{ name: string, value: Record<string, string>, color?: string }} ThemedToken
  * @typedef {{
  *   color: { themes: { id: string, name: string }[], tokens: ColorToken[] },
  *   type: {
@@ -78,7 +78,11 @@ function validate(source) {
     }
   }
 
+  const colorNames = source.color.tokens.map((token) => token.name);
   for (const token of source.border.themed) {
+    if (token.color && !colorNames.includes(token.color)) {
+      problems.push(`border.themed: "${token.name}" uses unknown color "${token.color}"`);
+    }
     const missing = themeIds.filter((id) => !token.value?.[id]?.trim());
     if (missing.length > 0) {
       problems.push(`border.themed: "${token.name}" has no value for: ${missing.join(', ')}`);
@@ -287,8 +291,11 @@ function renderUtilities(source) {
       utility(`decoration-${suffix}`, [`text-decoration-thickness: ${variable};`]),
     ]),
     ...source.border.themed.map((token) =>
-      // An inner edge in the text color, inside any border; 0px draws nothing.
-      utility(token.name, [`box-shadow: inset 0 0 0 var(--${token.name}) currentcolor;`]),
+      // An inner edge, inside any border, in the token's color (the text color by default); 0px
+      // draws nothing.
+      utility(token.name, [
+        `box-shadow: inset 0 0 0 var(--${token.name}) ${token.color ? `var(--${token.color})` : 'currentcolor'};`,
+      ]),
     ),
     ...source.opacity.tokens.map((token) => utility(token.name, [`opacity: var(--${token.name});`])),
   ];

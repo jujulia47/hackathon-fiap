@@ -84,18 +84,28 @@ describe('border, opacity and size', () => {
     expect(opacity['opacity-disabled']).toBe(0.6);
     expect(size['control-sm']).toBe(32);
     expect(size['content-narrow']).toBe(448);
+    expect(size['content-wide']).toBe(1120);
+    expect(size.sidebar).toBe(256);
   });
 
-  it('has hover-edge in every theme: nothing in light and dark', () => {
+  it.each(['hover-edge', 'surface-edge'] as const)('has %s in every theme: nothing in light and dark', (name) => {
     expect(Object.keys(themedBorderWidth).sort()).toEqual([...expectedThemes].sort());
-    expect(themedBorderWidth.light['hover-edge']).toBe(0);
-    expect(themedBorderWidth.dark['hover-edge']).toBe(0);
+    expect(themedBorderWidth.light[name]).toBe(0);
+    expect(themedBorderWidth.dark[name]).toBe(0);
     for (const id of themeIds) {
-      expect(css).toMatch(new RegExp(`\\[data-theme="${id}"\\] \\{[^}]*--hover-edge: \\d+px;`));
+      expect(css).toMatch(new RegExp(`\\[data-theme="${id}"\\] \\{[^}]*--${name}: \\d+px;`));
     }
   });
 
-  it.each(['border-thin', 'border-thick', 'outline-thick', 'outline-offset-thick', 'decoration-thick', 'hover-edge', 'opacity-disabled'])(
+  // In the high contrast themes surface-card and surface-page are (almost) the same, so the
+  // background alone cannot separate areas: surface-edge draws a line there.
+  it.each(themeIds.filter(isHighContrast))('in %s the surfaces get an edge', (id) => {
+    expect(contrast(colors[id]['surface-card'], colors[id]['surface-page'])).toBeLessThan(1.1);
+    expect(themedBorderWidth[id]['surface-edge']).toBe(borderWidth['border-thin']);
+    expect(css).toContain('box-shadow: inset 0 0 0 var(--surface-edge) var(--line);');
+  });
+
+  it.each(['border-thin', 'border-thick', 'outline-thick', 'outline-offset-thick', 'decoration-thick', 'hover-edge', 'surface-edge', 'opacity-disabled'])(
     'has the %s utility',
     (name) => {
       expect(css).toContain(`@utility ${name} {`);

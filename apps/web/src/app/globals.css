@@ -16,6 +16,10 @@
   transition-duration: var(--duration-fast);
 }
 
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+
 @layer base {
   body {
     @apply bg-surface-page text-ink;

@@ -1,10 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { messages } from '@/messages/pt-BR';
-
-const text = messages.errorScreen;
+import { ErrorState } from '@/components/ui/error-state';
 
 // A second click within this window means retry() did not help: reload the whole page instead.
 const RELOAD_WINDOW_MS = 30_000;
@@ -34,26 +30,18 @@ interface ErrorScreenProps {
   retry: () => void;
 }
 
-/** Content of the error boundaries: a calm message, a retry button and the error code. */
+/** Content of the error boundaries: the ErrorState as the page, with focus on its title. */
 export function ErrorScreen({ title, description, error, retry }: ErrorScreenProps) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const digest = errorDigest(error);
-
-  // Moves focus to the title so screen readers announce the new screen.
-  useEffect(() => headingRef.current?.focus(), []);
-
   return (
     <main className="mx-auto flex w-full max-w-content-narrow flex-col gap-6 p-6">
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="font-display text-title-lg focus-visible:outline-none"
-      >
-        {title}
-      </h1>
-      <p className="text-body text-ink-muted">{description}</p>
-      <Button onClick={() => retryOrReload(retry)}>{text.retry}</Button>
-      {digest && <p className="text-caption text-ink-muted">{text.code(digest)}</p>}
+      <ErrorState
+        title={title}
+        description={description}
+        headingLevel={1}
+        onRetry={() => retryOrReload(retry)}
+        code={errorDigest(error)}
+        focusOnMount
+      />
     </main>
   );
 }

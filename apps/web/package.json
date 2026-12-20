@@ -12,7 +12,7 @@
     "test:e2e": "next build && playwright test",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --project=unit",
+    "test": "vitest run --project=unit --project=unit-browser",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test-storybook": "vitest run --project=storybook"

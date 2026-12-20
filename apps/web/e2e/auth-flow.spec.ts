@@ -29,7 +29,9 @@ test('sign up, sign out and sign in again reach the dashboard without a reload',
   await main.getByRole('button', { name: messages.auth.signUp.submit }).click();
   await expectGreeting(page);
 
-  await currentPage(page).getByRole('button', { name: messages.dashboard.signOut }).click();
+  // Sair lives in the account menu of the app shell header.
+  await page.getByRole('button', { name: messages.appShell.accountMenu(NAME) }).click();
+  await page.getByRole('button', { name: messages.appShell.signOut }).click();
   await expect(page).toHaveURL(/\/login$/);
 
   // A marker on window survives client-side navigation and disappears on a full page load.

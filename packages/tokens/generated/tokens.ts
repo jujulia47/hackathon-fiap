@@ -213,6 +213,8 @@ export const size = {
   'icon-md': 24,
   'icon-lg': 40,
   'content-narrow': 448,
+  'content-wide': 1120,
+  'sidebar': 256,
 } as const;
 export type SizeName = keyof typeof size;
 
@@ -223,11 +225,11 @@ export const borderWidth = {
 export type BorderWidthName = keyof typeof borderWidth;
 
 // Border widths that change per theme.
-export const themedBorderWidth: Record<ThemeId, Record<'hover-edge', number>> = {
-  'light': { 'hover-edge': 0 },
-  'dark': { 'hover-edge': 0 },
-  'contrast-light': { 'hover-edge': 2 },
-  'contrast-dark': { 'hover-edge': 2 },
+export const themedBorderWidth: Record<ThemeId, Record<'hover-edge' | 'surface-edge', number>> = {
+  'light': { 'hover-edge': 0, 'surface-edge': 0 },
+  'dark': { 'hover-edge': 0, 'surface-edge': 0 },
+  'contrast-light': { 'hover-edge': 2, 'surface-edge': 1 },
+  'contrast-dark': { 'hover-edge': 2, 'surface-edge': 1 },
 };
 
 export const opacity = {

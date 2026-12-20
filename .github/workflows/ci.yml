@@ -55,7 +55,7 @@ jobs:
       - name: Lint and typecheck
         run: npx turbo run lint typecheck
 
-      - name: Install Chromium for the story tests
+      - name: Install Chromium for the story and browser unit tests
         # Playwright's Chromium and its system libraries, used by Vitest browser mode.
         run: npx playwright install --with-deps chromium
 
