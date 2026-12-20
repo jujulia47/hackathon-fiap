@@ -20,6 +20,11 @@ export type OccurrenceStatus = (typeof OCCURRENCE_STATUSES)[number];
 
 export const FINAL_STATUSES: readonly OccurrenceStatus[] = ['done', 'not_done', 'canceled'];
 
+/**
+ * Final for the screens: nothing the child or a guardian does moves the occurrence again.
+ * One exception, by the system only: an occurrence canceled because its task changed
+ * (canceledReason 'task_changed') is reactivated to todo when the task is due again that day.
+ */
 export function isFinalStatus(status: OccurrenceStatus): boolean {
   return FINAL_STATUSES.includes(status);
 }
@@ -42,6 +47,7 @@ export const OCCURRENCE_ACTIONS = [
   'cancel',
   'return_to_todo',
   'expire',
+  'reactivate',
 ] as const;
 
 export type OccurrenceAction = (typeof OCCURRENCE_ACTIONS)[number];
@@ -58,6 +64,9 @@ export interface TransitionError {
 export type TransitionResult =
   | { ok: true; status: OccurrenceStatus }
   | { ok: false; error: TransitionError };
+
+/** Why an occurrence was canceled. 'task_changed': the task stopped being due today. */
+export type CanceledReason = 'task_changed';
 
 /** What the rules need to know about the occurrence. Each field is only read by some actions. */
 export interface OccurrenceState {
@@ -76,6 +85,8 @@ export interface OccurrenceState {
   today?: LocalDate;
   /** postpone of a one-off task: its due date. Null or missing for recurring tasks. */
   dueDate?: LocalDate | null;
+  /** reactivate: why the occurrence was canceled. Null or missing when a guardian canceled it. */
+  canceledReason?: CanceledReason | null;
 }
 
 export interface TransitionInput {
@@ -127,7 +138,8 @@ const RULES: Record<OccurrenceAction, Rule> = {
   correct: { from: ['done'], allowed: isGuardian, to: () => 'in_review' },
   cancel: { from: NOT_FINAL, allowed: isGuardian, to: () => 'canceled' },
   return_to_todo: { from: ['paused'], allowed: isSystem, to: () => 'todo' },
-  expire: { from: ['todo', 'paused', 'in_review'], allowed: isSystem, to: () => 'not_done' },
+  expire: { from: ['todo', 'in_progress', 'paused', 'in_review'], allowed: isSystem, to: () => 'not_done' },
+  reactivate: { from: ['canceled'], allowed: isSystem, to: () => 'todo' },
 };
 
 function hoursBetween(start: Date, end: Date): number {
@@ -155,6 +167,9 @@ function conditionError(
     const since = occurrence.awaitingConfirmationSince;
     const waited = since ? hoursBetween(since, now) >= config.autoApprovalAfterHours : false;
     return waited ? null : 'too_early_for_auto_approval';
+  }
+  if (action === 'reactivate') {
+    return occurrence.canceledReason === 'task_changed' ? null : 'invalid_transition';
   }
   if (action === 'correct') {
     const doneAt = occurrence.doneAt;
@@ -194,16 +209,26 @@ export function canTransition(input: TransitionInput, config: RulesConfig = DEFA
   return applyTransition(input, config).ok;
 }
 
+/** True once a paused occurrence has waited pausedReturnMinutes: the system returns it to todo. */
+export function isPausedReturnDue(
+  pausedAt: Date,
+  now: Date,
+  config: RulesConfig = DEFAULT_RULES_CONFIG,
+): boolean {
+  return now.getTime() - pausedAt.getTime() >= config.pausedReturnMinutes * 60 * 1000;
+}
+
 /**
  * Last local day the occurrence stays open. Once that day ends in the family's timezone, the
- * system expires it: todo and paused at the end of the occurrence's own day, in_review at the
- * end of the day after the review started. Null for statuses that do not expire.
+ * system expires it: todo, in_progress and paused at the end of the occurrence's own day,
+ * in_review at the end of the day after the review started. Null for statuses that do not
+ * expire (awaiting_confirmation waits for the automatic approval; the final statuses).
  */
 export function lastOpenDate(
   status: OccurrenceStatus,
   dates: { occurrenceDate: LocalDate; reviewStartedOn?: LocalDate | null },
 ): LocalDate | null {
-  if (status === 'todo' || status === 'paused') return dates.occurrenceDate;
+  if (status === 'todo' || status === 'in_progress' || status === 'paused') return dates.occurrenceDate;
   if (status === 'in_review') return addDays(dates.reviewStartedOn ?? dates.occurrenceDate, 1);
   return null;
 }

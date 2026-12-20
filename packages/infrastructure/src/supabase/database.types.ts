@@ -193,14 +193,14 @@ isOneToOne: false
                   ]
                 },"families": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"timezone": string
+                    "created_at": string,"id": string,"is_demo": boolean,"name": string,"timezone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"timezone"?: string
+                    "created_at"?: string,"id"?: string,"is_demo"?: boolean,"name": string,"timezone"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"timezone"?: string
+                    "created_at"?: string,"id"?: string,"is_demo"?: boolean,"name"?: string,"timezone"?: string
                   }
                   Relationships: [
                     
@@ -315,14 +315,14 @@ isOneToOne: false
                   ]
                 },"occurrences": {
                   Row: {
-                    "approved_at": string | null,"approved_by": string | null,"awaiting_confirmation_since": string | null,"child_id": string,"child_postpone_count": number,"completed_step_positions": (number)[],"correction_count": number,"created_at": string,"crystals": number,"day": string,"done_at": string | null,"family_id": string,"id": string,"mark": Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation": boolean,"postpone_count": number,"reminders_sent": number,"review_started_on": string | null,"revision_count": number,"revision_note": string | null,"scheduled_at": string,"status": Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at": string,"version": number,"occurrence_mark_for": Database["public"]['Enums']["occurrence_mark"] | null
+                    "approved_at": string | null,"approved_by": string | null,"awaiting_confirmation_since": string | null,"canceled_reason": string | null,"child_id": string,"child_postpone_count": number,"completed_step_positions": (number)[],"correction_count": number,"created_at": string,"crystals": number,"day": string,"done_at": string | null,"family_id": string,"id": string,"mark": Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation": boolean,"paused_at": string | null,"postpone_count": number,"reminders_sent": number,"review_started_on": string | null,"revision_count": number,"revision_note": string | null,"scheduled_at": string,"status": Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at": string,"version": number,"occurrence_mark_for": Database["public"]['Enums']["occurrence_mark"] | null
                   }
                   ComputedFields: "occurrence_mark_for"
                   Insert: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"child_id": string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals": number,"day": string,"done_at"?: string | null,"family_id": string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation": boolean,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at": string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at"?: string,"version"?: number
+                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"canceled_reason"?: string | null,"child_id": string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals": number,"day": string,"done_at"?: string | null,"family_id": string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation": boolean,"paused_at"?: string | null,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at": string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"child_id"?: string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals"?: number,"day"?: string,"done_at"?: string | null,"family_id"?: string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation"?: boolean,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id"?: string,"updated_at"?: string,"version"?: number
+                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"canceled_reason"?: string | null,"child_id"?: string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals"?: number,"day"?: string,"done_at"?: string | null,"family_id"?: string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation"?: boolean,"paused_at"?: string | null,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -535,6 +535,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -547,6 +548,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -571,10 +573,11 @@ isOneToOne: false
 { Args: { "child_id": string,"new_level": Database["public"]['Enums']["skill_level"],"old_level": Database["public"]['Enums']["skill_level"],"skill_id": string }; Returns: undefined
                            },
 "approve_locked":
-{ Args: { "actor": Database["public"]['CompositeTypes']["occurrence_actor"],"target": Omit<Database["public"]['Tables']["occurrences"]['Row'], Database["public"]['Tables']["occurrences"]['ComputedFields']> }; Returns: {
+{ Args: { "actor": Database["public"]['CompositeTypes']["occurrence_actor"],"as_of"?: string,"target": Omit<Database["public"]['Tables']["occurrences"]['Row'], Database["public"]['Tables']["occurrences"]['ComputedFields']> }; Returns: {
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -587,6 +590,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -609,6 +613,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -621,6 +626,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -656,7 +662,7 @@ isOneToOne: false
 { Args: { "expected_version": number,"target": Omit<Database["public"]['Tables']["tasks"]['Row'], Database["public"]['Tables']["tasks"]['ComputedFields']> }; Returns: undefined
                            },
 "assert_transition":
-{ Args: { "action": string,"actor": Database["public"]['CompositeTypes']["occurrence_actor"],"current_status": Database["public"]['Enums']["occurrence_status"] }; Returns: undefined
+{ Args: { "action": string,"actor": Database["public"]['CompositeTypes']["occurrence_actor"],"canceled_reason"?: string,"current_status": Database["public"]['Enums']["occurrence_status"] }; Returns: undefined
                            },
 "attend_help_request":
 { Args: { "help_request_id": string }; Returns: {
@@ -682,6 +688,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -694,6 +701,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -711,11 +719,15 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"close_past_days":
+{ Args: { "as_of": string,"family_id": string }; Returns: number
+                           },
 "complete_occurrence":
 { Args: { "occurrence_id": string }; Returns: {
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -728,6 +740,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -750,6 +763,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -762,6 +776,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -798,6 +813,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"cron_jobs":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active": boolean,"command": string,"jobname": string,"schedule": string
+            }[]
+                           },
 "current_actor":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['CompositeTypes']["occurrence_actor"]
                           SetofOptions: {
@@ -828,8 +848,14 @@ isOneToOne: false
 "family_timezone":
 { Args: { "family_id": string }; Returns: string
                            },
+"generate_today":
+{ Args: { "as_of": string,"family_id": string }; Returns: number
+                           },
 "is_valid_days_of_week":
 { Args: { "days": (number)[] }; Returns: boolean
+                           },
+"last_open_date":
+{ Args: { "day": string,"review_started_on": string,"status": Database["public"]['Enums']["occurrence_status"] }; Returns: string
                            },
 "lock_child_ledger":
 { Args: { "child_id": string }; Returns: undefined
@@ -839,6 +865,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -851,6 +878,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -921,6 +949,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -933,6 +962,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -955,6 +985,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -967,6 +998,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -998,6 +1030,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -1010,6 +1043,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -1032,6 +1066,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -1044,6 +1079,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -1088,6 +1124,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -1100,6 +1137,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -1130,6 +1168,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -1142,6 +1181,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -1159,6 +1199,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"return_paused":
+{ Args: { "as_of": string,"family_id": string }; Returns: number
+                           },
 "rule_error_codes":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
@@ -1167,6 +1210,15 @@ isOneToOne: false
                            },
 "rules_hours":
 { Args: { "key": string }; Returns: string
+                           },
+"run_all_families":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"run_demo_jobs":
+{ Args: { "as_of"?: string }; Returns: Json
+                           },
+"run_family_jobs":
+{ Args: { "as_of"?: string,"family_id": string }; Returns: Json
                            },
 "save_task":
 { Args: { "expected_version"?: number,"task": Json }; Returns: {
@@ -1231,6 +1283,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -1243,6 +1296,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -1265,6 +1319,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -1277,6 +1332,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -1299,6 +1355,7 @@ isOneToOne: false
               "approved_at": string | null,
 "approved_by": string | null,
 "awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
 "child_id": string,
 "child_postpone_count": number,
 "completed_step_positions": (number)[],
@@ -1311,6 +1368,7 @@ isOneToOne: false
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
 "needs_confirmation": boolean,
+"paused_at": string | null,
 "postpone_count": number,
 "reminders_sent": number,
 "review_started_on": string | null,
@@ -1332,10 +1390,10 @@ isOneToOne: false
 { Args: { "kind": Database["public"]['Enums']["alert_kind"],"since": string,"skill_id": string,"target": Omit<Database["public"]['Tables']["tasks"]['Row'], Database["public"]['Tables']["tasks"]['ComputedFields']> }; Returns: undefined
                            },
 "sync_today_occurrence":
-{ Args: { "actor_id"?: string,"task_id": string }; Returns: undefined
+{ Args: { "actor_id"?: string,"as_of"?: string,"task_id": string }; Returns: undefined
                            },
 "system_approve_due":
-{ Args: Record<PropertyKey, never>; Returns: number
+{ Args: { "as_of"?: string,"family_id"?: string }; Returns: number
                            },
 "task_snapshot":
 { Args: { "task_id": string }; Returns: Json

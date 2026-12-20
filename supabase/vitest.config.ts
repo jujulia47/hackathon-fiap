@@ -9,6 +9,9 @@ if (!process.env.SUPABASE_URL && existsSync(envFile)) process.loadEnvFile(envFil
 export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
+    // One file at a time: the system jobs (run_all_families) touch every family in the database,
+    // and must not race with the other files' data.
+    fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 60_000,
   },

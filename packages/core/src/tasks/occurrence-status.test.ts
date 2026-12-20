@@ -5,6 +5,7 @@ import {
   applyTransition,
   canTransition,
   isFinalStatus,
+  isPausedReturnDue,
   lastOpenDate,
   type Actor,
   type OccurrenceAction,
@@ -124,10 +125,15 @@ describe('allowed transitions', () => {
     expectStatus('return_to_todo', system, occurrence('paused'), 'todo');
   });
 
-  it('expire: todo, paused and in_review → not_done by the system', () => {
+  it('expire: todo, in_progress, paused and in_review → not_done by the system', () => {
     expectStatus('expire', system, occurrence('todo'), 'not_done');
+    expectStatus('expire', system, occurrence('in_progress'), 'not_done');
     expectStatus('expire', system, occurrence('paused'), 'not_done');
     expectStatus('expire', system, occurrence('in_review'), 'not_done');
+  });
+
+  it('reactivate: canceled → todo by the system when the task changed', () => {
+    expectStatus('reactivate', system, occurrence('canceled', { canceledReason: 'task_changed' }), 'todo');
   });
 });
 
@@ -155,6 +161,23 @@ describe('denied transitions', () => {
     expectError('postpone', system, occurrence('todo'), 'not_allowed_for_actor');
     expectError('cancel', system, occurrence('todo'), 'not_allowed_for_actor');
     expectError('request_revision', system, occurrence('awaiting_confirmation'), 'not_allowed_for_actor');
+  });
+
+  it('reactivate: invalid_transition without the task_changed reason', () => {
+    expectError('reactivate', system, occurrence('canceled'), 'invalid_transition');
+    expectError('reactivate', system, occurrence('canceled', { canceledReason: null }), 'invalid_transition');
+  });
+
+  it('reactivate: only the system, never the child or the guardian', () => {
+    const changed = occurrence('canceled', { canceledReason: 'task_changed' });
+    expectError('reactivate', child, changed, 'not_allowed_for_actor');
+    expectError('reactivate', teen, changed, 'not_allowed_for_actor');
+    expectError('reactivate', guardian, changed, 'not_allowed_for_actor');
+  });
+
+  it('reactivate: only from canceled', () => {
+    expectError('reactivate', system, occurrence('not_done', { canceledReason: 'task_changed' }), 'invalid_transition');
+    expectError('reactivate', system, occurrence('todo'), 'invalid_transition');
   });
 
   it('rejects actions from a status that does not allow them', () => {
@@ -228,8 +251,9 @@ describe('canTransition', () => {
 });
 
 describe('lastOpenDate', () => {
-  it('todo and paused stay open until the end of their own day', () => {
+  it('todo, in_progress and paused stay open until the end of their own day', () => {
     expect(lastOpenDate('todo', { occurrenceDate: '2026-12-17' })).toBe('2026-12-17');
+    expect(lastOpenDate('in_progress', { occurrenceDate: '2026-12-17' })).toBe('2026-12-17');
     expect(lastOpenDate('paused', { occurrenceDate: '2026-12-17' })).toBe('2026-12-17');
   });
 
@@ -242,8 +266,15 @@ describe('lastOpenDate', () => {
     );
   });
 
-  it('other statuses do not expire', () => {
-    expect(lastOpenDate('in_progress', { occurrenceDate: '2026-12-17' })).toBeNull();
+  it('awaiting_confirmation and the final statuses do not expire', () => {
+    expect(lastOpenDate('awaiting_confirmation', { occurrenceDate: '2026-12-17' })).toBeNull();
     expect(lastOpenDate('done', { occurrenceDate: '2026-12-17' })).toBeNull();
+  });
+});
+
+describe('isPausedReturnDue', () => {
+  it('returns to todo at 60 minutes, not at 59', () => {
+    expect(isPausedReturnDue(new Date(now.getTime() - 59 * 60 * 1000), now)).toBe(false);
+    expect(isPausedReturnDue(new Date(now.getTime() - 60 * 60 * 1000), now)).toBe(true);
   });
 });
