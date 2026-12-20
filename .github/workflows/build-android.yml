@@ -43,6 +43,9 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+          # The job only queues the build, so it needs no file watchers. Patching them runs
+          # sudo sysctl for inotify, which the runner refuses with warnings.
+          patch-watchers: false
 
       # --no-wait queues the build and returns; the build itself runs on EAS servers.
       - name: Queue the APK build
