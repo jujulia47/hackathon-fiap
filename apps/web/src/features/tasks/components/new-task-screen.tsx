@@ -1,0 +1,229 @@
+'use client';
+
+import type { ChildMember } from '@hackathon/core';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { ChildIcon } from '@/components/icons';
+import { focusRing } from '@/components/interactive-styles';
+import { PageTitle } from '@/components/page-title';
+import { ButtonLink } from '@/components/ui/button';
+import { cx } from '@/components/ui/class-names';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { LoadingState } from '@/components/ui/loading-state';
+import { Select } from '@/components/ui/select';
+import { CatalogPicker, StepHeading } from '@/features/tasks/components/catalog-picker';
+import { TaskForm } from '@/features/tasks/components/task-form';
+import { useFamilyData, useFreshFormOnReturn } from '@/features/tasks/components/task-form-screens';
+import { catalogFormState, catalogTitle } from '@/features/tasks/catalog/catalog';
+import type { CatalogItem } from '@/features/tasks/catalog/catalog-items';
+import { newTaskState } from '@/features/tasks/lib/task-form-state';
+import { NEW_CHILD_PATH } from '@/lib/paths';
+import { useListSkillsQuery } from '@/lib/store';
+import { messages } from '@/messages/pt-BR';
+
+const text = messages.taskForm;
+const catalogText = messages.taskCatalog;
+const START_CHILD_ID = 'task-start-child';
+
+type Step = 'start' | 'catalog' | 'form';
+
+/**
+ * /tasks/new in steps: the child (unless the link chose one) and how to start; then the catalog of
+ * the child's mode, or straight to the empty form. An item of the catalog fills the form, still
+ * editable, with the days left to the guardians.
+ */
+export function NewTaskScreen() {
+  const childParam = useSearchParams().get('child');
+  const family = useFamilyData();
+  const [step, setStep] = useState<Step>('start');
+  const [chosenChild, setChosenChild] = useState<string | null>(null);
+  const [item, setItem] = useState<CatalogItem | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [childError, setChildError] = useState<string | null>(null);
+  // The first step keeps the focus where the page put it; later steps take it.
+  const [moved, setMoved] = useState(false);
+  const { generation } = useFreshFormOnReturn(() => {
+    setStep('start');
+    setChosenChild(null);
+    setItem(null);
+    setNotice(null);
+    setChildError(null);
+    setMoved(false);
+  });
+
+  const fromLink = family.children.find((child) => child.id === childParam)?.id ?? null;
+  // A family with one child has nothing to choose.
+  const childId = chosenChild ?? fromLink ?? (family.children.length === 1 ? family.children[0]!.id : null);
+  const child = family.children.find((entry) => entry.id === childId);
+  const skills = useListSkillsQuery(child ? { mode: child.mode } : undefined, { skip: !child });
+
+  const go = (next: Step) => {
+    setMoved(true);
+    setStep(next);
+  };
+
+  const start = (next: 'catalog' | 'form') => {
+    if (!childId) {
+      setChildError(text.errors.childRequired);
+      document.getElementById(START_CHILD_ID)?.focus();
+      return;
+    }
+    setChildError(null);
+    setNotice(null);
+    setItem(null);
+    go(next);
+  };
+
+  /** From the form: a child whose mode the chosen item does not fit sends the guardian back to the list. */
+  const changeChild = (next: string | null) => {
+    const nextChild = family.children.find((entry) => entry.id === next);
+    if (!item || !nextChild || item.modes.includes(nextChild.mode)) {
+      if (next) setChosenChild(next);
+      return false;
+    }
+    setChosenChild(nextChild.id);
+    setNotice(catalogText.modeChanged(catalogTitle(item), nextChild.displayName));
+    setItem(null);
+    go('catalog');
+    return true;
+  };
+
+  let content;
+  if (family.loading) {
+    content = <LoadingState label={messages.ui.loading} lines={6} />;
+  } else if (family.failed) {
+    content = <ErrorState title={messages.tasks.loadError} description={messages.errors.infrastructure} onRetry={family.retry} />;
+  } else if (family.children.length === 0) {
+    content = (
+      <EmptyState
+        icon={<ChildIcon />}
+        title={messages.tasks.noChildrenTitle}
+        description={messages.tasks.noChildrenDescription}
+        action={<ButtonLink href={NEW_CHILD_PATH}>{messages.tasks.addChild}</ButtonLink>}
+      />
+    );
+  } else if (step === 'start' || !child) {
+    content = (
+      <StartStep
+        familyChildren={family.children}
+        childId={childId}
+        // With the child already chosen by the link (or the only one), no question about it.
+        askChild={!fromLink && family.children.length > 1}
+        childError={childError}
+        focus={moved}
+        onChildChange={(next) => {
+          setChosenChild(next);
+          setChildError(null);
+        }}
+        onStart={start}
+      />
+    );
+  } else if (step === 'catalog') {
+    content = skills.data ? (
+      <CatalogPicker
+        child={child}
+        skills={skills.data}
+        notice={notice}
+        focusOnShow={moved}
+        onPick={(picked) => {
+          setItem(picked);
+          setNotice(null);
+          go('form');
+        }}
+        onScratch={() => {
+          setItem(null);
+          setNotice(null);
+          go('form');
+        }}
+      />
+    ) : skills.isError ? (
+      <ErrorState title={text.skillsLoadError} description={messages.errors.infrastructure} onRetry={() => void skills.refetch()} />
+    ) : (
+      <LoadingState label={text.skillsLoading} lines={6} />
+    );
+  } else if (item && !skills.data) {
+    content = <LoadingState label={text.skillsLoading} lines={6} />;
+  } else {
+    content = (
+      <TaskForm
+        key={`${generation}-${item?.key ?? 'scratch'}`}
+        familyChildren={family.children}
+        initial={item && skills.data ? catalogFormState(item, child.id, skills.data) : newTaskState(child.id)}
+        timeZone={family.timeZone}
+        origin={item ? { title: catalogTitle(item), onSwitch: () => go('catalog') } : undefined}
+        onChildChange={changeChild}
+      />
+    );
+  }
+
+  return (
+    <>
+      <PageTitle>{text.newTitle}</PageTitle>
+      {content}
+    </>
+  );
+}
+
+interface StartStepProps {
+  familyChildren: ChildMember[];
+  childId: string | null;
+  askChild: boolean;
+  childError: string | null;
+  focus: boolean;
+  onChildChange: (childId: string | null) => void;
+  onStart: (next: 'catalog' | 'form') => void;
+}
+
+function StartStep({ familyChildren, childId, askChild, childError, focus, onChildChange, onStart }: StartStepProps) {
+  const choices = [
+    { next: 'catalog' as const, title: catalogText.fromCatalog, description: catalogText.fromCatalogDescription },
+    { next: 'form' as const, title: catalogText.fromScratch, description: catalogText.fromScratchDescription },
+  ];
+  return (
+    <section aria-labelledby="task-start-title" className="flex flex-col gap-6">
+      {askChild ? (
+        <Select
+          id={START_CHILD_ID}
+          label={text.child}
+          placeholder={text.chooseChild}
+          value={childId ?? ''}
+          onChange={(event) => onChildChange(event.target.value || null)}
+          error={childError ?? undefined}
+          className="max-w-content-narrow"
+        >
+          {familyChildren.map((child) => (
+            <option key={child.id} value={child.id}>
+              {child.displayName}
+            </option>
+          ))}
+        </Select>
+      ) : null}
+      <div className="flex flex-col gap-2">
+        <StepHeading id="task-start-title" focus={focus}>
+          {catalogText.startTitle}
+        </StepHeading>
+        <p className="text-body text-ink-muted">{catalogText.startDescription}</p>
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {choices.map((choice) => (
+          <li key={choice.next} className="flex">
+            <button
+              type="button"
+              onClick={() => onStart(choice.next)}
+              className={cx(
+                'min-h-tap-target flex-1 rounded-md bg-surface-card p-6 text-left surface-edge',
+                'transition duration-fast reduced-motion:transition-none hover:bg-surface-sunken',
+                focusRing,
+              )}
+            >
+              {/* Plain blocks with a space between them: the name reads "Título Descrição", never glued. */}
+              <span className="block font-display text-title-md text-ink">{choice.title}</span>{' '}
+              <span className="mt-1 block text-body text-ink-muted">{choice.description}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

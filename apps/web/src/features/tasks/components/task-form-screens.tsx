@@ -1,9 +1,9 @@
 'use client';
 
 import type { ChildMember, TaskDetail } from '@hackathon/core';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChildIcon, ListIcon, SlashCircleIcon } from '@/components/icons';
+import { ListIcon, SlashCircleIcon } from '@/components/icons';
 import { PageTitle } from '@/components/page-title';
 import { ButtonLink } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -12,10 +12,10 @@ import { LoadingState } from '@/components/ui/loading-state';
 import { defaultSkillOf } from '@/features/tasks/components/skills-section';
 import { TaskForm } from '@/features/tasks/components/task-form';
 import { describeSchedule } from '@/features/tasks/lib/describe-schedule';
-import { newTaskState, taskStateOf } from '@/features/tasks/lib/task-form-state';
+import { taskStateOf } from '@/features/tasks/lib/task-form-state';
 import { useFamilyToday } from '@/hooks/use-family-today';
 import { useMyContext } from '@/hooks/use-my-context';
-import { NEW_CHILD_PATH, TASKS_PATH } from '@/lib/paths';
+import { TASKS_PATH } from '@/lib/paths';
 import { asRepositoryError, useGetTaskQuery, useListMembersQuery, useListSkillsQuery } from '@/lib/store';
 import { messages } from '@/messages/pt-BR';
 
@@ -28,7 +28,7 @@ const isChild = (member: { kind: string }): member is ChildMember => member.kind
  * Cache Components keep a visited screen mounted but hidden. When this one is hidden (the guardian
  * left), the next visit starts a fresh form instead of showing the last draft.
  */
-function useFreshFormOnReturn(onHide: () => void) {
+export function useFreshFormOnReturn(onHide: () => void) {
   const [generation, setGeneration] = useState(0);
   useEffect(
     () => () => {
@@ -42,7 +42,7 @@ function useFreshFormOnReturn(onHide: () => void) {
   return { generation, restart: () => setGeneration((value) => value + 1) };
 }
 
-function useFamilyData() {
+export function useFamilyData() {
   const context = useMyContext();
   const members = useListMembersQuery();
   return {
@@ -55,48 +55,6 @@ function useFamilyData() {
     children: members.data?.filter(isChild) ?? [],
     timeZone: context.data?.family.timezone ?? DEFAULT_TIMEZONE,
   };
-}
-
-/** /tasks/new: the form for a new task, on the child of ?child= when it is one of the family's. */
-export function NewTaskScreen() {
-  const childParam = useSearchParams().get('child');
-  const family = useFamilyData();
-  const { generation } = useFreshFormOnReturn(() => {});
-
-  let content;
-  if (family.loading) {
-    content = <LoadingState label={messages.ui.loading} lines={6} />;
-  } else if (family.failed) {
-    content = <ErrorState title={messages.tasks.loadError} description={messages.errors.infrastructure} onRetry={family.retry} />;
-  } else if (family.children.length === 0) {
-    content = (
-      <EmptyState
-        icon={<ChildIcon />}
-        title={messages.tasks.noChildrenTitle}
-        description={messages.tasks.noChildrenDescription}
-        action={<ButtonLink href={NEW_CHILD_PATH}>{messages.tasks.addChild}</ButtonLink>}
-      />
-    );
-  } else {
-    const fromLink = family.children.find((child) => child.id === childParam)?.id;
-    // A family with one child has nothing to choose.
-    const childId = fromLink ?? (family.children.length === 1 ? family.children[0]!.id : null);
-    content = (
-      <TaskForm
-        key={`${generation}-${childId ?? ''}`}
-        familyChildren={family.children}
-        initial={newTaskState(childId)}
-        timeZone={family.timeZone}
-      />
-    );
-  }
-
-  return (
-    <>
-      <PageTitle>{text.newTitle}</PageTitle>
-      {content}
-    </>
-  );
 }
 
 /** /tasks/[id]: the same form, filled with the task; a canceled task is shown without the form. */

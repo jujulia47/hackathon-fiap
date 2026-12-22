@@ -124,6 +124,7 @@ export {
 } from './tasks/task-repository';
 export type { Occurrence, OccurrenceRange, OccurrenceRepository } from './tasks/occurrence-repository';
 export {
+  DEFAULT_SKILLS,
   DEFAULT_SKILL_KEY_BY_CATEGORY,
   taskDraftToInput,
   trimTaskText,

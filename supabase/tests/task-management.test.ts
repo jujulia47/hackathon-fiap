@@ -1,6 +1,6 @@
 // Integration tests for saving tasks, task status, today's occurrence and the confirmation
 // automation. They run against the local Supabase.
-import { addDays, dayOfWeek, DEFAULT_RULES_CONFIG, DEFAULT_SKILL_KEY_BY_CATEGORY, TASK_CATEGORIES } from '@hackathon/core';
+import { addDays, dayOfWeek, DEFAULT_RULES_CONFIG, DEFAULT_SKILL_KEY_BY_CATEGORY, DEFAULT_SKILLS, TASK_CATEGORIES } from '@hackathon/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -125,6 +125,17 @@ beforeAll(async () => {
 
 afterAll(cleanup);
 
+describe('default skills', () => {
+  it('the keys and modes are the ones the core lists (DEFAULT_SKILLS)', async () => {
+    const { data, error } = await admin.from('skills').select('key, modes').is('family_id', null);
+    if (error) throw error;
+    const sortByKey = <T extends { key: string | null }>(rows: readonly T[]) => [...rows].sort((a, b) => String(a.key).localeCompare(String(b.key)));
+    expect(sortByKey(data).map((row) => ({ key: row.key, modes: [...row.modes].sort() }))).toEqual(
+      sortByKey(DEFAULT_SKILLS).map((skill) => ({ key: skill.key, modes: [...skill.modes].sort() })),
+    );
+  });
+});
+
 describe('skills key', () => {
   it('the six default skills have their key', () => {
     expect([...defaultSkills.keys()].sort()).toEqual(['home', 'money', 'organization', 'school', 'self_care', 'time']);
@@ -219,7 +230,14 @@ describe('validation', () => {
   });
 
   // The limits come from rules_config(), the same numbers as DEFAULT_RULES_CONFIG (ADR-016).
-  const { taskTitleMaxLength, taskStepsMax, taskStepMaxLength, crystalsMax, taskSkillsMax } = DEFAULT_RULES_CONFIG;
+  const { taskTitleMaxLength, taskStepsMax, taskStepMaxLength, crystalsMax, taskSkillsMax, timerMinutesMax } = DEFAULT_RULES_CONFIG;
+
+  it(`suggested time: accepts ${timerMinutesMax} minutes, rejects one more and 0`, async () => {
+    const task = await saveTask(clients.ana, taskJson(family.caio, { timer_minutes: timerMinutesMax }));
+    expect(task).toMatchObject({ timer_minutes: timerMinutesMax });
+    await invalid({ timer_minutes: timerMinutesMax + 1 });
+    await invalid({ timer_minutes: 0 });
+  });
 
   it(`rejects 0 or more than ${taskSkillsMax} skills, and two primary skills`, async () => {
     await invalid({ skills: [] });

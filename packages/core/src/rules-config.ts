@@ -50,6 +50,8 @@ export interface RulesConfig {
   crystalsMax: number;
   /** Most skills a task may train (the least is 1, the primary one). */
   taskSkillsMax: number;
+  /** Longest suggested time of a task, in minutes (the least is 1). */
+  timerMinutesMax: number;
 }
 
 export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
@@ -76,4 +78,5 @@ export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
   taskStepMaxLength: 120,
   crystalsMax: 1000,
   taskSkillsMax: 3,
+  timerMinutesMax: 180,
 });

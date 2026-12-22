@@ -144,3 +144,91 @@ export function PlusIcon(props: IconProps) {
     </StrokeIcon>
   );
 }
+
+export function ShowerIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M5 21V7a3 3 0 0 1 6 0" />
+      <path d="M8 10h8l-1-3h-6z" />
+      <path d="M10 14v1M13 14v2M16 14v1M11.5 18v1M14.5 18v1" />
+    </StrokeIcon>
+  );
+}
+
+export function ShirtIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M9 4l-5 3 2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0z" />
+    </StrokeIcon>
+  );
+}
+
+export function PlateIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <circle cx="12" cy="13" r="6" />
+      <circle cx="12" cy="13" r="3" />
+      <path d="M3 5v5M3 10v10M21 5c-1.5 1-2 3-2 5h2v10" />
+    </StrokeIcon>
+  );
+}
+
+export function PawIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M12 13c-3 0-5 3-5 5 0 1.5 1.5 2 2.5 2 1 0 1.5-.5 2.5-.5s1.5.5 2.5.5c1 0 2.5-.5 2.5-2 0-2-2-5-5-5z" />
+      <circle cx="6" cy="10" r="1.5" />
+      <circle cx="9.5" cy="6" r="1.5" />
+      <circle cx="14.5" cy="6" r="1.5" />
+      <circle cx="18" cy="10" r="1.5" />
+    </StrokeIcon>
+  );
+}
+
+export function ClockIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <circle cx="12" cy="13" r="7" />
+      <path d="M12 9v4l2.5 2" />
+      <path d="M4 5l3-2M20 5l-3-2" />
+    </StrokeIcon>
+  );
+}
+
+export function MoonIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+    </StrokeIcon>
+  );
+}
+
+export function CoinIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5" />
+      <path d="M12 6.5V8M12 16v1.5" />
+    </StrokeIcon>
+  );
+}
+
+export function CartIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M3 4h2l2 11h11l2-8H6.5" />
+      <circle cx="9" cy="19" r="1.5" />
+      <circle cx="17" cy="19" r="1.5" />
+    </StrokeIcon>
+  );
+}
+
+export function PanIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M3 11h14v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" />
+      <path d="M17 12h4" />
+      <path d="M8 4c-1 1 1 2 0 3M12 4c-1 1 1 2 0 3" />
+    </StrokeIcon>
+  );
+}

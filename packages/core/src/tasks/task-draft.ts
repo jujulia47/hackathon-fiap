@@ -4,7 +4,21 @@
 import { trimName } from '../profiles/names';
 import { DEFAULT_RULES_CONFIG, type RulesConfig } from '../rules-config';
 import { compareLocalDates, isLocalDate, type LocalDate } from './local-date';
+import type { ChildMode } from './occurrence-status';
 import type { SaveTaskInput, TaskCategory, TaskSkill } from './task-repository';
+
+/**
+ * The default skills every family has, by key, and the child modes each applies to. The database
+ * seeds the same list (a test compares them); names and descriptions stay in the database.
+ */
+export const DEFAULT_SKILLS: readonly { key: string; modes: readonly ChildMode[] }[] = Object.freeze([
+  { key: 'self_care', modes: ['child', 'teen'] },
+  { key: 'organization', modes: ['child', 'teen'] },
+  { key: 'home', modes: ['child', 'teen'] },
+  { key: 'school', modes: ['child', 'teen'] },
+  { key: 'time', modes: ['child', 'teen'] },
+  { key: 'money', modes: ['teen'] },
+]);
 
 /** The skill a task trains when the guardians do not choose: save_task uses the same table. */
 export const DEFAULT_SKILL_KEY_BY_CATEGORY: Readonly<Record<TaskCategory, string>> = Object.freeze({
@@ -134,7 +148,7 @@ export function validateTaskDraft(draft: TaskDraft, context: TaskDraftContext): 
 
   if (draft.timerMinutes !== null) {
     if (!Number.isInteger(draft.timerMinutes)) add('timerMinutes', 'not_whole_number');
-    else if (draft.timerMinutes < 1) add('timerMinutes', 'out_of_range');
+    else if (draft.timerMinutes < 1 || draft.timerMinutes > config.timerMinutesMax) add('timerMinutes', 'out_of_range');
   }
 
   if (draft.skills !== null) {

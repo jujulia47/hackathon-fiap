@@ -1,15 +1,24 @@
 import type { Task, TaskCategory } from '@hackathon/core';
 import type { ComponentType } from 'react';
-import { FamilyIcon, type IconProps } from '@/components/icons';
+import { CalendarIcon, FamilyIcon, type IconProps } from '@/components/icons';
 import {
   BackpackIcon,
   BallIcon,
   BedIcon,
   BookIcon,
   BroomIcon,
+  CartIcon,
+  ClockIcon,
+  CoinIcon,
   HeartIcon,
   HouseIcon,
+  MoonIcon,
+  PanIcon,
+  PawIcon,
   PlantIcon,
+  PlateIcon,
+  ShirtIcon,
+  ShowerIcon,
   ToothIcon,
 } from '@/features/tasks/components/task-icons';
 import { messages } from '@/messages/pt-BR';
@@ -35,6 +44,16 @@ export const TASK_ICONS = {
   ball: BallIcon,
   heart: HeartIcon,
   house: HouseIcon,
+  shower: ShowerIcon,
+  shirt: ShirtIcon,
+  plate: PlateIcon,
+  paw: PawIcon,
+  clock: ClockIcon,
+  moon: MoonIcon,
+  coin: CoinIcon,
+  cart: CartIcon,
+  pan: PanIcon,
+  calendar: CalendarIcon,
 } satisfies Record<string, Icon>;
 
 export type TaskIconKey = keyof typeof TASK_ICONS;

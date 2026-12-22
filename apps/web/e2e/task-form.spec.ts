@@ -6,6 +6,7 @@ import { currentPage, signUpNewGuardian } from './support';
 
 const text = messages.taskForm;
 const list = messages.tasks;
+const catalog = messages.taskCatalog;
 
 /** Ana's family with Lia; returns Lia and the session to write data as Ana. */
 async function familyWithLia(page: Page) {
@@ -32,6 +33,8 @@ async function openNewTask(page: Page) {
   await page.goto('/tasks');
   await currentPage(page).getByRole('link', { name: list.newTask }).click();
   await expect(currentPage(page).getByRole('heading', { level: 1, name: text.newTitle })).toBeVisible();
+  // First step: from the catalog or from scratch; these tests write the task themselves.
+  await currentPage(page).getByRole('button', { name: new RegExp(`^${catalog.fromScratch} `) }).click();
   return currentPage(page);
 }
 
@@ -183,8 +186,10 @@ test('leaving with changes asks first: "Cancelar" and the browser back button', 
   await expect(page).toHaveURL(/\/tasks$/);
   await expect(currentPage(page).getByRole('heading', { level: 1, name: list.title })).toBeVisible();
 
-  // Back on the form: a fresh one, not the abandoned draft.
+  // Back on the form: a fresh start, not the abandoned draft.
   await currentPage(page).getByRole('link', { name: list.newTask }).click();
+  await expect(currentPage(page).getByRole('heading', { level: 2, name: catalog.startTitle })).toBeVisible();
+  await currentPage(page).getByRole('button', { name: new RegExp(`^${catalog.fromScratch} `) }).click();
   await expect(currentPage(page).getByRole('textbox', { name: text.title, exact: true })).toHaveValue('');
 });
 

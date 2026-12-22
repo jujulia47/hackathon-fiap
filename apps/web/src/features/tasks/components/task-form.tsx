@@ -43,6 +43,7 @@ import { messages } from '@/messages/pt-BR';
 
 const text = messages.taskForm;
 const categoryNames = messages.tasks.categories;
+const catalogText = messages.taskCatalog;
 
 const IDS = {
   child: 'task-child',
@@ -83,10 +84,14 @@ export interface TaskFormProps {
   timeZone: string;
   /** Editing, after a version conflict: start over from the current version. */
   onUseCurrent?: (current: TaskDetail) => void;
+  /** Creating from the catalog: the item's title, and going back to the list. */
+  origin?: { title: string; onSwitch: () => void };
+  /** Creating: the screen may take a change of child (returns true), such as one of another mode. */
+  onChildChange?: (childId: string | null) => boolean;
 }
 
 /** One form to create and to edit a task, in sections. Checks with the core before sending. */
-export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent }: TaskFormProps) {
+export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent, origin, onChildChange }: TaskFormProps) {
   const editing = task !== undefined;
   const toast = useToast();
   const today = useFamilyToday(timeZone);
@@ -208,6 +213,14 @@ export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent
           />
         ) : null}
         <ErrorSummary id={IDS.summary} items={summary} />
+        {origin ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-sunken p-4 surface-edge">
+            <p className="text-body text-ink">{catalogText.origin(origin.title)}</p>
+            <Button type="button" variant="secondary" size="sm" onClick={() => unsaved.ask(origin.onSwitch)}>
+              {catalogText.switchItem}
+            </Button>
+          </div>
+        ) : null}
 
         <FormSection title={text.sections.who}>
           {editing ? (
@@ -225,7 +238,12 @@ export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent
               label={text.child}
               placeholder={text.chooseChild}
               value={state.childId ?? ''}
-              onChange={(event) => setState((current) => ({ ...current, childId: event.target.value || null, skills: null }))}
+              onChange={(event) => {
+                const childId = event.target.value || null;
+                if (onChildChange?.(childId)) return;
+                // Another child may have another mode, with other skills: back to the category's.
+                setState((current) => ({ ...current, childId, skills: null }));
+              }}
               error={fieldError('child')}
             >
               {familyChildren.map((item) => (
@@ -341,9 +359,11 @@ export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent
             <TextField
               id={IDS.timerMinutes}
               label={text.timerMinutes}
+              hint={text.timerHint(DEFAULT_RULES_CONFIG.timerMinutesMax)}
               type="number"
               inputMode="numeric"
               min={1}
+              max={DEFAULT_RULES_CONFIG.timerMinutesMax}
               step={1}
               value={state.timerMinutes}
               onChange={(event) => set('timerMinutes', event.target.value)}

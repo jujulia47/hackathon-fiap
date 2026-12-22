@@ -136,7 +136,7 @@ export function draftErrorMessage(error: TaskDraftError): string {
     case 'crystals':
       return error.problem === 'out_of_range' ? text.crystalsRange(config.crystalsMax) : text.crystalsWhole;
     case 'timerMinutes':
-      return error.problem === 'out_of_range' ? text.timerRange : text.timerWhole;
+      return error.problem === 'out_of_range' ? text.timerRange(config.timerMinutesMax) : text.timerWhole;
     case 'skills':
       if (error.problem === 'too_many') return text.skillsTooMany(config.taskSkillsMax);
       if (error.problem === 'one_primary') return text.skillsOnePrimary;

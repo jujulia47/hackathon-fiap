@@ -92,8 +92,10 @@ describe('validateTaskDraft', () => {
     expect(problems({ crystals: Number.NaN })).toEqual([{ field: 'crystals', problem: 'not_whole_number' }]);
   });
 
-  it('timer: none, or a whole number of minutes from 1', () => {
+  it(`timer: none, or a whole number of minutes from 1 to ${config.timerMinutesMax}`, () => {
     expect(problems({ timerMinutes: 15 })).toEqual([]);
+    expect(problems({ timerMinutes: config.timerMinutesMax })).toEqual([]);
+    expect(problems({ timerMinutes: config.timerMinutesMax + 1 })).toEqual([{ field: 'timerMinutes', problem: 'out_of_range' }]);
     expect(problems({ timerMinutes: 0 })).toEqual([{ field: 'timerMinutes', problem: 'out_of_range' }]);
     expect(problems({ timerMinutes: Number.NaN })).toEqual([{ field: 'timerMinutes', problem: 'not_whole_number' }]);
   });

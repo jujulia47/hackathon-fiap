@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LoadingState } from '@/components/ui/loading-state';
-import { NewTaskScreen } from '@/features/tasks/components/task-form-screens';
+import { NewTaskScreen } from '@/features/tasks/components/new-task-screen';
 import { messages } from '@/messages/pt-BR';
 
 export const metadata: Metadata = { title: messages.taskForm.newMetadataTitle };

@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** Where the person tried to go: a link of the app, or back in the browser's history. */
-export type PendingLeave = { kind: 'link'; href: string } | { kind: 'back' };
+/** Where the person tried to go: a link of the app, back in the browser's history, or an action of the screen that drops the form. */
+export type PendingLeave = { kind: 'link'; href: string } | { kind: 'back' } | { kind: 'action'; run: () => void };
 
 /**
  * Asks before leaving a form with unsaved changes:
@@ -83,6 +83,11 @@ export function useUnsavedChanges(dirty: boolean) {
 
   const leave = useCallback(() => {
     if (!pending) return;
+    if (pending.kind === 'action') {
+      setPending(null);
+      pending.run();
+      return;
+    }
     if (pending.kind === 'link') {
       leaveTo(pending.href);
       return;
@@ -95,5 +100,14 @@ export function useUnsavedChanges(dirty: boolean) {
 
   const stay = useCallback(() => setPending(null), []);
 
-  return { pending, leave, stay, leaveTo };
+  /** Runs an action that drops the form (such as "Trocar"), asking first when there are changes. */
+  const ask = useCallback(
+    (run: () => void) => {
+      if (dirty) setPending({ kind: 'action', run });
+      else run();
+    },
+    [dirty],
+  );
+
+  return { pending, leave, stay, leaveTo, ask };
 }
