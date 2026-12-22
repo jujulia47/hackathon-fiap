@@ -1,6 +1,6 @@
 // Integration tests for saving tasks, task status, today's occurrence and the confirmation
 // automation. They run against the local Supabase.
-import { addDays, dayOfWeek } from '@hackathon/core';
+import { addDays, dayOfWeek, DEFAULT_RULES_CONFIG, DEFAULT_SKILL_KEY_BY_CATEGORY, TASK_CATEGORIES } from '@hackathon/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -181,6 +181,22 @@ describe('today occurrence when saving', () => {
     expect(occurrences.map((row) => row.day)).toEqual([dueDate]);
   });
 
+  it('without skills, each category gets the default skill the core lists (DEFAULT_SKILL_KEY_BY_CATEGORY)', async () => {
+    const saved = await Promise.all(TASK_CATEGORIES.map((category) => saveTask(clients.ana, taskJson(family.caio, { category }))));
+    const rows = await admin.from('task_skills').select('task_id, skill_id, is_primary').in('task_id', saved.map((task) => task.id));
+    if (rows.error) throw rows.error;
+    const keyOf = new Map([...defaultSkills].map(([key, id]) => [id, key]));
+    const byCategory = Object.fromEntries(
+      TASK_CATEGORIES.map((category, index) => {
+        const skills = rows.data.filter((row) => row.task_id === saved[index]!.id);
+        expect(skills).toHaveLength(1);
+        expect(skills[0]!.is_primary).toBe(true);
+        return [category, keyOf.get(skills[0]!.skill_id)];
+      }),
+    );
+    expect(byCategory).toEqual(DEFAULT_SKILL_KEY_BY_CATEGORY);
+  });
+
   it('category leisure maps to the time skill, family to home', async () => {
     const leisure = await saveTask(clients.ana, taskJson(family.caio, { category: 'leisure' }));
     const familyTask = await saveTask(clients.ana, taskJson(family.caio, { category: 'family' }));
@@ -202,20 +218,37 @@ describe('validation', () => {
     await invalid({ skills: [{ skill_id: otherSkillId, is_primary: true }] });
   });
 
-  it('rejects 0 or 4 skills, and two primary skills', async () => {
+  // The limits come from rules_config(), the same numbers as DEFAULT_RULES_CONFIG (ADR-016).
+  const { taskTitleMaxLength, taskStepsMax, taskStepMaxLength, crystalsMax, taskSkillsMax } = DEFAULT_RULES_CONFIG;
+
+  it(`rejects 0 or more than ${taskSkillsMax} skills, and two primary skills`, async () => {
     await invalid({ skills: [] });
     await invalid({
-      skills: [skill('school', true), skill('home'), skill('time'), skill('organization')],
+      skills: [skill('school', true), skill('home'), skill('time'), skill('organization')].slice(0, taskSkillsMax + 1),
     });
     await invalid({ skills: [skill('school', true), skill('home', true)] });
   });
 
-  it('rejects a long title, too many crystals, too many steps and wrong types', async () => {
-    await invalid({ title: 'a'.repeat(81) });
+  it('accepts every limit exactly', async () => {
+    const task = await saveTask(
+      clients.ana,
+      taskJson(family.caio, {
+        title: 'a'.repeat(taskTitleMaxLength),
+        crystals: crystalsMax,
+        steps: Array.from({ length: taskStepsMax }, () => 'b'.repeat(taskStepMaxLength)),
+        skills: [skill('school', true), skill('home'), skill('time'), skill('organization')].slice(0, taskSkillsMax),
+      }),
+    );
+    expect(task.title).toHaveLength(taskTitleMaxLength);
+  });
+
+  it('rejects one past each limit, and wrong types', async () => {
+    await invalid({ title: 'a'.repeat(taskTitleMaxLength + 1) });
     await invalid({ title: '   ' });
-    await invalid({ crystals: 1001 });
-    await invalid({ steps: Array.from({ length: 11 }, (_, index) => `Step ${index}`) });
-    await invalid({ steps: ['a'.repeat(121)] });
+    await invalid({ crystals: crystalsMax + 1 });
+    await invalid({ crystals: -1 });
+    await invalid({ steps: Array.from({ length: taskStepsMax + 1 }, (_, index) => `Step ${index}`) });
+    await invalid({ steps: ['a'.repeat(taskStepMaxLength + 1)] });
     await invalid({ time_of_day: 'late' });
     await invalid({ category: 'chores' });
   });

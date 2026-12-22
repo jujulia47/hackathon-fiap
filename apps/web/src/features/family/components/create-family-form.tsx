@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ErrorSummary } from '@/components/ui/error-summary';
 import { Select } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
-import { useFormSubmit } from '@/features/family/hooks/use-form-submit';
+import { useFormSubmit } from '@/hooks/use-form-submit';
 import { ONBOARDING_CHILDREN_PATH } from '@/lib/paths';
 import {
   BRAZIL_TIMEZONE_OPTIONS,
@@ -18,7 +18,8 @@ import {
   NO_OTHER_TIMEZONES,
   otherTimezones,
 } from '@/features/family/timezones';
-import { colorError, compactErrors, displayNameError, familyNameError, type FieldErrors } from '@/features/family/validation';
+import { colorError, displayNameError, familyNameError } from '@/features/family/validation';
+import { compactErrors, type FieldErrors } from '@/lib/forms/field-errors';
 import { errorMessage } from '@/lib/errors/error-message';
 import { asRepositoryError, useCreateFamilyMutation } from '@/lib/store';
 import { messages } from '@/messages/pt-BR';

@@ -12,6 +12,7 @@ import {
   PlantIcon,
   ToothIcon,
 } from '@/features/tasks/components/task-icons';
+import { messages } from '@/messages/pt-BR';
 
 type Icon = ComponentType<IconProps>;
 
@@ -37,6 +38,12 @@ export const TASK_ICONS = {
 } satisfies Record<string, Icon>;
 
 export type TaskIconKey = keyof typeof TASK_ICONS;
+
+/** The keys in the picker's order. */
+export const TASK_ICON_KEYS = Object.keys(TASK_ICONS) as TaskIconKey[];
+
+/** Each icon's accessible name; the type makes a new key need its name. */
+export const TASK_ICON_NAMES: Record<TaskIconKey, string> = messages.taskForm.iconNames;
 
 export function isTaskIconKey(value: string): value is TaskIconKey {
   // Own keys only: "constructor" or "toString" are not icons.

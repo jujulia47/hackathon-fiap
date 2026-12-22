@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { focusField } from '@/components/ui/error-summary';
 
 /**
- * Helpers every family form shares:
+ * Helpers every form shares:
  * - submit: runs the task once at a time, so a double click (or Enter twice) sends one request;
  * - focusAfterRender: moves focus to an element (a field, the error summary) once the next render
  *   is on screen, for errors that only appear after the state changes.

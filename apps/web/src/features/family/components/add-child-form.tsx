@@ -17,15 +17,9 @@ import { RadioGroup } from '@/components/ui/radio-group';
 import { useToast } from '@/components/ui/toast';
 import { TextField } from '@/components/ui/text-field';
 import { useFamilyToday } from '@/hooks/use-family-today';
-import { useFormSubmit } from '@/features/family/hooks/use-form-submit';
-import {
-  birthMonthError,
-  birthMonthOf,
-  colorError,
-  compactErrors,
-  displayNameError,
-  type FieldErrors,
-} from '@/features/family/validation';
+import { useFormSubmit } from '@/hooks/use-form-submit';
+import { birthMonthError, birthMonthOf, colorError, displayNameError } from '@/features/family/validation';
+import { compactErrors, type FieldErrors } from '@/lib/forms/field-errors';
 import { errorMessage } from '@/lib/errors/error-message';
 import { yearMonthOf } from '@/lib/dates/today-in';
 import { asRepositoryError, useAddChildMutation } from '@/lib/store';

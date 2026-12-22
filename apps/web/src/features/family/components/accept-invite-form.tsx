@@ -8,14 +8,15 @@ import { AvatarColorPicker } from '@/components/ui/avatar-color-picker';
 import { Button } from '@/components/ui/button';
 import { ErrorSummary } from '@/components/ui/error-summary';
 import { TextField } from '@/components/ui/text-field';
-import { useFormSubmit } from '@/features/family/hooks/use-form-submit';
+import { useFormSubmit } from '@/hooks/use-form-submit';
 import { DASHBOARD_PATH } from '@/lib/paths';
 import {
   clearPendingInviteCode,
   readPendingInviteCode,
   subscribePendingInviteCode,
 } from '@/features/family/pending-invite-code';
-import { colorError, compactErrors, displayNameError, type FieldErrors } from '@/features/family/validation';
+import { colorError, displayNameError } from '@/features/family/validation';
+import { compactErrors, type FieldErrors } from '@/lib/forms/field-errors';
 import { errorMessage } from '@/lib/errors/error-message';
 import { asRepositoryError, useAcceptInviteMutation } from '@/lib/store';
 import { messages } from '@/messages/pt-BR';

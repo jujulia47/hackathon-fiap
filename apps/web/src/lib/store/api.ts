@@ -149,6 +149,7 @@ export const {
   useAcceptInviteMutation,
   useListTasksQuery,
   useGetTaskQuery,
+  useLazyGetTaskQuery,
   useSaveTaskMutation,
   useSetTaskStatusMutation,
   useListSkillsQuery,

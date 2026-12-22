@@ -9,7 +9,11 @@ import {
   type MyContext,
   type RepositoryError,
   type RepositoryResult,
+  type SaveTaskInput,
   type SetTaskStatusInput,
+  type Skill,
+  type SkillFilter,
+  type TaskDetail,
   type TaskFilter,
   type TaskListItem,
 } from '@hackathon/core';
@@ -88,6 +92,29 @@ export function fakeTask(overrides: Partial<TaskListItem> = {}): TaskListItem {
   };
 }
 
+/** The default skills, as the database has them (ids are fake). */
+export const FAKE_SKILLS: Skill[] = [
+  { id: 'skill-self_care', key: 'self_care', name: 'Cuidado comigo', icon: 'self_care', description: 'Higiene, alimentação, sono e cuidado com o corpo.', modes: ['child', 'teen'], isDefault: true },
+  { id: 'skill-organization', key: 'organization', name: 'Organização', icon: 'organization', description: 'Guardar, arrumar e preparar as próprias coisas.', modes: ['child', 'teen'], isDefault: true },
+  { id: 'skill-home', key: 'home', name: 'Casa e família', icon: 'home', description: 'Ajudar em casa e participar da vida da família.', modes: ['child', 'teen'], isDefault: true },
+  { id: 'skill-school', key: 'school', name: 'Escola e estudos', icon: 'school', description: 'Lição de casa, leitura e preparação para a escola.', modes: ['child', 'teen'], isDefault: true },
+  { id: 'skill-time', key: 'time', name: 'Tempo e rotina', icon: 'time', description: 'Cumprir horários e seguir a rotina do dia.', modes: ['child', 'teen'], isDefault: true },
+  { id: 'skill-money', key: 'money', name: 'Dinheiro', icon: 'money', description: 'Planejar, guardar e decidir como usar o dinheiro.', modes: ['teen'], isDefault: true },
+];
+
+/** The detail of fakeTask(): with two steps and the category's skill. */
+export function fakeTaskDetail(overrides: Partial<TaskDetail> = {}): TaskDetail {
+  const listed: Partial<TaskListItem> = fakeTask();
+  delete listed.child;
+  delete listed.primarySkill;
+  return {
+    ...(listed as Omit<TaskListItem, 'child' | 'primarySkill'>),
+    steps: ['Separar os cadernos', 'Fechar o zíper'],
+    skills: [{ skillId: 'skill-school', isPrimary: true }],
+    ...overrides,
+  };
+}
+
 export interface FakeOptions {
   /** How the mutations answer. */
   mutations?: FakeBehavior;
@@ -97,6 +124,8 @@ export interface FakeOptions {
   members?: FamilyMember[];
   invites?: Invite[];
   tasks?: TaskListItem[];
+  /** What getTask answers, by id. */
+  taskDetails?: TaskDetail[];
   /** Receives every mutation call, for the tests. */
   onCall?: (method: string, input: unknown) => void;
 }
@@ -114,6 +143,7 @@ export function fakeRepositories({
   members = [{ kind: 'guardian', id: FAKE_CONTEXT.profile.id, displayName: 'Ana Souza', avatarColor: 'teal' }],
   invites: initialInvites = [],
   tasks: initialTasks = [],
+  taskDetails = [],
   onCall,
 }: FakeOptions = {}): Repositories {
   const list = [...members];
@@ -177,6 +207,20 @@ export function fakeRepositories({
         );
         return taskList.find((task) => task.id === input.taskId) ?? fakeTask({ id: input.taskId, status: input.status });
       }),
+    getTask: (taskId: string) => {
+      const found = taskDetails.find((task) => task.id === taskId);
+      if (!found && queries === 'ok') return Promise.resolve(fail({ kind: 'rule', code: 'not_found' } as RepositoryError));
+      return answer(queries, () => found as TaskDetail);
+    },
+    saveTask: (task: SaveTaskInput, expectedVersion?: number) =>
+      mutate('saveTask', { task, expectedVersion }, () => {
+        const fields: Partial<SaveTaskInput> = { ...task };
+        delete fields.steps;
+        delete fields.skills;
+        return { ...fakeTask(), ...fields, id: task.id ?? `task-${taskList.length + 1}`, version: (expectedVersion ?? 0) + 1 };
+      }),
+    listSkills: ({ mode }: SkillFilter = {}) =>
+      answer(queries, () => FAKE_SKILLS.filter((skill) => !mode || skill.modes.includes(mode))),
   };
   return { family, invites, tasks } as unknown as Repositories;
 }

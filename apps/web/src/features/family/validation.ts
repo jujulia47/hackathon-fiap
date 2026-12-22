@@ -15,9 +15,6 @@ import { messages } from '@/messages/pt-BR';
 
 const text = messages.formErrors;
 
-/** One message per field with a problem; fields without one are left out. */
-export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
-
 function nameMessage(problem: NameProblem | null, required: string, max: number): string | undefined {
   if (problem === 'required') return required;
   if (problem === 'too_long') return text.tooLong(max);
@@ -49,9 +46,4 @@ export function birthMonthError(value: MonthYear, today: LocalDate): string | un
     default:
       return undefined;
   }
-}
-
-/** Removes the fields without an error, so FieldErrors only lists real problems. */
-export function compactErrors<Field extends string>(errors: Record<Field, string | undefined>): FieldErrors<Field> {
-  return Object.fromEntries(Object.entries(errors).filter(([, message]) => message)) as FieldErrors<Field>;
 }

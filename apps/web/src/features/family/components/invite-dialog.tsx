@@ -8,7 +8,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { ErrorSummary } from '@/components/ui/error-summary';
 import { TextField } from '@/components/ui/text-field';
 import { useToast } from '@/components/ui/toast';
-import { useFormSubmit } from '@/features/family/hooks/use-form-submit';
+import { useFormSubmit } from '@/hooks/use-form-submit';
 import { displayNameError } from '@/features/family/validation';
 import { copyText, selectText } from '@/lib/clipboard';
 import { errorMessage } from '@/lib/errors/error-message';

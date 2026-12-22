@@ -8,6 +8,8 @@ let searchParams = new URLSearchParams();
 const listeners = new Set<() => void>();
 /** Every href given to push, in order. */
 export const pushedUrls: string[] = [];
+/** Every href given to replace, in order. */
+export const replacedUrls: string[] = [];
 
 /** Sets the current URL (path and query), as if the page had been opened there. */
 export function setFakeUrl(href: string) {
@@ -18,6 +20,7 @@ export function setFakeUrl(href: string) {
 
 export function resetFakeNavigation(href = '/') {
   pushedUrls.length = 0;
+  replacedUrls.length = 0;
   setFakeUrl(href);
 }
 
@@ -31,7 +34,10 @@ const router = {
     pushedUrls.push(href);
     setFakeUrl(href);
   },
-  replace: (href: string) => setFakeUrl(href),
+  replace: (href: string) => {
+    replacedUrls.push(href);
+    setFakeUrl(href);
+  },
   back: () => {},
   forward: () => {},
   refresh: () => {},

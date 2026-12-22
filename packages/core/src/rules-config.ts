@@ -40,6 +40,16 @@ export interface RulesConfig {
   /** Youngest and oldest age (whole years, counted by month) of a child in the app. */
   childMinAge: number;
   childMaxAge: number;
+  /** Longest task title, after trimming. */
+  taskTitleMaxLength: number;
+  /** Most steps a task may have. */
+  taskStepsMax: number;
+  /** Longest step text, after trimming. */
+  taskStepMaxLength: number;
+  /** Most crystals a task may give (the least is 0). */
+  crystalsMax: number;
+  /** Most skills a task may train (the least is 1, the primary one). */
+  taskSkillsMax: number;
 }
 
 export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
@@ -61,4 +71,9 @@ export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
   familyNameMaxLength: 60,
   childMinAge: 5,
   childMaxAge: 18,
+  taskTitleMaxLength: 80,
+  taskStepsMax: 10,
+  taskStepMaxLength: 120,
+  crystalsMax: 1000,
+  taskSkillsMax: 3,
 });
