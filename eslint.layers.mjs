@@ -81,6 +81,18 @@ export function tokensLayer({ files = [`src/${SOURCE_FILES}`, `scripts/${SOURCE_
         },
       ]),
     },
+    {
+      // Tests may also read the core, to check that tokens and core lists match (avatar colors).
+      name: 'layers/tokens-tests',
+      files: [`src/${TEST_FILES}`],
+      rules: restrict([
+        climbingImports,
+        {
+          regex: '^@hackathon/(?!(tokens|core)(/|$))',
+          message: 'The tokens tests import only the tokens package itself and the core.',
+        },
+      ]),
+    },
   ];
 }
 

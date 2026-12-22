@@ -63,3 +63,4 @@ export {
   type SkillResult,
 } from './skills/skill-level';
 export { occurrenceDatesBetween, type TaskSchedule, type TaskStatus } from './tasks/recurrence';
+export { AVATAR_COLORS, isAvatarColor, type AvatarColor } from './profiles/avatar-colors';

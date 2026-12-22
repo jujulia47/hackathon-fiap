@@ -353,14 +353,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_color": string,"created_at": string,"display_name": string,"family_id": string,"id": string,"kind": Database["public"]['Enums']["profile_kind"],"user_id": string
+                    "avatar_color": string,"created_at": string,"display_name": string,"family_id": string,"id": string,"kind": Database["public"]['Enums']["profile_kind"],"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_color": string,"created_at"?: string,"display_name": string,"family_id": string,"id"?: string,"kind": Database["public"]['Enums']["profile_kind"],"user_id": string
+                    "avatar_color": string,"created_at"?: string,"display_name": string,"family_id": string,"id"?: string,"kind": Database["public"]['Enums']["profile_kind"],"user_id"?: string | null
                   }
                   Update: {
-                    "avatar_color"?: string,"created_at"?: string,"display_name"?: string,"family_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["profile_kind"],"user_id"?: string
+                    "avatar_color"?: string,"created_at"?: string,"display_name"?: string,"family_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["profile_kind"],"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -530,6 +530,22 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"add_child":
+{ Args: { "avatar_color": string,"birth_month": string,"display_name": string,"mode": Database["public"]['Enums']["child_mode"] }; Returns: {
+              "avatar_color": string,
+"created_at": string,
+"display_name": string,
+"family_id": string,
+"id": string,
+"kind": Database["public"]['Enums']["profile_kind"],
+"user_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "adjust_occurrence":
 { Args: { "occurrence_id": string }; Returns: {
               "approved_at": string | null,
@@ -649,6 +665,9 @@ isOneToOne: false
               "detail": Json,"error_code": string,"occurrence_id": string,"result": string
             }[]
                            },
+"assert_avatar_color":
+{ Args: { "value": string }; Returns: undefined
+                           },
 "assert_child_of_family":
 { Args: { "child_id": string,"family_id": string }; Returns: undefined
                            },
@@ -661,8 +680,14 @@ isOneToOne: false
 "assert_task_version":
 { Args: { "expected_version": number,"target": Omit<Database["public"]['Tables']["tasks"]['Row'], Database["public"]['Tables']["tasks"]['ComputedFields']> }; Returns: undefined
                            },
+"assert_timezone":
+{ Args: { "value": string }; Returns: undefined
+                           },
 "assert_transition":
 { Args: { "action": string,"actor": Database["public"]['CompositeTypes']["occurrence_actor"],"canceled_reason"?: string,"current_status": Database["public"]['Enums']["occurrence_status"] }; Returns: undefined
+                           },
+"assert_valid_name":
+{ Args: { "max_length": number,"value": string }; Returns: undefined
                            },
 "attend_help_request":
 { Args: { "help_request_id": string }; Returns: {
@@ -680,6 +705,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"avatar_colors":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "award_badge":
 { Args: { "child_id": string,"skill_id"?: string,"type": Database["public"]['Enums']["badge_type"] }; Returns: boolean
                            },
@@ -719,6 +747,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"child_snapshot":
+{ Args: { "child_id": string }; Returns: Json
+                           },
 "close_past_days":
 { Args: { "as_of": string,"family_id": string }; Returns: number
                            },
@@ -813,6 +844,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_family":
+{ Args: { "avatar_color": string,"display_name": string,"family_name": string,"timezone"?: string }; Returns: Json
+                           },
 "cron_jobs":
 { Args: Record<PropertyKey, never>; Returns: {
               "active": boolean,"command": string,"jobname": string,"schedule": string
@@ -837,7 +871,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "kind": Database["public"]['Enums']["profile_kind"],
-"user_id": string
+"user_id": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -851,12 +885,31 @@ isOneToOne: false
 "generate_today":
 { Args: { "as_of": string,"family_id": string }; Returns: number
                            },
+"get_my_context":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "is_valid_days_of_week":
 { Args: { "days": (number)[] }; Returns: boolean
                            },
 "last_open_date":
 { Args: { "day": string,"review_started_on": string,"status": Database["public"]['Enums']["occurrence_status"] }; Returns: string
                            },
+"lock_child_for":
+{ Args: { "actor": Database["public"]['CompositeTypes']["occurrence_actor"],"target_id": string }; Returns: {
+              "avatar_color": string,
+"created_at": string,
+"display_name": string,
+"family_id": string,
+"id": string,
+"kind": Database["public"]['Enums']["profile_kind"],
+"user_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "lock_child_ledger":
 { Args: { "child_id": string }; Returns: undefined
                            },
@@ -1018,6 +1071,9 @@ isOneToOne: false
       } },
 "next_skill_level":
 { Args: { "child_id": string,"current_level": Database["public"]['Enums']["skill_level"],"skill_id": string }; Returns: Database["public"]['Enums']["skill_level"]
+                           },
+"normalize_birth_month":
+{ Args: { "birth_month": string,"family_id": string }; Returns: string
                            },
 "normalize_revision_note":
 { Args: { "note": string }; Returns: string
@@ -1398,6 +1454,52 @@ isOneToOne: false
 "task_snapshot":
 { Args: { "task_id": string }; Returns: Json
                            },
+"update_child":
+{ Args: { "auto_release_confirmation": boolean,"avatar_color": string,"birth_month": string,"child_id": string,"display_name": string }; Returns: {
+              "avatar_color": string,
+"created_at": string,
+"display_name": string,
+"family_id": string,
+"id": string,
+"kind": Database["public"]['Enums']["profile_kind"],
+"user_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"update_family":
+{ Args: { "name": string,"timezone": string }; Returns: {
+              "created_at": string,
+"id": string,
+"is_demo": boolean,
+"name": string,
+"timezone": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "families"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"update_my_profile":
+{ Args: { "avatar_color": string,"display_name": string }; Returns: {
+              "avatar_color": string,
+"created_at": string,
+"display_name": string,
+"family_id": string,
+"id": string,
+"kind": Database["public"]['Enums']["profile_kind"],
+"user_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "write_audit":
 { Args: { "action": string,"actor_id": string,"after_data": Json,"before_data": Json,"entity": string,"entity_id": string,"family_id": string }; Returns: string
                            }

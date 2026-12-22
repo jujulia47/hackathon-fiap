@@ -101,7 +101,7 @@ export function Dialog(props: DialogProps) {
       onClose={handleClose}
       onClick={handleClick}
       className={cx(
-        'bg-surface-card text-ink surface-edge backdrop:bg-scrim',
+        'bg-surface-card text-ink elevation-overlay backdrop:bg-scrim',
         PANEL_CLASSES[variant],
         !modal && 'static',
         className,

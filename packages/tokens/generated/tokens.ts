@@ -38,7 +38,23 @@ export type ColorName =
   | 'dusk-surface'
   | 'error-surface'
   | 'danger-hover'
-  | 'scrim';
+  | 'scrim'
+  | 'avatar-terracotta'
+  | 'on-avatar-terracotta'
+  | 'avatar-forest'
+  | 'on-avatar-forest'
+  | 'avatar-gold'
+  | 'on-avatar-gold'
+  | 'avatar-dusk'
+  | 'on-avatar-dusk'
+  | 'avatar-plum'
+  | 'on-avatar-plum'
+  | 'avatar-teal'
+  | 'on-avatar-teal'
+  | 'avatar-rose'
+  | 'on-avatar-rose'
+  | 'avatar-slate'
+  | 'on-avatar-slate';
 
 export const colors: Record<ThemeId, Record<ColorName, string>> = {
   'light': {
@@ -76,6 +92,22 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'error-surface': '#f7e1dc',
     'danger-hover': '#f7e1dc',
     'scrim': 'rgba(43, 33, 24, 0.5)',
+    'avatar-terracotta': '#a4482a',
+    'on-avatar-terracotta': '#ffffff',
+    'avatar-forest': '#2f6b4f',
+    'on-avatar-forest': '#ffffff',
+    'avatar-gold': '#85600f',
+    'on-avatar-gold': '#ffffff',
+    'avatar-dusk': '#4a5d96',
+    'on-avatar-dusk': '#ffffff',
+    'avatar-plum': '#7a4a7e',
+    'on-avatar-plum': '#ffffff',
+    'avatar-teal': '#1f6670',
+    'on-avatar-teal': '#ffffff',
+    'avatar-rose': '#a33d5c',
+    'on-avatar-rose': '#ffffff',
+    'avatar-slate': '#5a5f6e',
+    'on-avatar-slate': '#ffffff',
   },
   'dark': {
     'surface-page': '#151b30',
@@ -112,6 +144,22 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'error-surface': '#3d1f24',
     'danger-hover': '#3d1f24',
     'scrim': 'rgba(5, 8, 20, 0.7)',
+    'avatar-terracotta': '#e0855c',
+    'on-avatar-terracotta': '#151b30',
+    'avatar-forest': '#7cc7a0',
+    'on-avatar-forest': '#151b30',
+    'avatar-gold': '#e8c276',
+    'on-avatar-gold': '#151b30',
+    'avatar-dusk': '#b9c8ff',
+    'on-avatar-dusk': '#151b30',
+    'avatar-plum': '#d6a8dc',
+    'on-avatar-plum': '#151b30',
+    'avatar-teal': '#7fcfd6',
+    'on-avatar-teal': '#151b30',
+    'avatar-rose': '#f2a0b8',
+    'on-avatar-rose': '#151b30',
+    'avatar-slate': '#b8bccb',
+    'on-avatar-slate': '#151b30',
   },
   'contrast-light': {
     'surface-page': '#ffffff',
@@ -148,6 +196,22 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'error-surface': '#ffffff',
     'danger-hover': '#fde0da',
     'scrim': 'rgba(0, 0, 0, 0.75)',
+    'avatar-terracotta': '#7a3415',
+    'on-avatar-terracotta': '#ffffff',
+    'avatar-forest': '#1e4a35',
+    'on-avatar-forest': '#ffffff',
+    'avatar-gold': '#5c3e06',
+    'on-avatar-gold': '#ffffff',
+    'avatar-dusk': '#2c3d78',
+    'on-avatar-dusk': '#ffffff',
+    'avatar-plum': '#552a5a',
+    'on-avatar-plum': '#ffffff',
+    'avatar-teal': '#0f4a52',
+    'on-avatar-teal': '#ffffff',
+    'avatar-rose': '#7a1f3c',
+    'on-avatar-rose': '#ffffff',
+    'avatar-slate': '#3a3e4a',
+    'on-avatar-slate': '#ffffff',
   },
   'contrast-dark': {
     'surface-page': '#000000',
@@ -184,6 +248,22 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'error-surface': '#000000',
     'danger-hover': '#2a0a06',
     'scrim': 'rgba(0, 0, 0, 0.85)',
+    'avatar-terracotta': '#ffb08f',
+    'on-avatar-terracotta': '#000000',
+    'avatar-forest': '#8fe0b5',
+    'on-avatar-forest': '#000000',
+    'avatar-gold': '#ffd27a',
+    'on-avatar-gold': '#000000',
+    'avatar-dusk': '#b9c8ff',
+    'on-avatar-dusk': '#000000',
+    'avatar-plum': '#e8c0ee',
+    'on-avatar-plum': '#000000',
+    'avatar-teal': '#9ce6ec',
+    'on-avatar-teal': '#000000',
+    'avatar-rose': '#ffb8cc',
+    'on-avatar-rose': '#000000',
+    'avatar-slate': '#d0d4e0',
+    'on-avatar-slate': '#000000',
   },
 };
 
@@ -236,6 +316,27 @@ export const opacity = {
   'opacity-disabled': 0.6,
 } as const;
 export type OpacityName = keyof typeof opacity;
+
+// Shadow layers (px), or an inner edge in a color token where a shadow would not show.
+export type ShadowLayer = { x: number; y: number; blur: number; spread: number; color: string };
+export type Elevation =
+  | { kind: 'shadow'; layers: readonly ShadowLayer[] }
+  | { kind: 'edge'; width: number; color: ColorName };
+export type ElevationName = 'elevation-overlay';
+export const elevation: Record<ThemeId, Record<ElevationName, Elevation>> = {
+  'light': {
+    'elevation-overlay': { kind: 'shadow', layers: [{ x: 0, y: 1, blur: 2, spread: 0, color: 'rgba(59, 42, 26, 0.12)' }, { x: 0, y: 8, blur: 24, spread: 0, color: 'rgba(59, 42, 26, 0.18)' }] },
+  },
+  'dark': {
+    'elevation-overlay': { kind: 'shadow', layers: [{ x: 0, y: 1, blur: 2, spread: 0, color: 'rgba(5, 8, 20, 0.6)' }, { x: 0, y: 8, blur: 24, spread: 0, color: 'rgba(5, 8, 20, 0.55)' }] },
+  },
+  'contrast-light': {
+    'elevation-overlay': { kind: 'edge', width: 1, color: 'line' },
+  },
+  'contrast-dark': {
+    'elevation-overlay': { kind: 'edge', width: 1, color: 'line' },
+  },
+};
 
 export const textStyles = {
   'title-xl': { fontSize: 40, lineHeight: 44, fontWeight: '500', family: 'display' },

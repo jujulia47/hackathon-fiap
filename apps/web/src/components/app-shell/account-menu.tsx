@@ -78,7 +78,7 @@ export function AccountMenu({ name, avatarColor, signOutAction }: AccountMenuPro
       <ul
         id={menuId}
         hidden={!open}
-        className="absolute top-full right-0 z-40 mt-2 flex min-w-sidebar flex-col gap-1 rounded-md bg-surface-card p-2 surface-edge"
+        className="absolute top-full right-0 z-40 mt-2 flex min-w-sidebar flex-col gap-1 rounded-md bg-surface-card p-2 elevation-overlay"
       >
         <li>
           <Link href={ACCOUNT_HREF} className={itemClass} onClick={() => setOpen(false)}>

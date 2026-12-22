@@ -63,7 +63,7 @@ export function ToastView({ variant, message, onDismiss, duration = TOAST_DURATI
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
       className={cx(
-        'pointer-events-auto flex w-full max-w-content-narrow items-start gap-3 rounded-md p-4 surface-edge',
+        'pointer-events-auto flex w-full max-w-content-narrow items-start gap-3 rounded-md p-4 elevation-overlay',
         // Fades in from below; no transition under reduced motion.
         'transition duration-base starting:translate-y-2 starting:opacity-0 reduced-motion:transition-none',
         classes,

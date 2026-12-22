@@ -1,3 +1,4 @@
+import { AVATAR_COLORS } from '@hackathon/core';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Avatar, initials } from './avatar';
@@ -14,11 +15,16 @@ describe('Avatar', () => {
     const avatar = screen.getByRole('img', { name: 'Ana Luiza Souza' });
     expect(avatar).toHaveTextContent('AS');
     expect(avatar.firstElementChild).toHaveAttribute('aria-hidden', 'true');
-    expect(avatar).toHaveClass('bg-forest');
+    expect(avatar).toHaveClass('bg-avatar-forest', 'text-on-avatar-forest');
   });
 
-  it('an unknown color falls back to neutral', () => {
-    render(<Avatar name="Leo" color="#123456" />);
+  it.each(AVATAR_COLORS)('%s uses its avatar tokens', (color) => {
+    render(<Avatar name="Leo" color={color} />);
+    expect(screen.getByRole('img', { name: 'Leo' })).toHaveClass(`bg-avatar-${color}`, `text-on-avatar-${color}`);
+  });
+
+  it.each(['#123456', 'primary', undefined])('an unknown color (%s) falls back to neutral', (color) => {
+    render(<Avatar name="Leo" color={color} />);
     expect(screen.getByRole('img', { name: 'Leo' })).toHaveClass('bg-surface-sunken');
   });
 

@@ -1,3 +1,4 @@
+import { isAvatarColor, type AvatarColor } from '@hackathon/core';
 import type { ComponentProps } from 'react';
 import { cx } from '@/components/ui/class-names';
 
@@ -5,18 +6,21 @@ export const AVATAR_SIZES = ['sm', 'md'] as const;
 export type AvatarSize = (typeof AVATAR_SIZES)[number];
 
 /**
- * Provisional: the Design System has no avatar colors yet, so profiles.avatar_color names one of the
- * accent pairs that exist (background + text with at least 4.5:1). An unknown name falls back to
- * neutral. Replace with the avatar-* tokens once they exist.
+ * The avatar-* tokens, one per color of the palette in the core. Class names are written in full so
+ * Tailwind generates them.
  */
-export const AVATAR_COLORS = {
-  primary: 'bg-primary text-on-primary',
-  forest: 'bg-forest text-on-forest',
-  gold: 'bg-gold-surface text-gold-ink surface-edge',
-  dusk: 'bg-dusk-surface text-dusk-ink surface-edge',
-} as const;
-export type AvatarColor = keyof typeof AVATAR_COLORS;
+const COLOR_CLASSES: Record<AvatarColor, string> = {
+  terracotta: 'bg-avatar-terracotta text-on-avatar-terracotta',
+  forest: 'bg-avatar-forest text-on-avatar-forest',
+  gold: 'bg-avatar-gold text-on-avatar-gold',
+  dusk: 'bg-avatar-dusk text-on-avatar-dusk',
+  plum: 'bg-avatar-plum text-on-avatar-plum',
+  teal: 'bg-avatar-teal text-on-avatar-teal',
+  rose: 'bg-avatar-rose text-on-avatar-rose',
+  slate: 'bg-avatar-slate text-on-avatar-slate',
+};
 
+// An unknown name (data written before the palette, a typo) still shows the initials.
 const NEUTRAL = 'bg-surface-sunken text-ink surface-edge';
 
 const SIZE_CLASSES: Record<AvatarSize, string> = {
@@ -35,7 +39,7 @@ export function initials(name: string): string {
 export interface AvatarProps extends Omit<ComponentProps<'span'>, 'children' | 'color'> {
   /** Full name: the accessible name of the avatar. */
   name: string;
-  /** profiles.avatar_color. */
+  /** profiles.avatar_color: a name of AVATAR_COLORS in the core. */
   color?: string;
   size?: AvatarSize;
   /** Hides the avatar from screen readers when the name is already said next to it. */
@@ -44,7 +48,7 @@ export interface AvatarProps extends Omit<ComponentProps<'span'>, 'children' | '
 
 /** Initials of the name on the profile's color. Screen readers read the full name. */
 export function Avatar({ name, color, size = 'md', decorative = false, className, ...rest }: AvatarProps) {
-  const colorClasses = color && color in AVATAR_COLORS ? AVATAR_COLORS[color as AvatarColor] : NEUTRAL;
+  const colorClasses = isAvatarColor(color) ? COLOR_CLASSES[color] : NEUTRAL;
   return (
     <span
       {...rest}

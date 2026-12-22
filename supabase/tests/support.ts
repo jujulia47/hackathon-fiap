@@ -48,6 +48,11 @@ export async function insertRow<T = { id: string }>(table: string, row: Record<s
   return data as T;
 }
 
+/** Registers a family created by a function (create_family), so cleanup removes it. */
+export function trackFamily(familyId: string): void {
+  createdFamilyIds.push(familyId);
+}
+
 export async function createFamilyRow(name: string): Promise<string> {
   const family = await insertRow('families', { name });
   createdFamilyIds.push(family.id);

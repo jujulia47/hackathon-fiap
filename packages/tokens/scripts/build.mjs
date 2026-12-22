@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
  * @typedef {{ name: string, value: Record<string, string> }} ColorToken
  * @typedef {{ name: string, fontSize: string, lineHeight: string, fontWeight: number }} TextStyle
  * @typedef {{ name: string, value: Record<string, string>, color?: string }} ThemedToken
+ * @typedef {{ x: string, y: string, blur: string, spread: string, color: string }} ShadowLayer
+ * @typedef {{ shadow: ShadowLayer[] } | { edge: { width: string, color: string } }} ElevationValue
+ * @typedef {{ name: string, value: Record<string, ElevationValue> }} ElevationToken
  * @typedef {{
  *   color: { themes: { id: string, name: string }[], tokens: ColorToken[] },
  *   type: {
@@ -22,6 +25,7 @@ import { fileURLToPath } from 'node:url';
  *   radius: { tokens: Token[] },
  *   border: { tokens: Token[], themed: ThemedToken[] },
  *   opacity: { tokens: Token[] },
+ *   elevation: { tokens: ElevationToken[] },
  *   size: { tokens: Token[] },
  *   fontScale: { tokens: Token[] },
  *   duration: { tokens: Token[] },
@@ -59,6 +63,7 @@ function validate(source) {
     'radius.tokens': source.radius.tokens.map((token) => token.name),
     'border.tokens': [...source.border.tokens, ...source.border.themed].map((token) => token.name),
     'opacity.tokens': source.opacity.tokens.map((token) => token.name),
+    'elevation.tokens': source.elevation.tokens.map((token) => token.name),
     'size.tokens': source.size.tokens.map((token) => token.name),
     'fontScale.tokens': source.fontScale.tokens.map((token) => token.name),
     'duration.tokens': source.duration.tokens.map((token) => token.name),
@@ -86,6 +91,22 @@ function validate(source) {
     const missing = themeIds.filter((id) => !token.value?.[id]?.trim());
     if (missing.length > 0) {
       problems.push(`border.themed: "${token.name}" has no value for: ${missing.join(', ')}`);
+    }
+  }
+
+  for (const token of source.elevation.tokens) {
+    for (const id of themeIds) {
+      const value = token.value?.[id];
+      const where = `elevation.tokens: "${token.name}" (${id})`;
+      if (!value) {
+        problems.push(`${where} has no value`);
+      } else if ('shadow' in value === 'edge' in value) {
+        problems.push(`${where} needs either "shadow" or "edge"`);
+      } else if ('shadow' in value && !(Array.isArray(value.shadow) && value.shadow.length > 0)) {
+        problems.push(`${where} needs at least one shadow layer`);
+      } else if ('edge' in value && !colorNames.includes(value.edge.color)) {
+        problems.push(`${where} uses unknown color "${value.edge.color}"`);
+      }
     }
   }
 
@@ -148,6 +169,24 @@ function stripPrefix(name, prefix) {
   return name.slice(prefix.length);
 }
 
+/**
+ * A shadow is drawn as box-shadow layers; an edge as an inner line in a color token, like
+ * surface-edge.
+ * @param {ElevationValue} value
+ * @param {string} name
+ */
+function elevationCss(value, name) {
+  if ('edge' in value) {
+    return `inset 0 0 0 ${parsePx(value.edge.width, name)}px var(--${value.edge.color})`;
+  }
+  return value.shadow
+    .map(
+      (layer) =>
+        `${['x', 'y', 'blur', 'spread'].map((key) => `${parsePx(layer[/** @type {'x'} */ (key)], name)}px`).join(' ')} ${layer.color}`,
+    )
+    .join(', ');
+}
+
 /** @param {TokensSource} source */
 function readFontScales(source) {
   return source.fontScale.tokens.map((token) => {
@@ -187,6 +226,10 @@ function renderCss(source) {
         ...source.color.tokens.map((token) => `--${token.name}: ${token.value[id]};`),
         ...source.border.themed.map(
           (token) => `--${token.name}: ${parsePx(token.value[id] ?? '', `${token.name} (${id})`)}px;`,
+        ),
+        ...source.elevation.tokens.map(
+          (token) =>
+            `--${token.name}: ${elevationCss(/** @type {ElevationValue} */ (token.value[id]), `${token.name} (${id})`)};`,
         ),
       ],
     ),
@@ -259,7 +302,7 @@ function renderCss(source) {
     ]),
     [
       '/*',
-      ' * Utilities for the border, opacity and hover-edge tokens. Tailwind takes border, outline and',
+      ' * Utilities for the border, opacity, hover-edge and elevation tokens. Tailwind takes border, outline and',
       ' * opacity widths as bare numbers, not from a theme namespace, so each token gets a named utility.',
       ' */',
     ].join('\n'),
@@ -298,6 +341,8 @@ function renderUtilities(source) {
       ]),
     ),
     ...source.opacity.tokens.map((token) => utility(token.name, [`opacity: var(--${token.name});`])),
+    // A shadow in some themes and an inner edge in others: both are box-shadow, so one utility.
+    ...source.elevation.tokens.map((token) => utility(token.name, [`box-shadow: var(--${token.name});`])),
   ];
 }
 
@@ -363,6 +408,22 @@ function renderTs(source) {
       'opacity',
       source.opacity.tokens.map((token) => `${quote(token.name)}: ${parseOpacity(token.value, token.name)}`),
     )}\nexport type OpacityName = keyof typeof opacity;`,
+    [
+      '// Shadow layers (px), or an inner edge in a color token where a shadow would not show.',
+      'export type ShadowLayer = { x: number; y: number; blur: number; spread: number; color: string };',
+      'export type Elevation =',
+      "  | { kind: 'shadow'; layers: readonly ShadowLayer[] }",
+      "  | { kind: 'edge'; width: number; color: ColorName };",
+      `export type ElevationName = ${source.elevation.tokens.map((token) => quote(token.name)).join(' | ')};`,
+      `export const elevation: Record<ThemeId, Record<ElevationName, Elevation>> = {\n${themeIds
+        .map(
+          (id) =>
+            `  ${quote(id)}: {\n${source.elevation.tokens
+              .map((token) => `    ${quote(token.name)}: ${elevationTs(/** @type {ElevationValue} */ (token.value[id]), token.name)},`)
+              .join('\n')}\n  },`,
+        )
+        .join('\n')}\n};`,
+    ].join('\n'),
     `${constObject('textStyles', textStyleEntries)}\nexport type TextStyleName = keyof typeof textStyles;`,
     `${constObject(
       'fontScale',
@@ -380,6 +441,21 @@ function renderTs(source) {
     )}\nexport type FontFamilyName = keyof typeof fontFamilies;`,
   ];
   return `${sections.join('\n\n')}\n`;
+}
+
+/**
+ * @param {ElevationValue} value
+ * @param {string} name
+ */
+function elevationTs(value, name) {
+  if ('edge' in value) {
+    return `{ kind: 'edge', width: ${parsePx(value.edge.width, name)}, color: ${quote(value.edge.color)} }`;
+  }
+  const layers = value.shadow.map(
+    (layer) =>
+      `{ x: ${parsePx(layer.x, name)}, y: ${parsePx(layer.y, name)}, blur: ${parsePx(layer.blur, name)}, spread: ${parsePx(layer.spread, name)}, color: ${quote(layer.color)} }`,
+  );
+  return `{ kind: 'shadow', layers: [${layers.join(', ')}] }`;
 }
 
 /** @param {string} outputDir */
@@ -405,6 +481,7 @@ async function build() {
     radius: source.radius.tokens.length,
     border: source.border.tokens.length + source.border.themed.length,
     opacity: source.opacity.tokens.length,
+    elevation: source.elevation.tokens.length,
     size: source.size.tokens.length,
     'text styles': source.type.groups.flatMap((group) => group.styles).length,
     'font scales': source.fontScale.tokens.length,

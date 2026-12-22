@@ -1,14 +1,15 @@
+import { AVATAR_COLORS } from '@hackathon/core';
 import preview from '#.storybook/preview';
 import { ThemeMatrix } from '@/components/ui/story-support';
-import { AVATAR_COLORS, Avatar } from './avatar';
+import { Avatar } from './avatar';
 
 // Sample names of the stories (not data of the app).
 const meta = preview.meta({
   title: 'UI/Avatar',
   component: Avatar,
   tags: ['autodocs'],
-  args: { name: 'Ana Luiza Souza', color: 'primary', size: 'md' },
-  argTypes: { color: { control: 'select', options: [...Object.keys(AVATAR_COLORS), 'desconhecida'] } },
+  args: { name: 'Ana Luiza Souza', color: 'terracotta', size: 'md' },
+  argTypes: { color: { control: 'select', options: [...AVATAR_COLORS, 'desconhecida'] } },
 });
 
 export const Medium = meta.story({});
@@ -21,7 +22,7 @@ export const AllStates = meta.story({
     <ThemeMatrix>
       {(['md', 'sm'] as const).map((size) => (
         <div key={size} className="flex flex-wrap items-center gap-2">
-          {Object.keys(AVATAR_COLORS).map((color) => (
+          {AVATAR_COLORS.map((color) => (
             <Avatar key={color} name={`Leo ${color}`} color={color} size={size} />
           ))}
           <Avatar name="Sem Cor" size={size} />

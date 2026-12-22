@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@hackathon/core": "*",
     "@types/node": "^24.19.5",
     "eslint": "^9.39.5",
     "typescript-eslint": "^8.76.0",

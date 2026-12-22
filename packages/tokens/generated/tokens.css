@@ -39,8 +39,25 @@
   --error-surface: #f7e1dc;
   --danger-hover: #f7e1dc;
   --scrim: rgba(43, 33, 24, 0.5);
+  --avatar-terracotta: #a4482a;
+  --on-avatar-terracotta: #ffffff;
+  --avatar-forest: #2f6b4f;
+  --on-avatar-forest: #ffffff;
+  --avatar-gold: #85600f;
+  --on-avatar-gold: #ffffff;
+  --avatar-dusk: #4a5d96;
+  --on-avatar-dusk: #ffffff;
+  --avatar-plum: #7a4a7e;
+  --on-avatar-plum: #ffffff;
+  --avatar-teal: #1f6670;
+  --on-avatar-teal: #ffffff;
+  --avatar-rose: #a33d5c;
+  --on-avatar-rose: #ffffff;
+  --avatar-slate: #5a5f6e;
+  --on-avatar-slate: #ffffff;
   --hover-edge: 0px;
   --surface-edge: 0px;
+  --elevation-overlay: 0px 1px 2px 0px rgba(59, 42, 26, 0.12), 0px 8px 24px 0px rgba(59, 42, 26, 0.18);
 }
 
 [data-theme="dark"] {
@@ -78,8 +95,25 @@
   --error-surface: #3d1f24;
   --danger-hover: #3d1f24;
   --scrim: rgba(5, 8, 20, 0.7);
+  --avatar-terracotta: #e0855c;
+  --on-avatar-terracotta: #151b30;
+  --avatar-forest: #7cc7a0;
+  --on-avatar-forest: #151b30;
+  --avatar-gold: #e8c276;
+  --on-avatar-gold: #151b30;
+  --avatar-dusk: #b9c8ff;
+  --on-avatar-dusk: #151b30;
+  --avatar-plum: #d6a8dc;
+  --on-avatar-plum: #151b30;
+  --avatar-teal: #7fcfd6;
+  --on-avatar-teal: #151b30;
+  --avatar-rose: #f2a0b8;
+  --on-avatar-rose: #151b30;
+  --avatar-slate: #b8bccb;
+  --on-avatar-slate: #151b30;
   --hover-edge: 0px;
   --surface-edge: 0px;
+  --elevation-overlay: 0px 1px 2px 0px rgba(5, 8, 20, 0.6), 0px 8px 24px 0px rgba(5, 8, 20, 0.55);
 }
 
 [data-theme="contrast-light"] {
@@ -117,8 +151,25 @@
   --error-surface: #ffffff;
   --danger-hover: #fde0da;
   --scrim: rgba(0, 0, 0, 0.75);
+  --avatar-terracotta: #7a3415;
+  --on-avatar-terracotta: #ffffff;
+  --avatar-forest: #1e4a35;
+  --on-avatar-forest: #ffffff;
+  --avatar-gold: #5c3e06;
+  --on-avatar-gold: #ffffff;
+  --avatar-dusk: #2c3d78;
+  --on-avatar-dusk: #ffffff;
+  --avatar-plum: #552a5a;
+  --on-avatar-plum: #ffffff;
+  --avatar-teal: #0f4a52;
+  --on-avatar-teal: #ffffff;
+  --avatar-rose: #7a1f3c;
+  --on-avatar-rose: #ffffff;
+  --avatar-slate: #3a3e4a;
+  --on-avatar-slate: #ffffff;
   --hover-edge: 2px;
   --surface-edge: 1px;
+  --elevation-overlay: inset 0 0 0 1px var(--line);
 }
 
 [data-theme="contrast-dark"] {
@@ -156,8 +207,25 @@
   --error-surface: #000000;
   --danger-hover: #2a0a06;
   --scrim: rgba(0, 0, 0, 0.85);
+  --avatar-terracotta: #ffb08f;
+  --on-avatar-terracotta: #000000;
+  --avatar-forest: #8fe0b5;
+  --on-avatar-forest: #000000;
+  --avatar-gold: #ffd27a;
+  --on-avatar-gold: #000000;
+  --avatar-dusk: #b9c8ff;
+  --on-avatar-dusk: #000000;
+  --avatar-plum: #e8c0ee;
+  --on-avatar-plum: #000000;
+  --avatar-teal: #9ce6ec;
+  --on-avatar-teal: #000000;
+  --avatar-rose: #ffb8cc;
+  --on-avatar-rose: #000000;
+  --avatar-slate: #d0d4e0;
+  --on-avatar-slate: #000000;
   --hover-edge: 2px;
   --surface-edge: 1px;
+  --elevation-overlay: inset 0 0 0 1px var(--line);
 }
 
 :root {
@@ -287,6 +355,22 @@
   --color-error-surface: var(--error-surface);
   --color-danger-hover: var(--danger-hover);
   --color-scrim: var(--scrim);
+  --color-avatar-terracotta: var(--avatar-terracotta);
+  --color-on-avatar-terracotta: var(--on-avatar-terracotta);
+  --color-avatar-forest: var(--avatar-forest);
+  --color-on-avatar-forest: var(--on-avatar-forest);
+  --color-avatar-gold: var(--avatar-gold);
+  --color-on-avatar-gold: var(--on-avatar-gold);
+  --color-avatar-dusk: var(--avatar-dusk);
+  --color-on-avatar-dusk: var(--on-avatar-dusk);
+  --color-avatar-plum: var(--avatar-plum);
+  --color-on-avatar-plum: var(--on-avatar-plum);
+  --color-avatar-teal: var(--avatar-teal);
+  --color-on-avatar-teal: var(--on-avatar-teal);
+  --color-avatar-rose: var(--avatar-rose);
+  --color-on-avatar-rose: var(--on-avatar-rose);
+  --color-avatar-slate: var(--avatar-slate);
+  --color-on-avatar-slate: var(--on-avatar-slate);
   --text-title-xl: calc(40px * var(--font-scale));
   --text-title-xl--line-height: calc(44px * var(--font-scale));
   --text-title-xl--font-weight: 500;
@@ -311,7 +395,7 @@
 }
 
 /*
- * Utilities for the border, opacity and hover-edge tokens. Tailwind takes border, outline and
+ * Utilities for the border, opacity, hover-edge and elevation tokens. Tailwind takes border, outline and
  * opacity widths as bare numbers, not from a theme namespace, so each token gets a named utility.
  */
 
@@ -361,4 +445,8 @@
 
 @utility opacity-disabled {
   opacity: var(--opacity-disabled);
+}
+
+@utility elevation-overlay {
+  box-shadow: var(--elevation-overlay);
 }

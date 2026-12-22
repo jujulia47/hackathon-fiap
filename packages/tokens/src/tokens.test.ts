@@ -1,5 +1,15 @@
 import { readFileSync } from 'node:fs';
-import { borderWidth, colors, fontScale, opacity, size, themeIds, themedBorderWidth } from '@hackathon/tokens';
+import { AVATAR_COLORS } from '@hackathon/core';
+import {
+  borderWidth,
+  colors,
+  elevation,
+  fontScale,
+  opacity,
+  size,
+  themeIds,
+  themedBorderWidth,
+} from '@hackathon/tokens';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('../generated/tokens.css', import.meta.url), 'utf8');
@@ -75,6 +85,54 @@ describe('state colors', () => {
     expect(theme['primary-hover']).not.toBe(theme.primary);
     expect(theme['danger-hover']).not.toBe(theme['surface-card']);
     expect(themedBorderWidth[id]['hover-edge']).toBe(borderWidth['border-thick']);
+  });
+});
+
+describe('avatar colors', () => {
+  const avatarNames = (prefix: string) =>
+    Object.keys(colors.light)
+      .filter((name) => name.startsWith(prefix))
+      .map((name) => name.slice(prefix.length))
+      .sort();
+
+  it('has one avatar-<color> and one on-avatar-<color> per color of AVATAR_COLORS in the core', () => {
+    expect(avatarNames('avatar-')).toEqual([...AVATAR_COLORS].sort());
+    expect(avatarNames('on-avatar-')).toEqual([...AVATAR_COLORS].sort());
+  });
+
+  // AA (4.5:1) in light and dark, AAA (7:1) in the high contrast themes.
+  it.each(themeIds)('the initials meet the target contrast in %s', (id) => {
+    const minimum = isHighContrast(id) ? 7 : 4.5;
+    const theme = colors[id] as Record<string, string>;
+    for (const color of AVATAR_COLORS) {
+      const background = theme[`avatar-${color}`] ?? '';
+      const text = theme[`on-avatar-${color}`] ?? '';
+      expect(contrast(text, background), `${id}/${color}`).toBeGreaterThanOrEqual(minimum);
+    }
+  });
+});
+
+describe('elevation', () => {
+  it.each(['light', 'dark'] as const)('elevation-overlay is a shadow in %s', (id) => {
+    const value = elevation[id]['elevation-overlay'];
+    expect(value.kind).toBe('shadow');
+    expect(css).toMatch(new RegExp(`\\[data-theme="${id}"\\] \\{[^}]*--elevation-overlay: 0px [^;]*rgba\\(`));
+  });
+
+  // A shadow barely shows on white or black: there it is the same edge as surface-edge.
+  it.each(themeIds.filter(isHighContrast))('elevation-overlay is the surface edge in %s', (id) => {
+    expect(elevation[id]['elevation-overlay']).toEqual({
+      kind: 'edge',
+      width: themedBorderWidth[id]['surface-edge'],
+      color: 'line',
+    });
+    expect(css).toMatch(
+      new RegExp(`\\[data-theme="${id}"\\] \\{[^}]*--elevation-overlay: inset 0 0 0 1px var\\(--line\\);`),
+    );
+  });
+
+  it('has the elevation-overlay utility', () => {
+    expect(css).toContain('@utility elevation-overlay {\n  box-shadow: var(--elevation-overlay);\n}');
   });
 });
 
