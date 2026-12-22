@@ -1,0 +1,21 @@
+# Decisões de arquitetura (ADRs)
+
+Formato curto: contexto, decisão, consequências.
+
+- [ADR-001 · Monorepo sem microfrontend](001-monorepo-sem-microfrontend.md)
+- [ADR-002 · Clean Architecture com core puro](002-clean-architecture-com-core-puro.md)
+- [ADR-003 · Supabase como backend](003-supabase-como-backend.md)
+- [ADR-004 · Mudanças de estado por funções transacionais no banco](004-mudancas-de-estado-por-funcoes-transacionais-no-banco.md)
+- [ADR-005 · Ocorrências geradas por rotina agendada; futuro calculado](005-ocorrencias-geradas-por-rotina-agendada-futuro-calculado.md)
+- [ADR-006 · Acesso da criança por aparelho pareado](006-acesso-da-crianca-por-aparelho-pareado.md)
+- [ADR-007 · Tokens de fonte única; StyleSheet no mobile](007-tokens-de-fonte-unica-stylesheet-no-mobile.md)
+- [ADR-008 · Ilustrações como imagem, código por cima](008-ilustracoes-como-imagem-codigo-por-cima.md)
+- [ADR-009 · RTK Query com Realtime](009-rtk-query-com-realtime.md)
+- [ADR-010 · Lembretes locais no celular; alertas no app para os pais](010-lembretes-locais-no-celular-alertas-no-app-para-os-pais.md)
+- [ADR-011 · Performance medida, com orçamento](011-performance-medida-com-orcamento.md)
+- [ADR-012 · Segurança do login e dos dados pessoais](012-seguranca-do-login-e-dos-dados-pessoais.md)
+- [ADR-013 · Storybook para o Design System da web](013-storybook-para-o-design-system-da-web.md)
+- [ADR-014 · TypeScript fixado na 6.0](014-typescript-fixado-na-6-0.md)
+- [ADR-015 · Contrato de erros entre banco, core e apps](015-contrato-de-erros-entre-banco-core-e-apps.md)
+- [ADR-016 · Números das regras numa fonte só, conferida por teste](016-numeros-das-regras-numa-fonte-so-conferida-por-teste.md)
+- [ADR-017 · Convite de responsável por função no banco](017-convite-de-responsavel-por-funcao-no-banco.md)

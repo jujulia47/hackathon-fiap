@@ -350,15 +350,26 @@ describe('clean_invite_attempts', () => {
     expect(new Date(remaining[0]?.attempted_at ?? '').getTime()).toBeGreaterThan(Date.now() - 7 * 86_400_000);
   });
 
-  it('runs once a day with pg_cron and only with the secret key', async () => {
-    const { data: jobs } = await admin.rpc('cron_jobs');
+  it('daily-cleanup runs once a day in pg_cron, in place of the old clean-invite-attempts', async () => {
+    const { data: jobs, error } = await admin.rpc('cron_jobs');
+    expect(error).toBeNull();
     expect(jobs).toContainEqual({
-      jobname: 'clean-invite-attempts',
+      jobname: 'daily-cleanup',
       schedule: '0 3 * * *',
-      command: 'select public.clean_invite_attempts()',
+      command: 'select public.daily_cleanup()',
       active: true,
     });
-    expect((await ana.rpc('clean_invite_attempts')).error?.code).toBe(PERMISSION_DENIED);
+    expect(jobs?.map((job: { jobname: string }) => job.jobname)).not.toContain('clean-invite-attempts');
+  });
+
+  it('daily_cleanup cleans the attempts and the pg_cron run history, only with the secret key', async () => {
+    const { data, error } = await admin.rpc('daily_cleanup');
+    expect(error).toBeNull();
+    expect(data).toEqual({ invite_attempts: expect.any(Number), cron_runs: expect.any(Number) });
+    expect((await admin.rpc('clean_cron_history')).error).toBeNull();
+    for (const fn of ['daily_cleanup', 'clean_cron_history', 'clean_invite_attempts']) {
+      expect((await ana.rpc(fn)).error?.code).toBe(PERMISSION_DENIED);
+    }
   });
 });
 

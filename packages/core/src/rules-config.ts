@@ -33,6 +33,13 @@ export interface RulesConfig {
   inviteMaxFailedAttempts: number;
   /** Window, in minutes, that counts the failed invite codes. */
   inviteAttemptWindowMinutes: number;
+  /** Longest name of a person (guardian or child), after trimming. */
+  displayNameMaxLength: number;
+  /** Longest family name, after trimming. */
+  familyNameMaxLength: number;
+  /** Youngest and oldest age (whole years, counted by month) of a child in the app. */
+  childMinAge: number;
+  childMaxAge: number;
 }
 
 export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
@@ -50,4 +57,8 @@ export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
   inviteMaxActive: 5,
   inviteMaxFailedAttempts: 5,
   inviteAttemptWindowMinutes: 15,
+  displayNameMaxLength: 40,
+  familyNameMaxLength: 60,
+  childMinAge: 5,
+  childMaxAge: 18,
 });

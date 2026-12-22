@@ -1,0 +1,8 @@
+# ADR-005 · Ocorrências geradas por rotina agendada; futuro calculado
+
+**Status:** aceita em 07/12/2026; revisada em 20/12/2026.
+**Contexto:** tarefas recorrentes precisam virar registros do dia; editar a rotina não pode mexer no passado. Cada família tem o próprio fuso.
+**Decisão original:** pg_cron gera as ocorrências à meia-noite do fuso de cada família e fecha o dia anterior; outra rotina, de hora em hora, faz a aprovação automática.
+**Revisão:** um único job do pg_cron (`run-family-jobs`) roda **a cada 15 minutos** e, para cada família, olha a hora local dela e executa, nesta ordem: fechar os dias passados (a fazer, pausada e em andamento viram não realizada; em revisão vence no fim do dia seguinte), voltar para a fazer a pausada há 60 minutos, gerar a ocorrência de hoje e aprovar o que espera há 24h. Todos os passos podem rodar de novo sem repetir nada. Uma família com erro não impede as outras. Um segundo job (`daily-cleanup`, às 03:00 UTC) apaga tentativas de convite e o histórico do cron com mais de 7 dias.
+**Motivo da revisão:** agendar um job por fuso exigiria criar e apagar agendamentos quando uma família muda de fuso. Com um job só e passos que podem rodar de novo, o atraso máximo é de 15 minutos, e rodar a mais não causa problema.
+**Consequências:** editar a rotina muda o futuro sem apagar nada; o passado fica intacto (Cenário A). As funções recebem `as_of` (o "agora" que decide o dia), o que permite testar a virada do dia sem esperar o relógio. Para a demonstração, `run_demo_jobs(as_of)` roda as rotinas só na família marcada como demo. Dias futuros continuam calculados pelo `core` a partir da recorrência.

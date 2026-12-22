@@ -808,6 +808,9 @@ isOneToOne: false
 "child_snapshot":
 { Args: { "child_id": string }; Returns: Json
                            },
+"clean_cron_history":
+{ Args: { "as_of"?: string }; Returns: number
+                           },
 "clean_invite_attempts":
 { Args: { "as_of"?: string }; Returns: number
                            },
@@ -943,6 +946,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"daily_cleanup":
+{ Args: { "as_of"?: string }; Returns: Json
+                           },
 "family_timezone":
 { Args: { "family_id": string }; Returns: string
                            },

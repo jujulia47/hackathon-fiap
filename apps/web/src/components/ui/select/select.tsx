@@ -18,6 +18,8 @@ export interface SelectProps extends Omit<ComponentProps<'select'>, 'size' | 'mu
   error?: FieldErrorValue;
   /** First option, with an empty value, shown until the user picks one. It cannot be picked back. */
   placeholder?: string;
+  /** Marks the control invalid without a message of its own (the error belongs to its group). */
+  invalid?: boolean;
   /** The <option> elements. */
   children: ReactNode;
 }
@@ -29,6 +31,7 @@ export function Select({
   hint,
   error,
   placeholder,
+  invalid: invalidProp = false,
   value,
   defaultValue,
   className,
@@ -39,7 +42,7 @@ export function Select({
   const id = idProp ?? generatedId;
   const ids = fieldIds(id);
   const errors = errorList(error);
-  const invalid = errors.length > 0;
+  const invalid = errors.length > 0 || invalidProp;
   // Uncontrolled with a placeholder: start on the empty option.
   const initial = value === undefined && defaultValue === undefined && placeholder ? '' : defaultValue;
 

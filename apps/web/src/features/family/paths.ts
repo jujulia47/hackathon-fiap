@@ -1,0 +1,10 @@
+// Routes of the family screens. The path is in English; the screens are in Portuguese.
+export const LOGIN_PATH = '/login';
+export const DASHBOARD_PATH = '/dashboard';
+export const ONBOARDING_PATH = '/onboarding';
+export const ONBOARDING_FAMILY_PATH = '/onboarding/family';
+export const ONBOARDING_INVITE_PATH = '/onboarding/invite';
+export const ONBOARDING_CHILDREN_PATH = '/onboarding/children';
+export const CHILDREN_PATH = '/children';
+export const NEW_CHILD_PATH = '/children/new';
+export const childPath = (childId: string) => `/children/${childId}`;

@@ -1,6 +1,6 @@
 import { messages } from '@/messages/pt-BR';
+import { ErrorSummary as SharedErrorSummary } from '@/components/ui/error-summary';
 import type { AuthMessageCode } from '../form-state';
-import { linkClass } from '@/components/interactive-styles';
 
 export interface SummaryItem {
   code: AuthMessageCode;
@@ -8,25 +8,12 @@ export interface SummaryItem {
   fieldId?: string;
 }
 
-/** Announced by screen readers as soon as it appears (role="alert"). */
+/** The shared error summary with the auth messages. */
 export function ErrorSummary({ items }: { items: SummaryItem[] }) {
-  if (items.length === 0) return null;
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-md border-thin border-error bg-error-surface p-4">
-      <p className="text-label text-ink">{messages.auth.errorSummaryTitle}</p>
-      <ul className="text-caption text-error">
-        {items.map(({ code, fieldId }) => (
-          <li key={`${fieldId ?? 'form'}-${code}`}>
-            {fieldId ? (
-              <a href={`#${fieldId}`} className={linkClass}>
-                {messages.auth.errors[code]}
-              </a>
-            ) : (
-              messages.auth.errors[code]
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <SharedErrorSummary
+      title={messages.auth.errorSummaryTitle}
+      items={items.map(({ code, fieldId }) => ({ message: messages.auth.errors[code], fieldId }))}
+    />
   );
 }

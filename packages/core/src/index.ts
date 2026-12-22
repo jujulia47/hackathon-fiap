@@ -114,3 +114,11 @@ export {
   type TaskSkill,
 } from './tasks/task-repository';
 export type { Occurrence, OccurrenceRange, OccurrenceRepository } from './tasks/occurrence-repository';
+export { checkDisplayName, checkFamilyName, checkName, trimName, type NameProblem } from './profiles/names';
+export {
+  CHILD_MODE_MAX_AGE,
+  ageInYears,
+  checkBirthMonth,
+  suggestModeForAge,
+  type BirthMonthProblem,
+} from './profiles/child-age';

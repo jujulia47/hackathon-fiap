@@ -3,7 +3,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/auth/proxy-session';
 
-const PROTECTED_PREFIXES = ['/dashboard', '/primeiro-acesso'];
+const PROTECTED_PREFIXES = ['/dashboard', '/onboarding', '/children'];
 
 const isProtected = (pathname: string) =>
   PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

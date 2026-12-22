@@ -19,3 +19,12 @@ export function toSerializableError(error: RepositoryError): RepositoryError {
     },
   };
 }
+
+/** What an unwrapped mutation rejects with: the repository error, or an unexpected throw. */
+export function asRepositoryError(error: unknown): RepositoryError {
+  if (typeof error === 'object' && error !== null && 'kind' in error) {
+    const kind = (error as { kind: unknown }).kind;
+    if (kind === 'rule' || kind === 'infrastructure') return error as RepositoryError;
+  }
+  return { kind: 'infrastructure', cause: error instanceof Error ? error.message : String(error) };
+}
