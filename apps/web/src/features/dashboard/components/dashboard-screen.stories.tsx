@@ -20,12 +20,12 @@ const MEMBERS: FamilyMember[] = [GUARDIAN, FAKE_CHILD, FAKE_SECOND_CHILD];
 
 // The stories run on the real date: the week is the current one of the family, built when they load.
 const { today, start } = familyWeek(FAKE_CONTEXT.family.timezone);
-const caio = { childId: FAKE_SECOND_CHILD.id, child: { displayName: FAKE_SECOND_CHILD.displayName, avatarColor: FAKE_SECOND_CHILD.avatarColor } };
+const joao = { childId: FAKE_SECOND_CHILD.id, child: { displayName: FAKE_SECOND_CHILD.displayName, avatarColor: FAKE_SECOND_CHILD.avatarColor } };
 
 const TASKS: TaskListItem[] = [
   fakeTask({ id: 't1', title: 'Escovar os dentes', icon: 'tooth', category: 'self_care', timeOfDay: '07:30' }),
   fakeTask({ id: 't2', title: 'Ler 10 minutos', icon: 'book', category: 'school', daysOfWeek: [1, 3, 5], timeOfDay: '19:00' }),
-  fakeTask({ id: 't3', title: 'Arrumar o quarto', icon: 'broom', category: 'home', daysOfWeek: [6], timeOfDay: '10:00', ...caio }),
+  fakeTask({ id: 't3', title: 'Arrumar o quarto', icon: 'broom', category: 'home', daysOfWeek: [6], timeOfDay: '10:00', ...joao }),
 ];
 
 /** The recorded occurrences of the week up to today: a mix of every summary group. */

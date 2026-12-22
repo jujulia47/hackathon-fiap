@@ -55,27 +55,27 @@ beforeEach(() => resetFakeNavigation('/tasks'));
 describe('TasksScreen', () => {
   it('"Todos" lists every child\'s tasks by time, with schedule, badges, crystals and the child', async () => {
     renderScreen();
-    const caio = await card('Regar as plantas');
+    const joao = await card('Regar as plantas');
     expect(cards().map((item) => within(item).getByRole('heading').textContent)).toEqual(['Regar as plantas', 'Arrumar a mochila']);
-    expect(caio).toHaveTextContent('Fins de semana às 10:00');
-    expect(caio).toHaveTextContent(text.categories.home);
-    expect(caio).toHaveTextContent('Casa e família');
-    expect(caio).toHaveTextContent(text.withoutConfirmation);
-    expect(caio).toHaveTextContent('1 cristal');
-    expect(caio).toHaveTextContent(`${text.childLabel} Caio Souza`);
-    const bia = await card('Arrumar a mochila');
-    expect(bia).toHaveTextContent('Todos os dias às 20:00');
-    expect(bia).toHaveTextContent(text.withConfirmation);
-    expect(within(bia).getByRole('link', { name: text.editTask('Arrumar a mochila') })).toHaveAttribute('href', '/tasks/task-1');
+    expect(joao).toHaveTextContent('Fins de semana às 10:00');
+    expect(joao).toHaveTextContent(text.categories.home);
+    expect(joao).toHaveTextContent('Casa e família');
+    expect(joao).toHaveTextContent(text.withoutConfirmation);
+    expect(joao).toHaveTextContent('1 cristal');
+    expect(joao).toHaveTextContent(`${text.childLabel} João Souza`);
+    const luisa = await card('Arrumar a mochila');
+    expect(luisa).toHaveTextContent('Todos os dias às 20:00');
+    expect(luisa).toHaveTextContent(text.withConfirmation);
+    expect(within(luisa).getByRole('link', { name: text.editTask('Arrumar a mochila') })).toHaveAttribute('href', '/tasks/task-1');
     expect(screen.getByText(text.count(2))).toBeVisible();
   });
 
   it('a child\'s tab goes to the URL and shows only that child\'s tasks, without the child line', async () => {
     renderScreen();
     await card('Arrumar a mochila');
-    await userEvent.click(screen.getByRole('tab', { name: 'Caio Souza' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'João Souza' }));
     expect(pushedUrls).toEqual([`/tasks?child=${FAKE_SECOND_CHILD.id}`]);
-    expect(screen.getByRole('tab', { name: 'Caio Souza' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'João Souza' })).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => expect(cards()).toHaveLength(1));
     expect(cards()[0]).toHaveTextContent('Regar as plantas');
     expect(cards()[0]).not.toHaveTextContent(text.childLabel);
@@ -85,7 +85,7 @@ describe('TasksScreen', () => {
   it('reads the filters from the URL and writes the category filter back to it', async () => {
     resetFakeNavigation(`/tasks?child=${FAKE_CHILD.id}&category=home`);
     renderScreen();
-    // Bia has no "Casa" task: the empty state with the create action.
+    // Luísa has no "Casa" task: the empty state with the create action.
     expect(await screen.findByRole('heading', { name: text.emptyTitle })).toBeVisible();
     expect(screen.getByRole('link', { name: text.createTask })).toHaveAttribute('href', `/tasks/new?child=${FAKE_CHILD.id}`);
     await userEvent.selectOptions(screen.getByRole('combobox', { name: text.category }), text.categories.school);
@@ -96,20 +96,20 @@ describe('TasksScreen', () => {
   it('pauses with the version read, then offers to resume', async () => {
     const onCall = vi.fn();
     renderScreen({ onCall });
-    const bia = await card('Arrumar a mochila');
-    await userEvent.click(within(bia).getByRole('button', { name: text.pauseTask('Arrumar a mochila') }));
+    const luisa = await card('Arrumar a mochila');
+    await userEvent.click(within(luisa).getByRole('button', { name: text.pauseTask('Arrumar a mochila') }));
     expect(onCall).toHaveBeenCalledWith('setTaskStatus', { taskId: 'task-1', status: 'paused', expectedVersion: 1 });
     expect(await screen.findByText(text.pausedToast)).toBeVisible();
-    const resume = await within(bia).findByRole('button', { name: text.resumeTask('Arrumar a mochila') });
-    expect(bia).toHaveTextContent(text.paused);
+    const resume = await within(luisa).findByRole('button', { name: text.resumeTask('Arrumar a mochila') });
+    expect(luisa).toHaveTextContent(text.paused);
     await userEvent.click(resume);
     expect(onCall).toHaveBeenLastCalledWith('setTaskStatus', { taskId: 'task-1', status: 'active', expectedVersion: 2 });
   });
 
   it('cancels after the destructive confirmation; the task leaves the list and the focus goes to the count', async () => {
     renderScreen();
-    const bia = await card('Arrumar a mochila');
-    await userEvent.click(within(bia).getByRole('button', { name: text.cancelTask('Arrumar a mochila') }));
+    const luisa = await card('Arrumar a mochila');
+    await userEvent.click(within(luisa).getByRole('button', { name: text.cancelTask('Arrumar a mochila') }));
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveAccessibleName(text.cancelTitle('Arrumar a mochila'));
     expect(dialog).toHaveTextContent(text.cancelDescription);
@@ -128,8 +128,8 @@ describe('TasksScreen', () => {
       updatedAt: '2026-12-22T13:05:00.000Z',
     });
     renderScreen({ mutations: { error: conflict } });
-    const bia = await card('Arrumar a mochila');
-    await userEvent.click(within(bia).getByRole('button', { name: text.cancelTask('Arrumar a mochila') }));
+    const luisa = await card('Arrumar a mochila');
+    await userEvent.click(within(luisa).getByRole('button', { name: text.cancelTask('Arrumar a mochila') }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: text.confirmCancel }));
     const alert = await within(screen.getByRole('dialog')).findByRole('alert');
     expect(alert).toHaveTextContent(`${messages.errors.versionConflictBy('Bruno Souza', '10:05')} ${text.reloaded}`);
@@ -143,8 +143,8 @@ describe('TasksScreen', () => {
       updatedAt: '2026-12-22T13:05:00.000Z',
     });
     renderScreen({ mutations: { error: conflict } });
-    const bia = await card('Arrumar a mochila');
-    await userEvent.click(within(bia).getByRole('button', { name: text.pauseTask('Arrumar a mochila') }));
+    const luisa = await card('Arrumar a mochila');
+    await userEvent.click(within(luisa).getByRole('button', { name: text.pauseTask('Arrumar a mochila') }));
     const alerts = await screen.findAllByRole('alert');
     expect(alerts.some((alert) => alert.textContent?.includes('Bruno Souza mudou esta tarefa às 10:05'))).toBe(true);
   });
@@ -159,10 +159,10 @@ describe('TasksScreen', () => {
   it('the canceled situation lists canceled tasks without actions', async () => {
     resetFakeNavigation('/tasks?status=canceled');
     renderScreen({ tasks: [fakeTask({ status: 'canceled' }), CAIO_TASK] });
-    const bia = await card('Arrumar a mochila');
+    const luisa = await card('Arrumar a mochila');
     expect(cards()).toHaveLength(1);
-    expect(bia).toHaveTextContent(text.canceled);
-    expect(within(bia).queryByRole('button')).toBeNull();
-    expect(within(bia).queryByRole('link')).toBeNull();
+    expect(luisa).toHaveTextContent(text.canceled);
+    expect(within(luisa).queryByRole('button')).toBeNull();
+    expect(within(luisa).queryByRole('link')).toBeNull();
   });
 });

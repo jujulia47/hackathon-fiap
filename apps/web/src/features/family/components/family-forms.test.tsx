@@ -42,12 +42,12 @@ describe('AddChildForm', () => {
   it('trims the name before sending', async () => {
     const onAdded = vi.fn();
     renderWith(<AddChildForm timeZone="America/Sao_Paulo" onAdded={onAdded} />);
-    await fillChild('   Bia    Souza  ', 9);
+    await fillChild('   Luísa    Souza  ', 8);
     await userEvent.click(screen.getByRole('button', { name: messages.childForm.submit }));
     await waitFor(() => expect(onAdded).toHaveBeenCalled());
     expect(calls).toHaveBeenCalledWith('addChild', {
-      displayName: 'Bia Souza',
-      birthMonth: `${thisYear - 9}-01-01`,
+      displayName: 'Luísa Souza',
+      birthMonth: `${thisYear - 8}-01-01`,
       avatarColor: 'gold',
       mode: 'child',
     });
@@ -55,7 +55,7 @@ describe('AddChildForm', () => {
 
   it('suggests the mode by age, and the guardian can pick the other one', async () => {
     renderWith(<AddChildForm timeZone="America/Sao_Paulo" onAdded={() => {}} />);
-    await fillChild('Caio', 13);
+    await fillChild('João', 13);
     expect(screen.getByRole('radio', { name: messages.childModes.teen.label })).toBeChecked();
     expect(screen.getByText(messages.childForm.suggestedMode(messages.childModes.teen.label))).toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: messages.childModes.child.label }));
@@ -79,7 +79,7 @@ describe('AddChildForm', () => {
 
   it('sends once when submitted twice while waiting', async () => {
     renderWith(<AddChildForm timeZone="America/Sao_Paulo" onAdded={() => {}} />, { mutations: 'pending' });
-    await fillChild('Bia', 9);
+    await fillChild('Luísa', 8);
     const button = screen.getByRole('button', { name: messages.childForm.submit });
     await userEvent.click(button);
     await userEvent.click(screen.getByRole('button', { name: messages.childForm.submitting }));

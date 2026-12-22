@@ -17,12 +17,12 @@ const text = messages.tasks;
 
 const GUARDIAN: FamilyMember = { kind: 'guardian', id: FAKE_CONTEXT.profile.id, displayName: 'Ana Souza', avatarColor: 'teal' };
 const MEMBERS: FamilyMember[] = [GUARDIAN, FAKE_CHILD, FAKE_SECOND_CHILD];
-const caio = { childId: FAKE_SECOND_CHILD.id, child: { displayName: FAKE_SECOND_CHILD.displayName, avatarColor: FAKE_SECOND_CHILD.avatarColor } };
+const joao = { childId: FAKE_SECOND_CHILD.id, child: { displayName: FAKE_SECOND_CHILD.displayName, avatarColor: FAKE_SECOND_CHILD.avatarColor } };
 
 const TASKS: TaskListItem[] = [
   fakeTask({ id: 't1', title: 'Escovar os dentes', icon: 'tooth', category: 'self_care', daysOfWeek: [1, 2, 3, 4, 5], timeOfDay: '07:30', crystals: 1, needsConfirmation: false, primarySkill: { id: 's1', key: 'self_care', name: 'Cuidado comigo' } }),
-  fakeTask({ id: 't2', title: 'Regar as plantas', icon: 'plant', category: 'home', daysOfWeek: [0, 6], timeOfDay: '10:00', status: 'paused', ...caio, primarySkill: { id: 's2', key: 'home', name: 'Casa e família' } }),
-  fakeTask({ id: 't3', title: 'Treino de futebol', icon: 'unknown-key', category: 'leisure', daysOfWeek: [1, 3, 5], timeOfDay: '18:00', crystals: 0, ...caio, primarySkill: { id: 's3', key: 'time', name: 'Tempo e rotina' } }),
+  fakeTask({ id: 't2', title: 'Regar as plantas', icon: 'plant', category: 'home', daysOfWeek: [0, 6], timeOfDay: '10:00', status: 'paused', ...joao, primarySkill: { id: 's2', key: 'home', name: 'Casa e família' } }),
+  fakeTask({ id: 't3', title: 'Treino de futebol', icon: 'unknown-key', category: 'leisure', daysOfWeek: [1, 3, 5], timeOfDay: '18:00', crystals: 0, ...joao, primarySkill: { id: 's3', key: 'time', name: 'Tempo e rotina' } }),
   fakeTask({ id: 't4', title: 'Levar o livro da biblioteca', icon: 'book', daysOfWeek: [], dueDate: '2027-01-15', timeOfDay: '18:00', crystals: 5 }),
   fakeTask({ id: 't5', title: 'Arrumar a mochila' }),
 ];

@@ -1,12 +1,52 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-export default function RootLayout() {
+import { AppThemeProvider } from '@/theme/app-theme-provider';
+import { FONT_ASSETS } from '@/theme/fonts';
+import { useTheme } from '@/theme/theme-provider';
+
+// The splash stays until the fonts load, so no text shows in the wrong font first.
+SplashScreen.preventAutoHideAsync().catch(() => {
+  // Already hidden (fast refresh): nothing to keep.
+});
+
+function ThemedStack() {
+  const theme = useTheme();
+  const darkBackground = theme.theme === 'dark' || theme.theme === 'contrast-dark';
   return (
     <>
-      {/* Dark icons: the app only renders the light theme for now. */}
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <StatusBar style={darkBackground ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colors['surface-page'] },
+          animation: theme.reducedMotion ? 'none' : 'default',
+        }}
+      />
     </>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
+  const ready = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  // A font that fails to load falls back to the system font instead of keeping the splash forever.
+  if (!ready) return null;
+
+  return (
+    <SafeAreaProvider>
+      <AppThemeProvider>
+        <ThemedStack />
+      </AppThemeProvider>
+    </SafeAreaProvider>
   );
 }

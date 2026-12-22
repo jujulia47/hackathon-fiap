@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { AVATAR_COLORS } from '@hackathon/core';
+import { AVATAR_COLORS, DAY_PERIODS, FONT_SCALE_LEVELS, THEMES } from '@hackathon/core';
 import {
   borderWidth,
   colors,
@@ -182,6 +182,25 @@ describe('fontScale', () => {
     expect(Object.keys(fontScale)).toHaveLength(4);
     for (const [index, value] of values.entries()) {
       expect(value).toBeGreaterThan(values[index - 1] ?? 0);
+    }
+  });
+});
+
+describe('parity with the preferences of the core', () => {
+  it('has one theme per fixed theme of the core', () => {
+    expect([...themeIds]).toEqual([...THEMES]);
+  });
+
+  it('has one font-scale factor per level of the core', () => {
+    expect(Object.keys(fontScale).map(Number)).toEqual([...FONT_SCALE_LEVELS]);
+  });
+
+  it('has a period-<period> and period-<period>-ink color per period of the core, in every theme', () => {
+    for (const theme of themeIds) {
+      for (const period of DAY_PERIODS) {
+        expect(colors[theme]).toHaveProperty(`period-${period}`);
+        expect(colors[theme]).toHaveProperty(`period-${period}-ink`);
+      }
     }
   });
 });

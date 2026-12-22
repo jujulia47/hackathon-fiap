@@ -33,7 +33,7 @@ export const FAKE_CONTEXT: MyContext = {
 export const FAKE_CHILD: ChildMember = {
   kind: 'child',
   id: 'child-1',
-  displayName: 'Bia Souza',
+  displayName: 'Luísa Souza',
   avatarColor: 'gold',
   mode: 'child',
   birthMonth: '2018-03-01',
@@ -61,13 +61,13 @@ export function fakeInvite(overrides: Partial<Invite> = {}): Invite {
 export const FAKE_SECOND_CHILD: ChildMember = {
   ...FAKE_CHILD,
   id: 'child-2',
-  displayName: 'Caio Souza',
+  displayName: 'João Souza',
   avatarColor: 'dusk',
   mode: 'teen',
   birthMonth: '2013-07-01',
 };
 
-/** An active task of Bia, every day at 20:00, with a primary skill. */
+/** An active task of Luísa, every day at 20:00, with a primary skill. */
 export function fakeTask(overrides: Partial<TaskListItem> = {}): TaskListItem {
   return {
     id: 'task-1',

@@ -28,7 +28,7 @@ const meta = preview.meta({
 type Play = (context: Pick<StoryContext, 'canvas' | 'userEvent'>) => Promise<void>;
 
 const fill: Play = async ({ canvas, userEvent }) => {
-  await userEvent.type(canvas.getByLabelText(text.name), 'Bia Souza');
+  await userEvent.type(canvas.getByLabelText(text.name), 'Luísa Souza');
   await userEvent.selectOptions(canvas.getByLabelText(messages.ui.month), messages.ui.monthNames[2]);
   await userEvent.selectOptions(canvas.getByLabelText(messages.ui.year), String(year - 8));
   await userEvent.click(canvas.getByRole('radio', { name: messages.ui.avatarColors.gold }));

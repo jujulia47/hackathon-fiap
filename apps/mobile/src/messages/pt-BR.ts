@@ -1,7 +1,6 @@
 export const messages = {
-  home: {
-    title: 'Bom dia!',
+  welcome: {
+    title: 'Que bom ter você aqui!',
     description: 'Aqui você acompanha suas tarefas, um passo de cada vez.',
-    coreVersion: 'Versão do core:',
   },
 } as const;

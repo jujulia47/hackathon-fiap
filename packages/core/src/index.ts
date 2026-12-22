@@ -161,3 +161,20 @@ export {
   suggestModeForAge,
   type BirthMonthProblem,
 } from './profiles/child-age';
+export {
+  DAY_PERIODS,
+  FONT_SCALE_LEVELS,
+  THEMES,
+  THEME_PREFERENCES,
+  dayPeriod,
+  defaultPreferences,
+  resolvePreferences,
+  type DayPeriod,
+  type FontFamilyChoice,
+  type FontScaleLevel,
+  type PreferenceContext,
+  type ResolvedPreferences,
+  type SavedPreferences,
+  type Theme,
+  type ThemePreference,
+} from './preferences/preferences';

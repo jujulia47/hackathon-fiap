@@ -8,7 +8,7 @@ const meta = preview.meta({
   title: 'UI/Avatar',
   component: Avatar,
   tags: ['autodocs'],
-  args: { name: 'Ana Luiza Souza', color: 'terracotta', size: 'md' },
+  args: { name: 'Ana Souza', color: 'terracotta', size: 'md' },
   argTypes: { color: { control: 'select', options: [...AVATAR_COLORS, 'desconhecida'] } },
 });
 

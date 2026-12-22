@@ -6,7 +6,7 @@ import { ChildrenList } from './children-list';
 
 const MEMBERS: FamilyMember[] = [
   FAKE_CHILD,
-  { ...FAKE_CHILD, id: 'child-2', displayName: 'Caio Souza', avatarColor: 'plum', mode: 'teen', birthMonth: '2013-05-01' },
+  { ...FAKE_CHILD, id: 'child-2', displayName: 'João Souza', avatarColor: 'plum', mode: 'teen', birthMonth: '2013-05-01' },
 ];
 
 const meta = preview.meta({
