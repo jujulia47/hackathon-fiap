@@ -8,7 +8,7 @@ import { PageTitle } from '@/components/page-title';
 import { ButtonLink } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LoadingState } from '@/components/ui/loading-state';
-import { DASHBOARD_PATH, ONBOARDING_INVITE_PATH } from '@/features/family/paths';
+import { DASHBOARD_PATH, ONBOARDING_INVITE_PATH } from '@/lib/paths';
 import {
   clearPendingInviteCode,
   readPendingInviteCode,

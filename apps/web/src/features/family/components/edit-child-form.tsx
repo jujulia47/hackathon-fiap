@@ -9,7 +9,7 @@ import { ErrorSummary } from '@/components/ui/error-summary';
 import { MonthYearField, monthYearIds, type MonthYear } from '@/components/ui/month-year-field';
 import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
-import { useFamilyToday } from '@/features/family/hooks/use-family-today';
+import { useFamilyToday } from '@/hooks/use-family-today';
 import { useFormSubmit } from '@/features/family/hooks/use-form-submit';
 import {
   birthMonthError,

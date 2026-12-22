@@ -1,5 +1,5 @@
 // snake_case <-> camelCase for tasks and skills.
-import type { SaveTaskInput, Skill, Task, TaskDetail } from '@hackathon/core';
+import type { AvatarColor, SaveTaskInput, Skill, Task, TaskDetail, TaskListItem } from '@hackathon/core';
 import type { Json, Tables } from '../database.types';
 
 export function toTask(row: Tables<'tasks'>): Task {
@@ -23,6 +23,26 @@ export function toTask(row: Tables<'tasks'>): Task {
     createdBy: row.created_by,
     updatedBy: row.updated_by,
     updatedAt: row.updated_at,
+  };
+}
+
+// The child through tasks_child_id_fkey (tasks also points at profiles through created_by and
+// updated_by), and every skill of the task with its name: the mapper keeps the primary one.
+export const TASK_LIST_COLUMNS =
+  '*, child:profiles!tasks_child_id_fkey(display_name, avatar_color), task_skills(is_primary, skill:skills(id, key, name))';
+
+export type TaskListRow = Tables<'tasks'> & {
+  child: Pick<Tables<'profiles'>, 'display_name' | 'avatar_color'>;
+  task_skills: (Pick<Tables<'task_skills'>, 'is_primary'> & { skill: Pick<Tables<'skills'>, 'id' | 'key' | 'name'> })[];
+};
+
+export function toTaskListItem(row: TaskListRow): TaskListItem {
+  const primary = row.task_skills.find((taskSkill) => taskSkill.is_primary)?.skill;
+  return {
+    ...toTask(row),
+    // The database only accepts the palette (a check on profiles.avatar_color).
+    child: { displayName: row.child.display_name, avatarColor: row.child.avatar_color as AvatarColor },
+    primarySkill: primary ? { id: primary.id, key: primary.key, name: primary.name } : null,
   };
 }
 

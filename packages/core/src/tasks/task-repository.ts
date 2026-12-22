@@ -1,5 +1,6 @@
 // Port for tasks and skills. The infrastructure package implements it with Supabase.
 import type { RepositoryResult } from '../errors/repository-errors';
+import type { AvatarColor } from '../profiles/avatar-colors';
 import type { LocalDate } from './local-date';
 import type { ChildMode } from './occurrence-status';
 import type { TaskStatus } from './recurrence';
@@ -34,6 +35,13 @@ export interface Task {
   updatedBy: string | null;
   /** ISO date-time. */
   updatedAt: string;
+}
+
+/** A task as the lists show it: with its child and its primary skill, read in the same query. */
+export interface TaskListItem extends Task {
+  child: { displayName: string; avatarColor: AvatarColor };
+  /** Null only for data written before every task had a primary skill. */
+  primarySkill: { id: string; key: string | null; name: string } | null;
 }
 
 export interface TaskSkill {
@@ -99,8 +107,8 @@ export interface SkillFilter {
 }
 
 export interface TaskRepository {
-  /** Ordered by time of day, then title. */
-  listTasks(filter?: TaskFilter): RepositoryResult<Task[]>;
+  /** Ordered by time of day, then title. One query, child and primary skill included. */
+  listTasks(filter?: TaskFilter): RepositoryResult<TaskListItem[]>;
   /** not_found when the task is not of the family. */
   getTask(taskId: string): RepositoryResult<TaskDetail>;
   /**

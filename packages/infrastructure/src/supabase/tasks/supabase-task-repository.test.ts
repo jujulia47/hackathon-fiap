@@ -109,6 +109,41 @@ describe('SupabaseTaskRepository', () => {
     expect(active.map((task) => task.id)).not.toContain(saved.id);
   });
 
+  it('listTasks brings the child and the primary skill in the same query', async () => {
+    const skills = expectOk(await tasks.listSkills({ mode: 'child' }));
+    const home = skills.find((skill) => skill.key === 'home') as Skill;
+    const organization = skills.find((skill) => skill.key === 'organization') as Skill;
+    const chosen = expectOk(
+      await tasks.saveTask({
+        childId: child.id,
+        title: 'Guardar os brinquedos',
+        icon: 'broom',
+        category: 'home',
+        daysOfWeek: [1, 3, 5],
+        timeOfDay: '18:00',
+        skills: [
+          { skillId: home.id, isPrimary: false },
+          { skillId: organization.id, isPrimary: true },
+        ],
+      }),
+    );
+    // No skills sent: the default skill of the category becomes the primary one.
+    const byDefault = expectOk(
+      await tasks.saveTask({ childId: child.id, title: 'Fazer a lição', icon: 'book', category: 'school', daysOfWeek: [1], timeOfDay: '15:00' }),
+    );
+
+    const list = expectOk(await tasks.listTasks({ childId: child.id }));
+    expect(list.find((task) => task.id === chosen.id)).toMatchObject({
+      title: 'Guardar os brinquedos',
+      child: { displayName: 'Lia', avatarColor: 'gold' },
+      primarySkill: { id: organization.id, key: 'organization', name: organization.name },
+    });
+    expect(list.find((task) => task.id === byDefault.id)?.primarySkill).toMatchObject({ key: 'school' });
+    // Ordered by time of day.
+    const times = list.map((task) => task.timeOfDay);
+    expect(times).toEqual([...times].sort());
+  });
+
   it('getTask of a task that does not exist is not_found', async () => {
     expect(expectFail(await tasks.getTask('00000000-0000-0000-0000-000000000000'))).toEqual({ kind: 'rule', code: 'not_found' });
   });

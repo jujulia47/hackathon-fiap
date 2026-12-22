@@ -5,7 +5,7 @@ import { updateSession } from '@/lib/auth/proxy-session';
 
 // Everything else is public: /, /login, /signup and /invite (the invite link opens before the
 // person has an account; the code stays after # and never reaches this proxy).
-export const PROTECTED_PREFIXES = ['/dashboard', '/onboarding', '/children', '/family'];
+export const PROTECTED_PREFIXES = ['/dashboard', '/onboarding', '/children', '/family', '/tasks'];
 
 export const isProtected = (pathname: string) =>
   PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

@@ -22,6 +22,7 @@ import type {
   Task,
   TaskDetail,
   TaskFilter,
+  TaskListItem,
   UpdateChildInput,
   UpdateFamilyInput,
   UpdateMyProfileInput,
@@ -101,7 +102,7 @@ export const api = createApi({
     }),
 
     // Tasks and skills ------------------------------------------------------------
-    listTasks: build.query<Task[], TaskFilter | void>({
+    listTasks: build.query<TaskListItem[], TaskFilter | void>({
       queryFn: (filter, queryApi) => call(queryApi, (r) => r.tasks.listTasks(filter ?? {})),
       providesTags: (tasks) => [
         { type: 'Tasks', id: 'LIST' },

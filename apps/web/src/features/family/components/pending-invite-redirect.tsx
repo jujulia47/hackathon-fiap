@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { ONBOARDING_INVITE_PATH } from '@/features/family/paths';
+import { ONBOARDING_INVITE_PATH } from '@/lib/paths';
 import { readPendingInviteCode } from '@/features/family/pending-invite-code';
 
 /**

@@ -14,7 +14,7 @@ import { Heading } from '@/components/ui/heading';
 import { LoadingState } from '@/components/ui/loading-state';
 import { useToast } from '@/components/ui/toast';
 import { InviteDialog } from '@/features/family/components/invite-dialog';
-import { useMyContext } from '@/features/family/hooks/use-my-context';
+import { useMyContext } from '@/hooks/use-my-context';
 import { useNow } from '@/features/family/hooks/use-now';
 import { errorMessage } from '@/lib/errors/error-message';
 import { asRepositoryError, useCancelInviteMutation, useListInvitesQuery, useListMembersQuery } from '@/lib/store';

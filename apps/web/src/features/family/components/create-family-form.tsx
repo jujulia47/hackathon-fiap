@@ -10,7 +10,7 @@ import { ErrorSummary } from '@/components/ui/error-summary';
 import { Select } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
 import { useFormSubmit } from '@/features/family/hooks/use-form-submit';
-import { ONBOARDING_CHILDREN_PATH } from '@/features/family/paths';
+import { ONBOARDING_CHILDREN_PATH } from '@/lib/paths';
 import {
   BRAZIL_TIMEZONE_OPTIONS,
   browserTimezone,

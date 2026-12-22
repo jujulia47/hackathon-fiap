@@ -3,8 +3,8 @@ import type { StoryContext } from '@storybook/nextjs-vite';
 import preview from '#.storybook/preview';
 import { expect, fn, within } from 'storybook/test';
 import { messages } from '@/messages/pt-BR';
-import { FamilyProviders } from '@/features/family/testing/family-providers';
-import type { FakeBehavior } from '@/features/family/testing/fake-repositories';
+import { FakeProviders } from '@/testing/fake-providers';
+import type { FakeBehavior } from '@/testing/fake-repositories';
 import { InviteDialog } from './invite-dialog';
 
 const text = messages.inviteDialog;
@@ -15,9 +15,9 @@ const meta = preview.meta({
   args: { open: true, onClose: fn() },
   decorators: [
     (Story, { parameters }) => (
-      <FamilyProviders mutations={(parameters.mutations as FakeBehavior | undefined) ?? 'ok'}>
+      <FakeProviders mutations={(parameters.mutations as FakeBehavior | undefined) ?? 'ok'}>
         <Story />
-      </FamilyProviders>
+      </FakeProviders>
     ),
   ],
 });

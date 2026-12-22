@@ -1,7 +1,17 @@
 import type { SaveTaskInput, SetTaskStatusInput, SkillFilter, TaskFilter, TaskRepository } from '@hackathon/core';
 import type { DatabaseClient } from '../client';
 import { requireFound, runQuery } from '../errors';
-import { TASK_DETAIL_COLUMNS, toSaveTaskJson, toSkill, toTask, toTaskDetail, type TaskDetailRow } from './task-mappers';
+import {
+  TASK_DETAIL_COLUMNS,
+  TASK_LIST_COLUMNS,
+  toSaveTaskJson,
+  toSkill,
+  toTask,
+  toTaskDetail,
+  toTaskListItem,
+  type TaskDetailRow,
+  type TaskListRow,
+} from './task-mappers';
 
 export class SupabaseTaskRepository implements TaskRepository {
   constructor(private readonly client: DatabaseClient) {}
@@ -9,12 +19,12 @@ export class SupabaseTaskRepository implements TaskRepository {
   listTasks({ childId, statuses }: TaskFilter = {}) {
     return runQuery(
       () => {
-        let query = this.client.from('tasks').select('*');
+        let query = this.client.from('tasks').select(TASK_LIST_COLUMNS);
         if (childId) query = query.eq('child_id', childId);
         if (statuses) query = query.in('status', statuses);
-        return query.order('time_of_day').order('title');
+        return query.order('time_of_day').order('title').overrideTypes<TaskListRow[], { merge: false }>();
       },
-      (rows) => rows.map(toTask),
+      (rows) => rows.map(toTaskListItem),
     );
   }
 

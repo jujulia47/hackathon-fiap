@@ -6,7 +6,7 @@ const { isProtected } = await import('./proxy');
 
 describe('proxy routes', () => {
   it('protects the guardians area', () => {
-    for (const path of ['/dashboard', '/onboarding/invite', '/children/abc', '/family']) {
+    for (const path of ['/dashboard', '/onboarding/invite', '/children/abc', '/family', '/tasks', '/tasks/abc']) {
       expect(isProtected(path), path).toBe(true);
     }
   });

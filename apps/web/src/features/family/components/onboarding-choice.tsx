@@ -1,7 +1,7 @@
 import { PageTitle } from '@/components/page-title';
 import { Card } from '@/components/ui/card';
 import { PendingInviteRedirect } from '@/features/family/components/pending-invite-redirect';
-import { ONBOARDING_FAMILY_PATH, ONBOARDING_INVITE_PATH } from '@/features/family/paths';
+import { ONBOARDING_FAMILY_PATH, ONBOARDING_INVITE_PATH } from '@/lib/paths';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.onboarding.choice;

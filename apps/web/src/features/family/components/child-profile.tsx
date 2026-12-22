@@ -8,8 +8,8 @@ import { Avatar } from '@/components/ui/avatar';
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
 import { EditChildForm } from '@/features/family/components/edit-child-form';
-import { useMyContext } from '@/features/family/hooks/use-my-context';
-import { CHILDREN_PATH } from '@/features/family/paths';
+import { useMyContext } from '@/hooks/use-my-context';
+import { CHILDREN_PATH } from '@/lib/paths';
 import { useListMembersQuery } from '@/lib/store';
 import { messages } from '@/messages/pt-BR';
 

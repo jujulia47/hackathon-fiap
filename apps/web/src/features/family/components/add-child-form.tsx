@@ -16,7 +16,7 @@ import { MonthYearField, monthYearIds, type MonthYear } from '@/components/ui/mo
 import { RadioGroup } from '@/components/ui/radio-group';
 import { useToast } from '@/components/ui/toast';
 import { TextField } from '@/components/ui/text-field';
-import { useFamilyToday } from '@/features/family/hooks/use-family-today';
+import { useFamilyToday } from '@/hooks/use-family-today';
 import { useFormSubmit } from '@/features/family/hooks/use-form-submit';
 import {
   birthMonthError,

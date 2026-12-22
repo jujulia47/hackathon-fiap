@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ErrorSummary } from '@/components/ui/error-summary';
 import { TextField } from '@/components/ui/text-field';
 import { useFormSubmit } from '@/features/family/hooks/use-form-submit';
-import { DASHBOARD_PATH } from '@/features/family/paths';
+import { DASHBOARD_PATH } from '@/lib/paths';
 import {
   clearPendingInviteCode,
   readPendingInviteCode,

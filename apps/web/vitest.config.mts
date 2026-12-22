@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
-import { PREBUNDLED_DEPENDENCIES } from './.storybook/optimize-deps';
+import { PREBUNDLED_DEPENDENCIES } from './.storybook/optimize-deps.mts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -35,7 +35,7 @@ export default defineConfig({
         resolve: { alias: { '@': path.join(dirname, 'src') } },
         // next/link reads process.env, which only Next defines in the browser.
         define: { 'process.env': JSON.stringify({ NODE_ENV: 'test' }) },
-        // Same reason as the stories (.storybook/optimize-deps.ts): no re-optimization mid-run.
+        // Same reason as the stories (.storybook/optimize-deps.mts): no re-optimization mid-run.
         optimizeDeps: { include: PREBUNDLED_DEPENDENCIES },
         test: {
           name: 'unit-browser',

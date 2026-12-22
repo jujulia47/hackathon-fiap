@@ -3,8 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '@/messages/pt-BR';
-import { FamilyProviders } from '@/features/family/testing/family-providers';
-import type { FakeOptions } from '@/features/family/testing/fake-repositories';
+import { FakeProviders } from '@/testing/fake-providers';
+import type { FakeOptions } from '@/testing/fake-repositories';
 import { AcceptInviteForm } from './accept-invite-form';
 import { AddChildForm } from './add-child-form';
 import { CreateFamilyForm } from './create-family-form';
@@ -23,9 +23,9 @@ beforeEach(() => {
 
 function renderWith(ui: React.ReactNode, options: FakeOptions = {}) {
   return render(
-    <FamilyProviders onCall={calls} {...options}>
+    <FakeProviders onCall={calls} {...options}>
       {ui}
-    </FamilyProviders>,
+    </FakeProviders>,
   );
 }
 

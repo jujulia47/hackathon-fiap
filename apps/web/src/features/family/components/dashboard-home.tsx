@@ -3,7 +3,7 @@
 import { PageTitle } from '@/components/page-title';
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
-import { useMyContext } from '@/features/family/hooks/use-my-context';
+import { useMyContext } from '@/hooks/use-my-context';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.dashboard;

@@ -1,4 +1,4 @@
-// In-memory repositories for the stories and tests of the family screens: no Supabase, and each
+// In-memory repositories for the stories and tests of the guardians' screens: no Supabase, and each
 // call answers as the story needs (at once, never, or with an error).
 import {
   fail,
@@ -9,6 +9,9 @@ import {
   type MyContext,
   type RepositoryError,
   type RepositoryResult,
+  type SetTaskStatusInput,
+  type TaskFilter,
+  type TaskListItem,
 } from '@hackathon/core';
 import type { Repositories } from '@/lib/repositories/browser';
 
@@ -49,6 +52,42 @@ export function fakeInvite(overrides: Partial<Invite> = {}): Invite {
   };
 }
 
+export const FAKE_SECOND_CHILD: ChildMember = {
+  ...FAKE_CHILD,
+  id: 'child-2',
+  displayName: 'Caio Souza',
+  avatarColor: 'dusk',
+  mode: 'teen',
+  birthMonth: '2013-07-01',
+};
+
+/** An active task of Bia, every day at 20:00, with a primary skill. */
+export function fakeTask(overrides: Partial<TaskListItem> = {}): TaskListItem {
+  return {
+    id: 'task-1',
+    childId: FAKE_CHILD.id,
+    title: 'Arrumar a mochila',
+    icon: 'backpack',
+    category: 'school',
+    needsConfirmation: true,
+    confirmationReleasedBy: null,
+    crystals: 3,
+    timerMinutes: null,
+    daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+    timeOfDay: '20:00',
+    dueDate: null,
+    choiceGroupId: null,
+    status: 'active',
+    version: 1,
+    createdBy: FAKE_CONTEXT.profile.id,
+    updatedBy: null,
+    updatedAt: '2026-12-20T12:00:00.000Z',
+    child: { displayName: FAKE_CHILD.displayName, avatarColor: FAKE_CHILD.avatarColor },
+    primarySkill: { id: 'skill-school', key: 'school', name: 'Escola e estudos' },
+    ...overrides,
+  };
+}
+
 export interface FakeOptions {
   /** How the mutations answer. */
   mutations?: FakeBehavior;
@@ -57,6 +96,7 @@ export interface FakeOptions {
   context?: MyContext | null;
   members?: FamilyMember[];
   invites?: Invite[];
+  tasks?: TaskListItem[];
   /** Receives every mutation call, for the tests. */
   onCall?: (method: string, input: unknown) => void;
 }
@@ -73,6 +113,7 @@ export function fakeRepositories({
   context = FAKE_CONTEXT,
   members = [{ kind: 'guardian', id: FAKE_CONTEXT.profile.id, displayName: 'Ana Souza', avatarColor: 'teal' }],
   invites: initialInvites = [],
+  tasks: initialTasks = [],
   onCall,
 }: FakeOptions = {}): Repositories {
   const list = [...members];
@@ -121,5 +162,21 @@ export function fakeRepositories({
         return inviteList.find((invite) => invite.id === inviteId) ?? fakeInvite({ id: inviteId, canceledAt });
       }),
   };
-  return { family, invites } as unknown as Repositories;
+  let taskList = [...initialTasks];
+  const tasks = {
+    listTasks: ({ childId, statuses }: TaskFilter = {}) =>
+      answer(queries, () =>
+        taskList
+          .filter((task) => (!childId || task.childId === childId) && (!statuses || statuses.includes(task.status)))
+          .sort((a, b) => a.timeOfDay.localeCompare(b.timeOfDay) || a.title.localeCompare(b.title)),
+      ),
+    setTaskStatus: (input: SetTaskStatusInput) =>
+      mutate('setTaskStatus', input, () => {
+        taskList = taskList.map((task) =>
+          task.id === input.taskId ? { ...task, status: input.status, version: task.version + 1 } : task,
+        );
+        return taskList.find((task) => task.id === input.taskId) ?? fakeTask({ id: input.taskId, status: input.status });
+      }),
+  };
+  return { family, invites, tasks } as unknown as Repositories;
 }

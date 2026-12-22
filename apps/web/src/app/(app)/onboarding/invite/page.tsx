@@ -4,7 +4,7 @@ import { LoadingState } from '@/components/ui/loading-state';
 import { AcceptInviteForm } from '@/features/family/components/accept-invite-form';
 import { BackLink } from '@/features/family/components/back-link';
 import { OnboardingGate } from '@/features/family/components/onboarding-gate';
-import { ONBOARDING_PATH } from '@/features/family/paths';
+import { ONBOARDING_PATH } from '@/lib/paths';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.onboarding.invite;

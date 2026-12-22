@@ -2,8 +2,8 @@ import { ruleError } from '@hackathon/core';
 import preview from '#.storybook/preview';
 import { expect } from 'storybook/test';
 import { messages } from '@/messages/pt-BR';
-import { FamilyProviders } from '@/features/family/testing/family-providers';
-import { FAKE_CHILD, type FakeBehavior } from '@/features/family/testing/fake-repositories';
+import { FakeProviders } from '@/testing/fake-providers';
+import { FAKE_CHILD, type FakeBehavior } from '@/testing/fake-repositories';
 import { EditChildForm } from './edit-child-form';
 
 const text = messages.children.profile;
@@ -14,12 +14,12 @@ const meta = preview.meta({
   args: { child: FAKE_CHILD, timeZone: 'America/Sao_Paulo' },
   decorators: [
     (Story, { parameters }) => (
-      <FamilyProviders
+      <FakeProviders
         members={[FAKE_CHILD]}
         mutations={(parameters.mutations as FakeBehavior | undefined) ?? 'ok'}
       >
         <Story />
-      </FamilyProviders>
+      </FakeProviders>
     ),
   ],
 });

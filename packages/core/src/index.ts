@@ -118,6 +118,7 @@ export {
   type TaskCategory,
   type TaskDetail,
   type TaskFilter,
+  type TaskListItem,
   type TaskRepository,
   type TaskSkill,
 } from './tasks/task-repository';

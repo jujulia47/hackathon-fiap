@@ -6,8 +6,8 @@ import { PageTitle, requestTitleFocus } from '@/components/page-title';
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
 import { AddChildForm } from '@/features/family/components/add-child-form';
-import { useMyContext } from '@/features/family/hooks/use-my-context';
-import { CHILDREN_PATH } from '@/features/family/paths';
+import { useMyContext } from '@/hooks/use-my-context';
+import { CHILDREN_PATH } from '@/lib/paths';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.children;

@@ -3,8 +3,8 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { messages } from '@/messages/pt-BR';
-import { FamilyProviders } from '@/features/family/testing/family-providers';
-import { fakeInvite, type FakeOptions } from '@/features/family/testing/fake-repositories';
+import { FakeProviders } from '@/testing/fake-providers';
+import { fakeInvite, type FakeOptions } from '@/testing/fake-repositories';
 import { FamilyScreen } from './family-screen';
 
 const text = messages.family;
@@ -12,9 +12,9 @@ const dialogText = messages.inviteDialog;
 
 function renderScreen(options: FakeOptions = {}) {
   return render(
-    <FamilyProviders {...options}>
+    <FakeProviders {...options}>
       <FamilyScreen />
-    </FamilyProviders>,
+    </FakeProviders>,
   );
 }
 

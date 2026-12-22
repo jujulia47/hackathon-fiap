@@ -1,4 +1,4 @@
-import type { AvatarColor, ChildMode, RuleErrorCode } from '@hackathon/core';
+import type { AvatarColor, ChildMode, RuleErrorCode, TaskCategory } from '@hackathon/core';
 
 export const messages = {
   metadata: {
@@ -335,6 +335,69 @@ export const messages = {
     alreadyDescription: (familyName: string) =>
       `Sua conta já está na ${familyName}, e cada conta participa de uma família só.`,
     goToDashboard: 'Ir para o painel',
+  },
+  tasks: {
+    metadataTitle: 'Tarefas · Hackathon FIAP',
+    title: 'Tarefas',
+    newTask: 'Nova tarefa',
+    loading: 'Carregando as tarefas…',
+    loadError: 'Não deu para carregar as tarefas',
+    childTabs: 'Filho',
+    allChildren: 'Todos',
+    filtersTitle: 'Filtros',
+    category: 'Categoria',
+    allCategories: 'Todas as categorias',
+    situation: 'Situação',
+    situations: { open: 'Ativas e pausadas', canceled: 'Canceladas' },
+    categories: {
+      home: 'Casa',
+      school: 'Escola',
+      self_care: 'Cuidado pessoal',
+      family: 'Família',
+      leisure: 'Lazer',
+    } satisfies Record<TaskCategory, string>,
+    count: (count: number) => (count === 1 ? '1 tarefa' : `${count} tarefas`),
+    withConfirmation: 'Com conferência',
+    withoutConfirmation: 'Sem conferência',
+    crystals: (count: number) => (count === 0 ? 'Sem cristais' : count === 1 ? '1 cristal' : `${count} cristais`),
+    paused: 'Pausada',
+    canceled: 'Cancelada',
+    // Read before the child's name on the "Todos" tab (visually, the avatar does this job).
+    childLabel: 'Filho:',
+    edit: 'Editar',
+    editTask: (title: string) => `Editar ${title}`,
+    pause: 'Pausar',
+    pauseTask: (title: string) => `Pausar ${title}`,
+    resume: 'Reativar',
+    resumeTask: (title: string) => `Reativar ${title}`,
+    cancel: 'Cancelar',
+    cancelTask: (title: string) => `Cancelar ${title}`,
+    cancelTitle: (title: string) => `Cancelar a tarefa ${title}?`,
+    cancelDescription:
+      'Cancelar é definitivo: a tarefa sai da rotina e não pode ser reativada. Se a tarefa de hoje ainda não começou, ela também é cancelada.',
+    confirmCancel: 'Cancelar tarefa',
+    keepTask: 'Manter tarefa',
+    pausedToast: 'Tarefa pausada',
+    resumedToast: 'Tarefa reativada',
+    canceledToast: 'Tarefa cancelada',
+    reloaded: 'A lista foi atualizada com a versão atual.',
+    noChildrenTitle: 'Adicione um filho para criar tarefas',
+    noChildrenDescription: 'As tarefas fazem parte da rotina de cada filho.',
+    addChild: 'Adicionar filho',
+    emptyTitle: 'Nenhuma tarefa por aqui',
+    emptyDescription: 'Não há tarefas com estes filtros. Crie uma tarefa ou mude os filtros.',
+    emptyCanceledTitle: 'Nenhuma tarefa cancelada',
+    createTask: 'Criar tarefa',
+    schedule: {
+      everyDay: (time: string) => `Todos os dias às ${time}`,
+      weekdays: (time: string) => `Dias úteis às ${time}`,
+      weekends: (time: string) => `Fins de semana às ${time}`,
+      someDays: (days: string, time: string) => `${days} às ${time}`,
+      once: (date: string, time: string) => `Única · ${date} às ${time}`,
+      // 0 = Sunday ... 6 = Saturday, as in the core.
+      dayNames: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+      and: 'e',
+    },
   },
   dashboard: {
     greeting: (name: string) => `Olá, ${name}`,

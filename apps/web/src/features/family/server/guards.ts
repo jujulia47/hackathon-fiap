@@ -1,7 +1,7 @@
 import type { MyContext } from '@hackathon/core';
 import { redirect } from 'next/navigation';
 import { createServerRepositories } from '@/lib/auth/server';
-import { DASHBOARD_PATH, LOGIN_PATH, ONBOARDING_PATH } from '@/features/family/paths';
+import { DASHBOARD_PATH, LOGIN_PATH, ONBOARDING_PATH } from '@/lib/paths';
 
 /**
  * The signed-in user's context, or null when they have no family yet. Sends signed-out users to

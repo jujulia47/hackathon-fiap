@@ -4,7 +4,7 @@ import { LoadingState } from '@/components/ui/loading-state';
 import { BackLink } from '@/features/family/components/back-link';
 import { CreateFamilyForm } from '@/features/family/components/create-family-form';
 import { OnboardingGate } from '@/features/family/components/onboarding-gate';
-import { ONBOARDING_PATH } from '@/features/family/paths';
+import { ONBOARDING_PATH } from '@/lib/paths';
 import { messages } from '@/messages/pt-BR';
 
 export default function OnboardingFamilyPage() {

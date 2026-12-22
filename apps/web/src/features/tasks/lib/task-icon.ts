@@ -1,0 +1,49 @@
+import type { Task, TaskCategory } from '@hackathon/core';
+import type { ComponentType } from 'react';
+import { FamilyIcon, type IconProps } from '@/components/icons';
+import {
+  BackpackIcon,
+  BallIcon,
+  BedIcon,
+  BookIcon,
+  BroomIcon,
+  HeartIcon,
+  HouseIcon,
+  PlantIcon,
+  ToothIcon,
+} from '@/features/tasks/components/task-icons';
+
+type Icon = ComponentType<IconProps>;
+
+export const CATEGORY_ICONS: Record<TaskCategory, Icon> = {
+  home: HouseIcon,
+  school: BookIcon,
+  self_care: HeartIcon,
+  family: FamilyIcon,
+  leisure: BallIcon,
+};
+
+/** The keys of tasks.icon the web draws. The icon picker (B2-9) offers these. */
+export const TASK_ICONS = {
+  backpack: BackpackIcon,
+  book: BookIcon,
+  tooth: ToothIcon,
+  bed: BedIcon,
+  broom: BroomIcon,
+  plant: PlantIcon,
+  ball: BallIcon,
+  heart: HeartIcon,
+  house: HouseIcon,
+} satisfies Record<string, Icon>;
+
+export type TaskIconKey = keyof typeof TASK_ICONS;
+
+export function isTaskIconKey(value: string): value is TaskIconKey {
+  // Own keys only: "constructor" or "toString" are not icons.
+  return Object.hasOwn(TASK_ICONS, value);
+}
+
+/** The task's own icon when the web knows its key; otherwise the icon of its category. */
+export function taskIcon(task: Pick<Task, 'icon' | 'category'>): Icon {
+  return isTaskIconKey(task.icon) ? TASK_ICONS[task.icon] : CATEGORY_ICONS[task.category];
+}

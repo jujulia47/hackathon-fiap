@@ -1,6 +1,6 @@
 import preview from '#.storybook/preview';
-import { FamilyProviders } from '@/features/family/testing/family-providers';
-import { FAKE_CHILD, type FakeBehavior } from '@/features/family/testing/fake-repositories';
+import { FakeProviders } from '@/testing/fake-providers';
+import { FAKE_CHILD, type FakeBehavior } from '@/testing/fake-repositories';
 import type { FamilyMember } from '@hackathon/core';
 import { ChildrenList } from './children-list';
 
@@ -15,12 +15,12 @@ const meta = preview.meta({
   parameters: { nextjs: { appDirectory: true, navigation: { pathname: '/children' } } },
   decorators: [
     (Story, { parameters }) => (
-      <FamilyProviders
+      <FakeProviders
         members={(parameters.members as FamilyMember[] | undefined) ?? MEMBERS}
         queries={(parameters.queries as FakeBehavior | undefined) ?? 'ok'}
       >
         <Story />
-      </FamilyProviders>
+      </FakeProviders>
     ),
   ],
 });
