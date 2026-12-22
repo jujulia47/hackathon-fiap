@@ -5,6 +5,7 @@ import {
   ok,
   type ChildMember,
   type FamilyMember,
+  type Invite,
   type MyContext,
   type RepositoryError,
   type RepositoryResult,
@@ -31,6 +32,23 @@ export const FAKE_CHILD: ChildMember = {
   paired: false,
 };
 
+/** An invite created an hour ago, expiring in 47 hours (from the moment of the call). */
+export function fakeInvite(overrides: Partial<Invite> = {}): Invite {
+  const now = Date.now();
+  return {
+    id: 'invite-1',
+    invitedName: 'Bruno Souza',
+    createdBy: FAKE_CONTEXT.profile.id,
+    createdAt: new Date(now - 3_600_000).toISOString(),
+    expiresAt: new Date(now + 47 * 3_600_000).toISOString(),
+    acceptedBy: null,
+    acceptedAt: null,
+    canceledBy: null,
+    canceledAt: null,
+    ...overrides,
+  };
+}
+
 export interface FakeOptions {
   /** How the mutations answer. */
   mutations?: FakeBehavior;
@@ -38,6 +56,7 @@ export interface FakeOptions {
   queries?: FakeBehavior;
   context?: MyContext | null;
   members?: FamilyMember[];
+  invites?: Invite[];
   /** Receives every mutation call, for the tests. */
   onCall?: (method: string, input: unknown) => void;
 }
@@ -52,7 +71,8 @@ export function fakeRepositories({
   mutations = 'ok',
   queries = 'ok',
   context = FAKE_CONTEXT,
-  members = [],
+  members = [{ kind: 'guardian', id: FAKE_CONTEXT.profile.id, displayName: 'Ana Souza', avatarColor: 'teal' }],
+  invites: initialInvites = [],
   onCall,
 }: FakeOptions = {}): Repositories {
   const list = [...members];
@@ -82,8 +102,24 @@ export function fakeRepositories({
         return updated;
       }),
   };
+  let inviteList = [...initialInvites];
   const invites = {
     acceptInvite: (input: unknown) => mutate('acceptInvite', input, () => FAKE_CONTEXT),
+    listInvites: () => answer(queries, () => [...inviteList]),
+    createInvite: (invitedName: string) =>
+      mutate('createInvite', invitedName, () => {
+        const invite = fakeInvite({ id: `invite-${inviteList.length + 1}`, invitedName, createdAt: new Date().toISOString() });
+        inviteList = [invite, ...inviteList];
+        return { inviteId: invite.id, code: 'ABCD-2345', expiresAt: invite.expiresAt };
+      }),
+    cancelInvite: (inviteId: string) =>
+      mutate('cancelInvite', inviteId, () => {
+        const canceledAt = new Date().toISOString();
+        inviteList = inviteList.map((invite) =>
+          invite.id === inviteId ? { ...invite, canceledAt, canceledBy: FAKE_CONTEXT.profile.id } : invite,
+        );
+        return inviteList.find((invite) => invite.id === inviteId) ?? fakeInvite({ id: inviteId, canceledAt });
+      }),
   };
   return { family, invites } as unknown as Repositories;
 }

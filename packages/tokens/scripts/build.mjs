@@ -36,7 +36,9 @@ const SOURCE_PATH = fileURLToPath(new URL('../tokens.json', import.meta.url));
 const OUTPUT_DIR = fileURLToPath(new URL('../generated', import.meta.url));
 const BUILD_COMMAND = 'npm run build --workspace @hackathon/tokens';
 const DEFAULT_THEME = 'light';
-const REQUIRED_FAMILIES = ['display', 'body', 'dyslexia'];
+// code: monospaced, for codes people copy or read aloud (the invite code). It stays monospaced
+// under data-font="dyslexia": equal widths keep the groups of characters easy to compare.
+const REQUIRED_FAMILIES = ['display', 'body', 'dyslexia', 'code'];
 const TEXT_FAMILIES = ['display', 'body'];
 // Tailwind default scales removed from the theme, so utilities only exist for our tokens.
 const CLEARED_NAMESPACES = ['color', 'spacing', 'radius', 'text', 'font'];

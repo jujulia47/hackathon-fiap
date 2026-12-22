@@ -1,24 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { messages } from '@/messages/pt-BR';
-import { currentPage, pickColor, signUpNewGuardian, todayInSaoPaulo } from './support';
+import { addChild, currentPage, pickColor, signUpNewGuardian } from './support';
 
-const { monthNames } = messages.ui;
 const modes = messages.childModes;
-
-/** Fills the child form; born this month, `age` years ago. Checks the suggested mode. */
-async function addChild(page: Page, name: string, age: number, color: string, expectedMode: keyof typeof modes) {
-  const main = currentPage(page);
-  const { year, month } = todayInSaoPaulo();
-  await main.getByRole('textbox', { name: messages.childForm.name, exact: true }).fill(name);
-  const birth = main.getByRole('group', { name: messages.childForm.birthMonth });
-  await birth.getByRole('combobox', { name: messages.ui.month, exact: true }).selectOption({ label: monthNames[month - 1] });
-  await birth.getByRole('combobox', { name: messages.ui.year, exact: true }).selectOption(String(year - age));
-  await pickColor(main, color);
-  await expect(main.getByRole('radio', { name: modes[expectedMode].label })).toBeChecked();
-  await main.getByRole('button', { name: messages.childForm.submit }).click();
-  await expect(page.getByText(messages.childForm.added).first()).toBeVisible();
-  await expect(main.getByRole('heading', { level: 3, name })).toBeVisible();
-}
 
 test('onboarding: create a family, add two children, finish, see them and edit one', async ({ page }) => {
   await signUpNewGuardian(page, 'Ana Teste');
@@ -90,12 +74,6 @@ test('a wrong invite code shows the error on the code field and stays on the scr
   await expect(main.getByRole('alert')).toContainText(messages.errors.rule.invalid_code);
   await expect(page).toHaveURL(/\/onboarding\/invite$/);
   await expect(code).toHaveValue('ZZZZ-9999');
-});
-
-test('the invite code in the URL fragment fills the code field', async ({ page }) => {
-  await signUpNewGuardian(page, 'Eva Teste');
-  await page.goto('/onboarding/invite#ABCD-2345');
-  await expect(currentPage(page).getByRole('textbox', { name: messages.onboarding.invite.code, exact: true })).toHaveValue('ABCD-2345');
 });
 
 test('the onboarding forms fit a 360px phone without sideways scrolling', async ({ page }) => {

@@ -312,6 +312,7 @@
   --font-display: Fraunces, Georgia, "Times New Roman", serif;
   --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-dyslexia: OpenDyslexic, "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --default-font-family: var(--font-body);
 }
 

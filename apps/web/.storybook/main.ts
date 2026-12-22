@@ -1,5 +1,6 @@
 import { defineMain } from '@storybook/nextjs-vite/node';
 import tailwindcss from '@tailwindcss/vite';
+import { PREBUNDLED_DEPENDENCIES } from './optimize-deps';
 
 // Storybook for Next.js on Vite: the framework Storybook recommends for Next, and the one the
 // Vitest addon needs. The web build (next build) never sees these files.
@@ -16,9 +17,12 @@ export default defineMain({
     'storybook-addon-pseudo-states',
   ],
   // The web compiles Tailwind with the Turbopack loader; here Vite's Tailwind plugin does the same
-  // with the same globals.css.
+  // with the same globals.css. optimizeDeps: see optimize-deps.ts.
   async viteFinal(config) {
     const { mergeConfig } = await import('vite');
-    return mergeConfig(config, { plugins: [tailwindcss()] });
+    return mergeConfig(config, {
+      plugins: [tailwindcss()],
+      optimizeDeps: { include: PREBUNDLED_DEPENDENCIES },
+    });
   },
 });

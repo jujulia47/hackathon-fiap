@@ -30,3 +30,18 @@ export async function requireFamily(): Promise<MyContext> {
 export async function requireNoFamily(): Promise<void> {
   if (await readSignedInContext()) redirect(DASHBOARD_PATH);
 }
+
+/** Who opens a public page such as /invite: no redirects, just where the person stands. */
+export type VisitorState =
+  | { kind: 'signed-out' }
+  | { kind: 'no-family' }
+  | { kind: 'family'; familyName: string };
+
+export async function readVisitorState(): Promise<VisitorState> {
+  const { auth, family } = await createServerRepositories();
+  const user = await auth.getCurrentUser();
+  if (!user) return { kind: 'signed-out' };
+  const context = await family.getMyContext();
+  if (!context.ok) throw new Error('Could not read the context of the signed-in user', { cause: context.error });
+  return context.value ? { kind: 'family', familyName: context.value.family.name } : { kind: 'no-family' };
+}

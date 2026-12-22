@@ -1,16 +1,20 @@
 'use client';
 
-import { DEFAULT_RULES_CONFIG, trimName, type AvatarColor } from '@hackathon/core';
+import { DEFAULT_RULES_CONFIG, formatInviteCode, trimName, type AvatarColor } from '@hackathon/core';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { requestTitleFocus } from '@/components/page-title';
 import { AvatarColorPicker } from '@/components/ui/avatar-color-picker';
 import { Button } from '@/components/ui/button';
 import { ErrorSummary } from '@/components/ui/error-summary';
 import { TextField } from '@/components/ui/text-field';
 import { useFormSubmit } from '@/features/family/hooks/use-form-submit';
-import { useInviteCodeFromUrl } from '@/features/family/hooks/use-invite-code-from-url';
 import { DASHBOARD_PATH } from '@/features/family/paths';
+import {
+  clearPendingInviteCode,
+  readPendingInviteCode,
+  subscribePendingInviteCode,
+} from '@/features/family/pending-invite-code';
 import { colorError, compactErrors, displayNameError, type FieldErrors } from '@/features/family/validation';
 import { errorMessage } from '@/lib/errors/error-message';
 import { asRepositoryError, useAcceptInviteMutation } from '@/lib/store';
@@ -33,9 +37,16 @@ const CODE_ERRORS = new Set(['invalid_code', 'too_many_attempts']);
 /** First access through an invite: the code, and the guardian's name and color. */
 export function AcceptInviteForm() {
   const router = useRouter();
-  const codeFromUrl = useInviteCodeFromUrl();
+  // The code /invite kept in this tab (the server has none). It fills the field once and is cleared
+  // from sessionStorage right after, so it is used once.
+  const storedCode = useSyncExternalStore(subscribePendingInviteCode, readPendingInviteCode, () => null);
   const [typedCode, setTypedCode] = useState<string | null>(null);
-  const code = typedCode ?? codeFromUrl;
+  // Adjusting state while rendering (react.dev): copy the stored code into the field's state.
+  if (storedCode && typedCode === null) setTypedCode(formatInviteCode(storedCode));
+  useEffect(() => {
+    if (storedCode) clearPendingInviteCode();
+  }, [storedCode]);
+  const code = typedCode ?? '';
   const [displayName, setDisplayName] = useState('');
   const [color, setColor] = useState<AvatarColor | null>(null);
   const [errors, setErrors] = useState<FieldErrors<Field>>({});

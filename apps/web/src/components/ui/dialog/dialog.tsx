@@ -17,6 +17,11 @@ interface DialogBase {
   className?: string;
   /** false shows it in the page flow (dialog.show()), for the stories that compare themes. */
   modal?: boolean;
+  /**
+   * Where focus goes on close, when the element that opened it may be gone (the item a
+   * confirmation deleted). Returning null keeps the default: back to whoever opened it.
+   */
+  finalFocus?: () => HTMLElement | null;
 }
 
 interface ContentDialogProps extends DialogBase {
@@ -58,12 +63,14 @@ export function Dialog(props: DialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const returnFocusTo = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
+  const finalFocusRef = useRef(props.finalFocus);
   const titleId = useId();
   const descriptionId = useId();
   const destructive = props.variant === 'confirm' && props.destructive;
 
   useEffect(() => {
     onCloseRef.current = onClose;
+    finalFocusRef.current = props.finalFocus;
   });
 
   useEffect(() => {
@@ -82,7 +89,7 @@ export function Dialog(props: DialogProps) {
 
   // The native close event covers every way out: Esc, form method="dialog" and dialog.close().
   const handleClose = () => {
-    returnFocusTo.current?.focus();
+    (finalFocusRef.current?.() ?? returnFocusTo.current)?.focus();
     returnFocusTo.current = null;
     onCloseRef.current();
   };

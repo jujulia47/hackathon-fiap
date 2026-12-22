@@ -370,5 +370,6 @@ export const fontFamilies = {
   display: 'Fraunces, Georgia, "Times New Roman", serif',
   body: '"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif',
   dyslexia: 'OpenDyslexic, "Atkinson Hyperlegible", system-ui, sans-serif',
+  code: 'ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
 } as const;
 export type FontFamilyName = keyof typeof fontFamilies;

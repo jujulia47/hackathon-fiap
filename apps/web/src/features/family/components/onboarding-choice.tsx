@@ -1,5 +1,6 @@
 import { PageTitle } from '@/components/page-title';
 import { Card } from '@/components/ui/card';
+import { PendingInviteRedirect } from '@/features/family/components/pending-invite-redirect';
 import { ONBOARDING_FAMILY_PATH, ONBOARDING_INVITE_PATH } from '@/features/family/paths';
 import { messages } from '@/messages/pt-BR';
 
@@ -9,6 +10,7 @@ const text = messages.onboarding.choice;
 export function OnboardingChoice() {
   return (
     <>
+      <PendingInviteRedirect />
       <div className="flex flex-col gap-2">
         <PageTitle>{text.title}</PageTitle>
         <p className="text-body text-ink-muted">{text.description}</p>

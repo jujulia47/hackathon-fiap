@@ -100,6 +100,14 @@ export type {
 export type { AcceptInviteInput, CreatedInvite, Invite, InviteRepository } from './invites/invite-repository';
 export { inviteStatus, type InviteStatus } from './invites/invite-status';
 export {
+  formatInviteCode,
+  INVITE_CODE_LENGTH,
+  INVITE_PATH,
+  inviteLink,
+  normalizeInviteCode,
+  readInviteCodeFromFragment,
+} from './invites/invite-code';
+export {
   TASK_CATEGORIES,
   type ConfirmationReleasedBy,
   type SaveTaskInput,
