@@ -121,20 +121,12 @@ describe('guardian cannot write directly', () => {
     expect(data?.auto_release_confirmation).toBe(false);
   });
 
-  it('updates only the display fields of their own profile', async () => {
-    const renamed = await guardianA
-      .from('profiles')
-      .update({ display_name: 'Renamed guardian' })
-      .eq('id', familyA.guardianProfileId)
-      .select('display_name');
-    expect(renamed.error).toBeNull();
-    expect(renamed.data).toEqual([{ display_name: 'Renamed guardian' }]);
-
-    const moved = await guardianA
-      .from('profiles')
-      .update({ family_id: familyB.familyId })
-      .eq('id', familyA.guardianProfileId);
-    expect(moved.error?.code).toBe(PERMISSION_DENIED);
+  // Since guardian_invites the profile only changes through update_my_profile (validated, audited).
+  it('cannot update their own profile directly', async () => {
+    for (const fields of [{ display_name: 'Renamed guardian' }, { family_id: familyB.familyId }]) {
+      const { error } = await guardianA.from('profiles').update(fields).eq('id', familyA.guardianProfileId);
+      expect(error?.code).toBe(PERMISSION_DENIED);
+    }
   });
 });
 
@@ -146,9 +138,9 @@ describe('child cannot write directly', () => {
       .update({ display_name: 'Renamed child' })
       .eq('id', familyA.childProfileId)
       .select('display_name');
-    // RLS hides the row from the update: no error, no row changed.
-    expect(error).toBeNull();
-    expect(data).toEqual([]);
+    // No update grant on profiles at all.
+    expect(error?.code).toBe(PERMISSION_DENIED);
+    expect(data).toBeNull();
 
     const stored = await admin
       .from('profiles')

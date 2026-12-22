@@ -25,6 +25,14 @@ export interface RulesConfig {
    * The phone reminds the child halfway.
    */
   pausedReturnMinutes: number;
+  /** A guardian invite code works for this long after it is created. */
+  inviteValidHours: number;
+  /** Invites a family may have active at once (not accepted, canceled or expired). */
+  inviteMaxActive: number;
+  /** Failed invite codes a user may try within the window before having to wait. */
+  inviteMaxFailedAttempts: number;
+  /** Window, in minutes, that counts the failed invite codes. */
+  inviteAttemptWindowMinutes: number;
 }
 
 export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
@@ -38,4 +46,8 @@ export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
   skillLevelDownShare: 0.6,
   revisionNoteMaxLength: 280,
   pausedReturnMinutes: 60,
+  inviteValidHours: 48,
+  inviteMaxActive: 5,
+  inviteMaxFailedAttempts: 5,
+  inviteAttemptWindowMinutes: 15,
 });

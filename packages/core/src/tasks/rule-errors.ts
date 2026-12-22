@@ -1,4 +1,4 @@
-// Error codes of the task rules. The database raises the same codes, with SQLSTATE RL001 and
+// Error codes of the rules (tasks, family, invites). The database raises the same codes, with SQLSTATE RL001 and
 // the code as the message; a database test compares rule_error_codes() with this list.
 
 export const RULE_ERROR_CODES = [
@@ -11,6 +11,11 @@ export const RULE_ERROR_CODES = [
   'invalid_input',
   'already_approved',
   'version_conflict',
+  // A wrong, expired, canceled or used invite code: one answer for all, so the code never tells
+  // whether it exists.
+  'invalid_code',
+  // Too many failed invite codes. Detail: { retry_after } (ISO date-time).
+  'too_many_attempts',
 ] as const;
 
 export type RuleErrorCode = (typeof RULE_ERROR_CODES)[number];

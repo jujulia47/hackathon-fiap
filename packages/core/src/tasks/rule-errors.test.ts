@@ -8,6 +8,10 @@ describe('rule error codes', () => {
     );
   });
 
+  it('include the codes of the guardian invites', () => {
+    expect(RULE_ERROR_CODES).toEqual(expect.arrayContaining(['invalid_code', 'too_many_attempts']));
+  });
+
   it('recognizes only known codes', () => {
     expect(isRuleErrorCode('already_approved')).toBe(true);
     expect(isRuleErrorCode('version_conflict')).toBe(true);

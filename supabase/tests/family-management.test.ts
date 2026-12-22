@@ -3,6 +3,15 @@
 import { AVATAR_COLORS } from '@hackathon/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  FAMILY_TIMEZONE,
+  createFamily,
+  monthsAgo,
+  newUser,
+  yearsAgo,
+  type Context,
+  type Profile,
+} from './family-fixtures';
 import { act, call, expectRuleError } from './occurrence-fixtures';
 import {
   CHECK_VIOLATION,
@@ -11,59 +20,11 @@ import {
   anonClient,
   cleanup,
   createChild,
-  createUser,
-  runId,
   signIn,
-  trackFamily,
   type TestProfile,
 } from './support';
 
-const TIMEZONE = 'America/Sao_Paulo';
-
-interface Context {
-  profile: { id: string; kind: string; display_name: string; avatar_color: string };
-  family: { id: string; name: string; timezone: string };
-  mode: string | null;
-}
-
-interface Profile {
-  id: string;
-  family_id: string;
-  kind: string;
-  user_id: string | null;
-  display_name: string;
-  avatar_color: string;
-}
-
-/** First day of the month n months before the current month, in the families' timezone. */
-function monthsAgo(months: number): string {
-  const [year, month] = new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE, year: 'numeric', month: '2-digit' })
-    .format(new Date())
-    .split('-')
-    .map(Number) as [number, number];
-  const total = year * 12 + (month - 1) - months;
-  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}-01`;
-}
-
-const yearsAgo = (years: number) => monthsAgo(years * 12);
-
-/** A user with no profile yet, signed in. */
-async function newUser(label: string): Promise<SupabaseClient> {
-  const email = `first-access-${label}-${runId}@example.test`;
-  await createUser(email);
-  return signIn(email);
-}
-
-async function createFamily(client: SupabaseClient, args: Record<string, unknown> = {}): Promise<Context> {
-  const context = await act<Context>(client, 'create_family', {
-    family_name: 'Família Souza',
-    display_name: 'Marina',
-    avatar_color: 'teal',
-    ...args,
-  });
-  trackFamily(context.family.id);
-  return context;
-}
+const TIMEZONE = FAMILY_TIMEZONE;
 
 const childArgs = (fields: Record<string, unknown> = {}) => ({
   display_name: 'Ana',
@@ -385,9 +346,9 @@ describe('update_my_profile', () => {
     expectRuleError(error, 'not_allowed_for_actor');
   });
 
-  it('the direct update granted on the own profile also obeys the palette', async () => {
-    const { error } = await guardian.from('profiles').update({ avatar_color: 'primary' }).eq('id', context.profile.id);
-    expect(error?.code).toBe(CHECK_VIOLATION);
+  it('there is no direct update anymore: the profile only changes through update_my_profile', async () => {
+    const { error } = await guardian.from('profiles').update({ avatar_color: 'slate' }).eq('id', context.profile.id);
+    expect(error?.code).toBe(PERMISSION_DENIED);
   });
 });
 
