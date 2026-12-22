@@ -41,6 +41,8 @@ import { TASKS_PATH } from '@/lib/paths';
 import { asRepositoryError, useLazyGetTaskQuery, useListSkillsQuery, useSaveTaskMutation } from '@/lib/store';
 import { messages } from '@/messages/pt-BR';
 
+/** The "Do catálogo: …" line: where the focus goes when an item of the catalog opens the form. */
+export const TASK_ORIGIN_ID = 'task-origin';
 const text = messages.taskForm;
 const categoryNames = messages.tasks.categories;
 const catalogText = messages.taskCatalog;
@@ -215,7 +217,10 @@ export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent
         <ErrorSummary id={IDS.summary} items={summary} />
         {origin ? (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-sunken p-4 surface-edge">
-            <p className="text-body text-ink">{catalogText.origin(origin.title)}</p>
+            {/* Takes the focus when the form opens from the catalog (NewTaskScreen). */}
+            <p id={TASK_ORIGIN_ID} tabIndex={-1} className="text-body text-ink outline-none">
+              {catalogText.origin(origin.title)}
+            </p>
             <Button type="button" variant="secondary" size="sm" onClick={() => unsaved.ask(origin.onSwitch)}>
               {catalogText.switchItem}
             </Button>

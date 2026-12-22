@@ -2,7 +2,7 @@
 
 import type { ChildMember } from '@hackathon/core';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChildIcon } from '@/components/icons';
 import { focusRing } from '@/components/interactive-styles';
 import { PageTitle } from '@/components/page-title';
@@ -13,7 +13,7 @@ import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
 import { Select } from '@/components/ui/select';
 import { CatalogPicker, StepHeading } from '@/features/tasks/components/catalog-picker';
-import { TaskForm } from '@/features/tasks/components/task-form';
+import { TASK_ORIGIN_ID, TaskForm } from '@/features/tasks/components/task-form';
 import { useFamilyData, useFreshFormOnReturn } from '@/features/tasks/components/task-form-screens';
 import { catalogFormState, catalogTitle } from '@/features/tasks/catalog/catalog';
 import type { CatalogItem } from '@/features/tasks/catalog/catalog-items';
@@ -25,6 +25,7 @@ import { messages } from '@/messages/pt-BR';
 const text = messages.taskForm;
 const catalogText = messages.taskCatalog;
 const START_CHILD_ID = 'task-start-child';
+const NEW_TASK_TITLE_ID = 'new-task-title';
 
 type Step = 'start' | 'catalog' | 'form';
 
@@ -57,6 +58,14 @@ export function NewTaskScreen() {
   const childId = chosenChild ?? fromLink ?? (family.children.length === 1 ? family.children[0]!.id : null);
   const child = family.children.find((entry) => entry.id === childId);
   const skills = useListSkillsQuery(child ? { mode: child.mode } : undefined, { skip: !child });
+
+  // The button that opened the form (an item, "Criar do zero") left with the step it was in: the
+  // focus goes to the line of the catalog item, or to the title for a form from scratch.
+  const formShown = step === 'form' && child !== undefined && !(item && !skills.data);
+  useEffect(() => {
+    if (!formShown || !moved) return;
+    document.getElementById(item ? TASK_ORIGIN_ID : NEW_TASK_TITLE_ID)?.focus();
+  }, [formShown, moved, item]);
 
   const go = (next: Step) => {
     setMoved(true);
@@ -159,7 +168,7 @@ export function NewTaskScreen() {
 
   return (
     <>
-      <PageTitle>{text.newTitle}</PageTitle>
+      <PageTitle id={NEW_TASK_TITLE_ID}>{text.newTitle}</PageTitle>
       {content}
     </>
   );

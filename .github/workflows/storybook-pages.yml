@@ -1,0 +1,86 @@
+name: Storybook on GitHub Pages
+
+# The Design System's Storybook (ADR-013), published at https://<owner>.github.io/hackathon-fiap/.
+# Runs on a push to main that changes the web, the tokens or this workflow, and by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/web/**
+      - packages/tokens/**
+      - .github/workflows/storybook-pages.yml
+  workflow_dispatch:
+
+# One deploy at a time; a run already deploying finishes instead of being canceled halfway.
+concurrency:
+  group: storybook-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  STORYBOOK_DISABLE_TELEMETRY: '1'
+
+jobs:
+  build:
+    name: Build Storybook
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Storybook
+        # The stories use fake repositories and never reach Supabase. The web's code still reads
+        # these names, and the bundler inlines what it finds: fake values, so nothing real is ever
+        # published on a public page.
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://storybook.invalid
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: storybook-build-only
+        run: npm run build-storybook --workspace @hackathon/web
+
+      - name: Install Chromium for the subpath check
+        run: npx playwright install --with-deps chromium
+
+      - name: Check the build under the Pages subpath
+        # Serves the build under /hackathon-fiap/ and fails on a request that assumed "/", or when
+        # the fonts or the tokens do not load.
+        run: npm run check:storybook-subpath --workspace @hackathon/web
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/storybook-static
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
