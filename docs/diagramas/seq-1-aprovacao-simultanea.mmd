@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor Ana as Ana (web)
+  actor Bruno as Bruno (celular)
+  participant API as Supabase (RPC aprovar)
+  participant DB as Postgres
+  participant RT as Realtime
+  actor Pedro as Pedro (celular)
+  Note over Ana,Bruno: "Arrumar o quarto" está aguardando confirmação
+  par quase ao mesmo tempo
+    Ana->>API: aprovar(ocorrência)
+  and
+    Bruno->>API: aprovar(ocorrência)
+  end
+  API->>DB: BEGIN · UPDATE occurrences SET status='concluida', approved_by=Ana WHERE id=$1 AND status='aguardando' RETURNING
+  DB-->>API: 1 linha (a de Ana chegou primeiro)
+  API->>DB: INSERT ledger_entries (crédito +25, único por ocorrência)
+  API->>DB: INSERT footprints e audit_log · recalcula nível · carimbo se subiu
+  API->>DB: COMMIT
+  API-->>Ana: Aprovada. Pedro recebeu 25 cristais.
+  API->>DB: UPDATE ... WHERE status='aguardando' (pedido de Bruno)
+  DB-->>API: 0 linhas
+  API->>DB: SELECT approved_by, approved_at
+  API-->>Bruno: Já aprovada por Ana às 19h02
+  DB-->>RT: mudança em occurrences e ledger_entries
+  RT-->>Pedro: +25 cristais e pegada nova
+  RT-->>Bruno: fila de confirmações atualizada

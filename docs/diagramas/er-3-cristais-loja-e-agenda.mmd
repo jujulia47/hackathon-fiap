@@ -1,0 +1,100 @@
+erDiagram
+  families ||--o{ profiles : "tem"
+  occurrences ||--o| ledger_entries : "crédito único"
+  profiles ||--o{ ledger_entries : "saldo"
+  families ||--o{ experiences : "loja"
+  experiences ||--o{ redemptions : "trocas"
+  redemptions ||--o| ledger_entries : "débito"
+  families ||--o{ calendar_events : "agenda"
+  profiles ||--o{ diary_entries : "diário"
+  profiles ||--o{ proposals : "propõe (adolescente)"
+  profiles ||--o{ reminders : "lembretes (adolescente)"
+  families {
+    uuid id PK
+    text name
+  }
+  profiles {
+    uuid id PK
+    uuid family_id FK
+    enum kind "guardian ou child"
+    uuid user_id FK "auth (só responsável)"
+    text display_name
+    text avatar_color
+  }
+  occurrences {
+    uuid id PK
+    uuid task_id FK
+    uuid child_id FK
+    date day "único com task_id"
+    timestamptz scheduled_at
+    enum status "8 estados"
+    int postpone_count
+    int crystals "valor guardado na geração"
+    bool needs_confirmation "guardado na geração"
+    enum mark "sozinho, lembrete, ajuda"
+    uuid approved_by FK "nulo = sistema"
+    timestamptz approved_at
+    text revision_note
+    int version
+  }
+  ledger_entries {
+    uuid id PK
+    uuid child_id FK
+    int amount
+    enum kind "credito, troca, estorno, ajuste_familia"
+    uuid occurrence_id FK "único quando crédito"
+    uuid redemption_id FK
+    uuid reverses_id FK
+    uuid author_id FK "nulo = sistema"
+    text idempotency_key UK
+  }
+  experiences {
+    uuid id PK
+    uuid family_id FK
+    text name
+    int cost
+    enum limit_period
+    int limit_count
+    enum unlock_badge
+    bool active
+  }
+  redemptions {
+    uuid id PK
+    uuid experience_id FK
+    uuid child_id FK
+    text request_key UK
+    enum status "a_combinar, combinada, vivida"
+    timestamptz scheduled_for
+  }
+  calendar_events {
+    uuid id PK
+    uuid family_id FK
+    text title
+    enum kind "escola, familia, experiencia"
+    timestamptz starts_at
+    uuid_array participants
+  }
+  diary_entries {
+    uuid child_id PK
+    date day PK
+    enum mood
+    text private_reflection "só o adolescente lê"
+    int pin_version "só abre com o PIN desta versão"
+  }
+  proposals {
+    uuid id PK
+    uuid child_id FK
+    enum kind "nova_tarefa ou novo_combinado"
+    uuid task_id FK
+    jsonb proposal
+    enum status
+    uuid decided_by FK
+  }
+  reminders {
+    uuid id PK
+    uuid child_id FK
+    uuid task_id FK
+    time at
+    enum repeat
+    bool active
+  }

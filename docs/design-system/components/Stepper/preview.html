@@ -1,0 +1,9 @@
+<!-- @dsCard group="Formulário" height=150 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500&display=swap">
+<div class="ma ma-demo">
+
+<div class="ma-row"><span class="ma-label">Vale</span>
+<div class="ma-stepper"><button class="ma-btn ma-btn--secondary ma-btn--icon" aria-label="Menos 5 cristais" id="m"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><output aria-live="polite" id="o">20</output><button class="ma-btn ma-btn--secondary ma-btn--icon" aria-label="Mais 5 cristais" id="p"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div><span>cristais</span></div>
+
+</div>
+<script>let v=20;const o=document.getElementById('o');document.getElementById('m').onclick=()=>{v=Math.max(5,v-5);o.textContent=v};document.getElementById('p').onclick=()=>{v=Math.min(100,v+5);o.textContent=v};</script>

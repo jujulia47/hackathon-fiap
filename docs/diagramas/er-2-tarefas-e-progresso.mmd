@@ -1,0 +1,106 @@
+erDiagram
+  profiles ||--o{ child_skills : "pratica"
+  skills ||--o{ child_skills : "nível"
+  profiles ||--o{ tasks : "é atribuída a"
+  tasks ||--o{ task_steps : "etapas"
+  tasks ||--o{ task_skills : "treina"
+  skills ||--o{ task_skills : ""
+  choice_groups ||--o{ tasks : "agrupa"
+  tasks ||--o{ occurrences : "gera"
+  occurrences ||--o{ help_requests : "pedidos de ajuda"
+  occurrences ||--o{ footprints : "deixa"
+  profiles ||--o{ badges : "conquista"
+  profiles {
+    uuid id PK
+    uuid family_id FK
+    enum kind "guardian ou child"
+    uuid user_id FK "auth (só responsável)"
+    text display_name
+    text avatar_color
+  }
+  skills {
+    uuid id PK
+    uuid family_id FK "nulo = padrão"
+    text name
+    text icon
+    enum modes
+  }
+  child_skills {
+    uuid child_id PK
+    uuid skill_id PK
+    bool active
+    enum level "ajuda, lembrete, sozinho"
+  }
+  tasks {
+    uuid id PK
+    uuid family_id FK
+    uuid child_id FK
+    text title
+    text icon
+    enum category
+    bool needs_confirmation
+    enum confirmation_released_by "pais, sugestao, app"
+    int crystals
+    int timer_minutes
+    int_array days_of_week
+    time time_of_day
+    date due_date "tarefa única"
+    uuid choice_group_id FK
+    enum status "ativa, pausada, cancelada"
+    int version
+  }
+  task_steps {
+    uuid id PK
+    uuid task_id FK
+    int position
+    text text
+  }
+  task_skills {
+    uuid task_id PK
+    uuid skill_id PK
+    bool is_primary
+  }
+  choice_groups {
+    uuid id PK
+    uuid child_id FK
+    enum kind "ordem ou um_de_tres"
+    text title
+  }
+  occurrences {
+    uuid id PK
+    uuid task_id FK
+    uuid child_id FK
+    date day "único com task_id"
+    timestamptz scheduled_at
+    enum status "8 estados"
+    int postpone_count
+    int crystals "valor guardado na geração"
+    bool needs_confirmation "guardado na geração"
+    enum mark "sozinho, lembrete, ajuda"
+    uuid approved_by FK "nulo = sistema"
+    timestamptz approved_at
+    text revision_note
+    int version
+  }
+  help_requests {
+    uuid id PK
+    uuid occurrence_id FK
+    int step_position
+    uuid attended_by FK
+    timestamptz attended_at
+  }
+  footprints {
+    uuid id PK
+    uuid occurrence_id FK
+    uuid skill_id FK
+    enum mark
+    numeric weight "1 ou 0,5"
+    timestamptz removed_at
+  }
+  badges {
+    uuid id PK
+    uuid child_id FK
+    enum type
+    uuid skill_id FK "único com tipo"
+    timestamptz earned_at
+  }

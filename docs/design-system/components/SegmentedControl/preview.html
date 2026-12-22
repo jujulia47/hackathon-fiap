@@ -1,0 +1,11 @@
+<!-- @dsCard group="Formulário" height=150 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500&display=swap">
+<div class="ma ma-demo">
+
+<div class="ma-row">
+<div class="ma-seg" role="group" aria-label="Visão do calendário"><button aria-pressed="true">Mês</button><button aria-pressed="false">Lista</button></div>
+<div class="ma-seg" role="group" aria-label="Filtrar por filho"><button aria-pressed="true">Todos</button><button aria-pressed="false">Marina</button><button aria-pressed="false">Pedro</button></div>
+</div>
+
+</div>
+<script>document.querySelectorAll('.ma-seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true')}));</script>

@@ -1,0 +1,18 @@
+flowchart LR
+  R["👤 Responsáveis<br/>(Ana, Bruno)"]
+  C["🧒 Filhos<br/>(Marina 8, Pedro 14)"]
+  S[["[Nome do app]<br/>Rotina com autonomia"]]
+  V["Vercel<br/>(hospeda a web)"]
+  E["Expo / EAS<br/>(gera o APK)"]
+  SB["Supabase<br/>(Postgres, Auth, Realtime,<br/>Edge Functions, Storage)"]
+  R -- "organizam tarefas, confirmam,<br/>acompanham (web e celular)" --> S
+  C -- "seguem o dia, pedem ajuda,<br/>trocam cristais (celular)" --> S
+  S -- "dados, login, tempo real" --> SB
+  S -. "publicada em" .-> V
+  S -. "distribuída por" .-> E
+  classDef pessoa fill:#f7ecd2,stroke:#b4532a,color:#3b2a1a
+  classDef sis fill:#b4532a,stroke:#8e3f1e,color:#ffffff
+  classDef ext fill:#efe3c8,stroke:#8c7556,color:#3b2a1a
+  class R,C pessoa
+  class S sis
+  class V,E,SB ext

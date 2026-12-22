@@ -1,0 +1,40 @@
+<!-- @dsCard height=288 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500&display=swap">
+<div class="cover">
+  <style>
+    .cover{position:relative;width:960px;height:288px;background:var(--surface-page);overflow:hidden}
+    .cover svg{position:absolute;inset:0;width:960px;height:288px}
+    .b-primary{fill:var(--primary)}
+    .b-forest{fill:var(--forest)}
+    .b-night{fill:var(--period-night)}
+    .b-gold{fill:var(--gold)}
+    .b-dusk{fill:var(--period-afternoon)}
+    .r-lg{rx:var(--radius-lg);ry:var(--radius-lg)}
+    .contour{fill:none;stroke:var(--surface-card);stroke-width:1.5px}
+    .trail{fill:none;stroke:var(--on-forest);stroke-width:2px;stroke-dasharray:6 8;stroke-linecap:round}
+    .name{position:absolute;left:40px;bottom:32px;max-width:440px}
+    .name h1{margin:0;font-family:var(--font-display);font-weight:500;font-size:96px;line-height:.95;color:var(--ink)}
+    .name p{margin:12px 0 0;font-family:var(--font-body);font-size:14px;line-height:20px;color:var(--ink-muted)}
+  </style>
+  <svg viewBox="0 0 960 288" aria-hidden="true">
+    <!-- blocks: primary 152x290 slab, forest 120x176 (radius-lg), period-night 137x168 bleeding top-right, gold disc r40, period-afternoon band 120x60 bleeding bottom -->
+    <!-- arrangement: one tall terracotta slab with satellites, like a folded map panel beside its legend -->
+    <!-- pattern: literal motif (map contour lines), 4 hairlines in surface-card across the slab; one dashed trail (space-2 dash) on forest, the footsteps of the journey -->
+    <!-- scales: widths and gaps on space-4 multiples (16px gaps), radius-lg corners, gold disc from radius-pill -->
+    <rect class="b-primary" x="520" y="-1" width="152" height="290"/>
+    <path class="contour" d="M520 64 C560 44 630 92 672 70"/>
+    <path class="contour" d="M520 112 C566 90 626 142 672 118"/>
+    <path class="contour" d="M520 160 C562 140 624 190 672 166"/>
+    <path class="contour" d="M520 208 C568 188 628 236 672 214"/>
+    <rect class="b-forest r-lg" x="688" y="56" width="120" height="176"/>
+    <path class="trail" d="M708 212 C730 180 760 190 770 150 C780 112 752 100 788 76"/>
+    <rect class="b-night" x="824" y="-1" width="137" height="168"/>
+    <rect class="b-dusk" x="688" y="248" width="120" height="41"/>
+    <circle class="b-gold" cx="884" cy="224" r="40"/>
+  </svg>
+  <div class="name">
+    <h1>Mapa<br>antigo</h1>
+    <p>Uma jornada pela rotina, com mapa, pegadas e cristais.</p>
+  </div>
+</div>
+<script></script>

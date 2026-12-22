@@ -1,0 +1,10 @@
+<!-- @dsCard group="Formulário" height=150 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500&display=swap">
+<div class="ma ma-demo">
+
+<div class="ma-days" role="group" aria-label="Dias da semana">
+<button class="ma-day" aria-pressed="true" aria-label="segunda">S</button><button class="ma-day" aria-pressed="true" aria-label="terça">T</button><button class="ma-day" aria-pressed="true" aria-label="quarta">Q</button><button class="ma-day" aria-pressed="true" aria-label="quinta">Q</button><button class="ma-day" aria-pressed="true" aria-label="sexta">S</button><button class="ma-day" aria-pressed="false" aria-label="sábado">S</button><button class="ma-day" aria-pressed="false" aria-label="domingo">D</button>
+</div>
+
+</div>
+<script>document.querySelectorAll('.ma-day').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true'));</script>

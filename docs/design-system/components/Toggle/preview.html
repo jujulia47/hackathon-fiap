@@ -1,0 +1,12 @@
+<!-- @dsCard group="Formulário" height=260 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500&display=swap">
+<div class="ma ma-demo">
+
+<div class="ma-stack" style="gap:4px;max-width:420px">
+<button class="ma-switch" role="switch" aria-checked="true"><span class="ma-switch__track"><span class="ma-switch__thumb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span></span><span><strong>Leitura em voz alta</strong><br><span class="ma-cap">Lê o nome e as etapas da tarefa.</span></span></button>
+<button class="ma-switch" role="switch" aria-checked="false"><span class="ma-switch__track"><span class="ma-switch__thumb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span></span><span><strong>Movimento reduzido</strong><br><span class="ma-cap">Para as animações do app.</span></span></button>
+<button class="ma-switch" role="switch" aria-checked="false" disabled><span class="ma-switch__track"><span class="ma-switch__thumb"></span></span><span>Sons do app (definido pelo responsável)</span></button>
+</div>
+
+</div>
+<script>document.querySelectorAll('.ma-switch:not(:disabled)').forEach(b=>b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')==='true'?'false':'true'));</script>

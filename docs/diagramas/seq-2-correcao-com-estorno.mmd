@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  actor Ana as Ana (web)
+  participant API as Supabase (RPC corrigir_aprovacao)
+  participant DB as Postgres
+  participant RT as Realtime
+  actor Pedro as Pedro (celular)
+  Note over Ana,Pedro: Saldo de Pedro: 10 (ele já trocou 30 por "Escolher o filme")
+  Ana->>API: corrigir_aprovacao(ocorrência, motivo)
+  API->>DB: BEGIN · confere aprovada há menos de 24h
+  alt passou de 24h
+    API-->>Ana: Não dá mais para corrigir (prazo de 24h)
+  else dentro do prazo
+    API->>DB: UPDATE occurrences SET status='em_revisao'
+    API->>DB: UPDATE footprints SET removed_at = agora
+    API->>DB: SELECT saldo (soma do extrato) = 10
+    API->>DB: INSERT estorno −10 (reverses_id = crédito original)
+    API->>DB: INSERT ajuste_familia 15 (o que faltou para os 25)
+    API->>DB: INSERT audit_log (antes, depois, autor Ana) · COMMIT
+    API-->>Ana: Corrigida. 10 saíram do saldo, 15 absorvidos pela família.
+    DB-->>RT: mudanças
+    RT-->>Pedro: "Vamos ajustar?" e saldo 0 (a troca continua valendo)
+  end

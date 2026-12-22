@@ -1,0 +1,174 @@
+# Mapa antigo
+
+Design System do app de rotina familiar do Hackathon da Fase 5 (FIAP POSTECH). O nome do produto ainda será definido; "Mapa antigo" é o nome da direção visual escolhida.
+
+A rotina da criança é uma jornada num mapa desenhado à mão: cada tarefa é um passo no caminho, cada habilidade é uma região coberta de névoa que se revela conforme a autonomia cresce, e cada conquista vira um carimbo no diário de viagem. A atmosfera é de livro de aventura antigo — pergaminho, tinta, terracota, floresta e ouro — acolhedora, nunca infantilizada demais, para servir de 6 a 18 anos.
+
+## Princípios
+
+1. **Menos cobrança, mais autonomia.** A interface convida, não pressiona. Nada pisca, nada fica vermelho porque o tempo acabou.
+2. **Uma coisa importante por vez.** A tarefa de agora sempre em destaque; o resto pode esperar abaixo.
+3. **Acessível de verdade.** Todo texto passa de 4,5:1 nos quatro temas; nada depende só de cor; toda área tocável tem pelo menos 48px.
+4. **O mundo é nosso.** Fantasia de mapa e expedição sem nomes, lugares ou personagens de obras existentes.
+5. **Bordas, não sombras.** Superfícies separadas por linhas finas de tinta (`line`), como num mapa impresso.
+
+## Tom de voz
+
+A interface fala com a criança como um guia de expedição gentil: frases curtas, verbo primeiro, sem julgamento.
+
+| Situação | Assim | Não assim |
+|---|---|---|
+| Tarefa no horário | "Agora: preparar a mochila" | "Você precisa preparar a mochila!" |
+| Passou do horário | "Ainda dá tempo. Quer escolher outro horário?" | "Você atrasou a tarefa." |
+| Pedido de ajuda | "Pedi ajuda para a mamãe. Enquanto a ajuda não vem, que tal tentar o próximo passo?" | "Tarefa travada." |
+| Revisão dos pais | "Vamos ajustar? Faltou o travesseiro." | "Tarefa reprovada." |
+| Saldo insuficiente | "Faltam 15 cristais. Você está quase lá!" | "Saldo insuficiente." |
+| Timer zerou | "Continue no seu ritmo." | "Tempo esgotado!" |
+| Nível desceu | "Essa precisa de um pouco mais de prática." | "Você perdeu o nível." |
+
+- Sentença em caixa normal, sem caixa alta em rótulos.
+- Sem "por favor", "simplesmente", "fácil".
+- Botões com verbo: "Começar", "Concluir", "Pedir ajuda", "Trocar".
+- Modo adolescente: mesmo tom, menos diminutivos, mais direto ("Sua semana", "Novo combinado").
+
+## Cores
+
+A paleta vem do mapa antigo: `surface-page` é o pergaminho, `ink` a tinta, `primary` a terracota, `forest` a floresta, `gold` o ouro dos cristais e `dusk` o azul do entardecer.
+
+| Papel | Token | Regra |
+|---|---|---|
+| Fundo | `surface-page`, `surface-card`, `surface-sunken` | Página, cartões, áreas recuadas |
+| Texto | `ink`, `ink-muted` | Sempre sobre `surface-*` |
+| Ação principal | `primary` + `on-primary` | Uma por tela |
+| Links e destaque | `primary-ink` | Texto em terracota |
+| Concluído / Sozinho | `forest` + `on-forest` | Também regiões reveladas do mapa |
+| Cristais / Com lembrete | `gold` (ícone), `gold-ink` (texto) | `gold` nunca como cor de texto |
+| Ajuda / Com ajuda | `dusk` | Pedir ajuda nunca usa cor de erro |
+| Erro | `error` | Só erros de sistema e de formulário |
+| Foco | `focus` | Anel de 2px com 2px de respiro |
+
+**Não existe cor de "falha" para a criança.** Tarefa não realizada usa `ink-muted`, nunca `error`.
+
+### Temas
+
+Quatro temas com os mesmos nomes de token: **Pergaminho** (claro, padrão de dia), **Noite** (escuro, azul-noite), **Alto contraste claro** e **Alto contraste escuro**.
+
+**Tema automático:** de manhã, à tarde e no fim do dia o app usa o Pergaminho; à noite passa sozinho para o tema Noite. Se a criança ou o responsável escolheu um tema fixo (claro, escuro ou alto contraste) nas preferências, essa escolha vale sempre e o tema automático fica desligado.
+
+### Períodos do dia
+
+O banner do Meu dia é uma paisagem em camadas que acompanha o horário: céu em degradê, sol ou lua, três camadas de montanha, pinheiros e, à noite, estrelas e uma cabana com a janela acesa.
+
+| Período | Céu | Paisagem |
+|---|---|---|
+| Manhã | azul-claro → pêssego | verde-água e verdes, sol baixo, nuvens, pássaros |
+| Tarde | dourado | âmbar e caramelo, sol alto, nuvens |
+| Fim do dia | coral → rosa | ameixa, sol grande no horizonte, pássaros |
+| Noite | azul-marinho → índigo | lua, estrelas, cabana iluminada; o app todo no tema Noite |
+
+De dia o fundo da tela ganha um tom leve do período. `period-*` e `period-*-ink` são as cores de faixas e selos de período fora do banner. Regras:
+
+- Sol, lua, estrelas e pássaros ficam **abaixo da área do texto**: nada de ilustração atrás da saudação.
+- Nos temas de alto contraste o período não muda a cor: só a ilustração troca.
+- No modo adolescente a paisagem vem sem árvores nem pássaros, com curvas de nível (o atlas).
+
+## Tipografia
+
+| Família | Uso |
+|---|---|
+| **Fraunces** (`display`) | Títulos: saudação, nome da tarefa, seções. Dá o ar de livro de aventura. |
+| **Atkinson Hyperlegible** (`body`) | Todo o resto. Criada pelo Braille Institute para máxima legibilidade, com letras de formas bem distintas. |
+| **OpenDyslexic** (`dyslexia`) | Substitui as duas quando a preferência "fonte para dislexia" está ativa. |
+
+Fraunces e Atkinson Hyperlegible vêm do Google Fonts. OpenDyslexic (regular e negrito, latin) está em `fonts/`, sob a SIL Open Font License 1.1 (`fonts/OpenDyslexic-OFL.txt`), e entra como arquivo nos dois apps.
+
+**Tamanho de leitura em 4 níveis** (`font-scale-1` a `font-scale-4`: 0,875 · 1 · 1,25 · 1,5). O nível escolhido multiplica todos os estilos e **se soma** à escala de fonte do sistema operacional (Dynamic Type no iOS, tamanho de fonte no Android, zoom no navegador). No nível 4 o layout reorganiza (cartões em coluna, menos itens por linha), nunca corta texto. `caption` (13px) é o menor texto permitido.
+
+## Espaçamento e toque
+
+Escala de 4px: `space-1` (4) a `space-12` (48). Toda área tocável tem no mínimo `tap-target` (48px) de altura e largura, mesmo quando o ícone é menor. No modo simples, os cartões usam `space-6` entre si e só um cartão de ação aparece por tela.
+
+## Raios
+
+`radius-sm` (6px) para chips e campos, `radius-md` (12px) para cartões e botões, `radius-lg` (20px) para banners, modais e regiões do mapa, `radius-pill` para pegadas e contadores.
+
+## Pegadas (marcas de apoio)
+
+Cada ocorrência concluída deixa uma pegada na trilha da habilidade. **Cor e ícone sempre juntos**, para não depender só de cor:
+
+| Marca | Cor | Ícone |
+|---|---|---|
+| Sozinho | `forest` | pé |
+| Com lembrete | `gold` | sino |
+| Com ajuda | `dusk` | mão |
+
+Pegada de habilidade secundária é desenhada com metade do tamanho. As três cores diferem também em luminosidade, não só em matiz.
+
+## Iconografia
+
+Ícones de traço (outline), 2px, cantos arredondados, como desenhados a pena: um conjunto próprio de 56 ícones no grupo de ativos **Icons** (marcas de apoio, ações, tarefa e tempo, áreas, tarefas e as figuras da senha). Tamanhos `icon-sm` (16px) em selos, `icon-md` (24px) na interface e `icon-lg` (40px) nos cartões de tarefa. Ícone sozinho sempre tem rótulo acessível (`aria-label` / `accessibilityLabel`) em português.
+
+## Ilustração
+
+**Simples, com poucos detalhes que fazem diferença.** Formas planas com contorno de tinta, poucas camadas e nenhuma textura pesada. O detalhe vai onde conta: a parada de cada habilidade, a névoa, a trilha e a bandeira do mirante. Leve no celular e fácil de ler.
+
+- Mapa desenhado à mão: contornos de terreno, trilhas tracejadas, rosa dos ventos, névoa em camadas.
+- Regiões das habilidades com névoa que some em 3 etapas conforme o nível.
+- Céu por período: sol, luz de tarde, pôr do sol, estrelas.
+- **Modo adolescente:** o mesmo mundo como atlas de expedição — menos ilustração, mais cartografia, linhas finas e legendas.
+- Sem personagens, mascotes ou lugares de obras existentes. Avatar da criança é escolhido por ela.
+
+## Movimento
+
+Dois tipos de movimento:
+
+- **Retorno de ação:** suave e curto (150–300ms), como o cristal entrando ou a névoa se dissipando.
+- **Ambiente do banner:** lento e sutil, para dar vida à paisagem. O sol e a lua flutuam alguns pixels (3s), os pássaros planam (7s), as nuvens deslizam (9s) e as estrelas piscam devagar. Nunca rápido, nunca piscando forte, nunca atrás do texto.
+
+Com **movimento reduzido** ativo (preferência do app, modo baixo estímulo ou configuração do sistema), todo movimento para e as trocas viram imediatas.
+
+## Modos e preferências
+
+| Preferência | O que muda no sistema |
+|---|---|
+| Leitura (4 níveis) | `font-scale-*` |
+| Contraste e tema | Troca entre os 4 temas |
+| Fonte para dislexia | Família `dyslexia` |
+| Modo simples | Uma ação por tela, `space-6` entre blocos, ilustrações reduzidas |
+| Baixo estímulo | Movimento reduzido e sons desligados |
+
+Modo criança (6–11) e modo adolescente (12–18) usam **os mesmos tokens**; muda a densidade de ilustração e o vocabulário.
+
+## Acessibilidade — checklist de cada tela
+
+- Texto 4,5:1 nos 4 temas; ícones, bordas de controle e foco 3:1.
+- Nenhuma informação só por cor (pegadas, estados, erros têm ícone ou texto).
+- Áreas tocáveis de 48px.
+- Foco visível e ordem lógica na web; rótulos em leitor de tela no mobile.
+- Texto não corta no nível de leitura 4.
+- Respeita movimento reduzido.
+
+## Componentes
+
+Os componentes vivem em `components/bundle.css` (classes `ma-*`, só com variáveis dos tokens) e cada um tem prévia e guia na aba Componentes. Na web eles viram componentes React com Tailwind; no celular, componentes React Native com os mesmos tokens. Nomes e estados são os mesmos nas duas plataformas.
+
+| Grupo | Componentes |
+|---|---|
+| Ações | Button, IconButton |
+| Formulário | TextField, Checkbox, Toggle, ChoiceChips, DayPicker, SegmentedControl, Stepper, PasswordEntry |
+| Conteúdo | Card, StatusBadge, TaskCard, CrystalChip, Avatar, ListItem |
+| Progresso | FootprintTrail, WeekBars, VisualTimer, StepList |
+| Navegação | SideNav, TabBar, TopBar |
+| Retorno | AlertBanner, Toast, EmptyState, Loading, ErrorState, Celebration |
+| Sobreposições | Modal, BottomSheet |
+| Fundamentos | Icon |
+
+**Estados de todo componente interativo:** normal, hover (web), foco (anel `focus` de 2px com 2px de respiro), pressionado, desabilitado, carregando (`aria-busy`) e, nos campos, erro e sucesso. Erro sempre com ícone e texto que diz como resolver.
+
+**Retorno ao usuário, do mais leve ao mais forte:** `Toast` (ação feita, some sozinho) → `AlertBanner` (fica na página até resolver) → `Modal` (decisão que não se desfaz fácil). Tela sem conteúdo: `EmptyState`; carregando: `Loading`; falhou: `ErrorState`; conquista: `Celebration`.
+
+**Cores de superfície:** `forest-surface`, `gold-surface`, `dusk-surface` e `error-surface` são os fundos claros de sucesso, aguardando, ajuda/revisão e erro, sempre com o texto na cor forte correspondente (`forest`, `gold-ink`, `dusk-ink`, `error`). `scrim` é o véu atrás de modais.
+
+## Próximos passos
+
+- Banners do Meu dia e mapa em quatro versões por período (manhã, tarde, fim do dia, noite), como imagens.

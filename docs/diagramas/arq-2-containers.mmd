@@ -1,0 +1,41 @@
+flowchart TB
+  subgraph apps["apps/"]
+    direction LR
+    WEB["web · Next.js<br/>área dos responsáveis<br/>(telas, rotas, providers)"]
+    MOB["mobile · Expo<br/>criança, adolescente<br/>e responsável no celular"]
+  end
+  subgraph pk["packages/"]
+    direction LR
+    CORE["core<br/>entidades, regras e casos de uso<br/>(estados, nível, cristais, ocorrências futuras)<br/>sem React, sem Supabase"]
+    INFRA["infrastructure<br/>repositórios Supabase<br/>que implementam as portas do core"]
+    TOK["tokens<br/>tokens.json → tokens.css (web)<br/>e tokens.ts (mobile)"]
+  end
+  subgraph sb["supabase/ (backend)"]
+    direction LR
+    DB[("Postgres<br/>tabelas + RLS")]
+    RPC["Funções SQL (RPC)<br/>aprovar, concluir, trocar,<br/>corrigir, pedir ajuda…"]
+    CRON["pg_cron<br/>gera o dia, fecha o dia,<br/>aprova em 24h"]
+    EF["Edge Functions<br/>pareamento do celular,<br/>convite"]
+    RT["Realtime"]
+  end
+  WEB --> CORE
+  MOB --> CORE
+  WEB --> INFRA
+  MOB --> INFRA
+  WEB --> TOK
+  MOB --> TOK
+  INFRA --> CORE
+  INFRA -- "supabase-js" --> RPC
+  INFRA -- "leituras com RLS" --> DB
+  RT -- "avisa as telas" --> INFRA
+  MOB -- "parear celular" --> EF
+  RPC --> DB
+  CRON --> DB
+  EF --> DB
+  DB -- "mudanças" --> RT
+  classDef app fill:#f7ecd2,stroke:#b4532a,color:#3b2a1a
+  classDef pkg fill:#e3efe6,stroke:#2f6b4f,color:#1e2a22
+  classDef back fill:#efe3c8,stroke:#8c7556,color:#3b2a1a
+  class WEB,MOB app
+  class CORE,INFRA,TOK pkg
+  class DB,RPC,CRON,EF,RT back

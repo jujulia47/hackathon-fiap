@@ -1,0 +1,16 @@
+<!-- @dsCard group="Formulário" height=560 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500&display=swap">
+<div class="ma ma-demo">
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:760px">
+<div class="ma-field"><label class="ma-label" for="t1">Título da tarefa</label><input class="ma-input" id="t1" value="Preparar a mochila"></div>
+<div class="ma-field"><label class="ma-label" for="t2">Apelido <span class="ma-opt">(opcional)</span></label><input class="ma-input" id="t2" placeholder="Como ela gosta de ser chamada" aria-describedby="t2h"><span class="ma-hint" id="t2h">Aparece na saudação do Meu dia.</span></div>
+<div class="ma-field"><label class="ma-label" for="t3">Senha</label><div class="ma-row" style="flex-wrap:nowrap;gap:8px"><input class="ma-input" id="t3" type="password" value="abc" aria-invalid="true" aria-describedby="t3e"><button class="ma-btn ma-btn--secondary ma-btn--icon" aria-label="Mostrar senha"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="ma-error" id="t3e"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>Use pelo menos 8 caracteres.</span></div>
+<div class="ma-field"><label class="ma-label" for="t4">Código da família</label><input class="ma-input" id="t4" value="MAPA-4821" aria-describedby="t4o"><span class="ma-ok" id="t4o"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Família Souza encontrada.</span></div>
+<div class="ma-field"><label class="ma-label" for="t5">Categoria</label><select class="ma-input" id="t5"><option>Casa</option><option selected>Cuidado pessoal</option><option>Escola</option></select></div>
+<div class="ma-field"><label class="ma-label" for="t6">E-mail</label><input class="ma-input" id="t6" value="ana@exemplo.com" disabled></div>
+<div class="ma-field" style="grid-column:1/-1"><label class="ma-label" for="t7">Nota para Marina</label><textarea class="ma-input" id="t7" aria-describedby="t7h">Faltou o estojo.</textarea><span class="ma-hint" id="t7h">Ela vê como "Vamos ajustar?".</span></div>
+</div>
+
+</div>
+<script></script>

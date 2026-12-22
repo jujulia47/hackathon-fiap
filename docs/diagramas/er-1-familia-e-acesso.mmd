@@ -1,0 +1,83 @@
+erDiagram
+  families ||--o{ profiles : "tem"
+  profiles ||--o| child_details : "se for criança"
+  profiles ||--o| preferences : "tem"
+  profiles ||--o{ devices : "conecta (filho)"
+  profiles ||--o{ pairing_codes : "código de conexão"
+  families ||--o{ invites : "convida"
+  families ||--o{ alerts : "avisa"
+  families ||--o{ audit_log : "histórico"
+  families {
+    uuid id PK
+    text name
+    text timezone "ex.: America/Sao_Paulo"
+  }
+  profiles {
+    uuid id PK
+    uuid family_id FK
+    enum kind "guardian ou child"
+    uuid user_id FK "auth (só responsável)"
+    text display_name
+    text avatar_color
+  }
+  child_details {
+    uuid profile_id PK
+    date birth_month "mês e ano"
+    enum mode "crianca ou adolescente"
+    text pin_hash "PIN das reflexões (opcional)"
+    int pin_version
+    bool auto_release_confirmation "padrão: falso"
+    int failed_attempts
+    timestamptz locked_until
+  }
+  devices {
+    uuid id PK
+    uuid child_id FK
+    text token_hash
+    timestamptz last_seen_at "30 dias sem uso = desconecta"
+    timestamptz revoked_at
+  }
+  pairing_codes {
+    uuid id PK
+    uuid child_id FK
+    text code_hash
+    timestamptz expires_at "10 minutos"
+    timestamptz used_at
+  }
+  invites {
+    uuid id PK
+    uuid family_id FK
+    text invited_name
+    text code_hash
+    timestamptz expires_at
+    uuid accepted_by FK
+  }
+  preferences {
+    uuid profile_id PK
+    int font_scale "1 a 4"
+    enum theme
+    bool dyslexia_font
+    bool simple_mode
+    bool low_stimulus
+    bool reduced_motion "nulo = segue o sistema"
+    bool sounds
+    bool read_aloud
+    jsonb alert_delivery "na hora ou no resumo, por tipo"
+  }
+  alerts {
+    uuid id PK
+    uuid family_id FK
+    enum kind
+    jsonb payload
+    uuid_array read_by
+  }
+  audit_log {
+    uuid id PK
+    uuid family_id FK
+    uuid actor_id FK "nulo = sistema"
+    text action
+    text entity
+    jsonb before
+    jsonb after
+    uuid undone_by FK
+  }

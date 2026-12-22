@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor Marina as Marina (celular)
+  participant App as App (celular)
+  participant API as Supabase (RPC trocar_experiencia)
+  participant DB as Postgres
+  participant RT as Realtime
+  actor Ana as Ana (web)
+  Marina->>App: toca em Trocar (Noite de cinema, 30)
+  App->>App: gera request_key único e guarda até ter resposta
+  App->>API: trocar(experiência, request_key)
+  API->>DB: BEGIN · INSERT redemptions (request_key UNIQUE)
+  API->>DB: confere saldo (45 ≥ 30) e limite da semana
+  API->>DB: INSERT ledger_entries −30 · COMMIT
+  Note over App,API: a conexão cai antes da resposta chegar
+  Marina->>App: toca em Trocar de novo
+  App->>API: trocar(experiência, mesma request_key)
+  API->>DB: INSERT redemptions → conflito na request_key
+  API->>DB: SELECT troca existente
+  API-->>App: troca já feita (mesmo resultado, nada novo)
+  App-->>Marina: Troca feita! Combine o dia com a família. Saldo 15
+  DB-->>RT: nova troca
+  RT-->>Ana: alerta "Marina trocou 30 cristais por Noite de cinema"
+  opt saldo insuficiente (outro caso)
+    API-->>App: Faltam 15 cristais. Você está quase lá!
+  end
