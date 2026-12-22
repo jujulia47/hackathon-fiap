@@ -1,13 +1,12 @@
 import type { TaskListItem } from '@hackathon/core';
 import { createElement } from 'react';
-import { ConfirmIcon, MinusCircleIcon, PauseIcon, PlayIcon, SlashCircleIcon, SparkIcon } from '@/components/icons';
+import { ConfirmIcon, CrystalIcon, MinusCircleIcon, PauseIcon, PlayIcon, SlashCircleIcon, SparkIcon } from '@/components/icons';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { CrystalIcon } from '@/features/tasks/components/task-icons';
 import { describeSchedule } from '@/features/tasks/lib/describe-schedule';
-import { CATEGORY_ICONS, taskIcon } from '@/features/tasks/lib/task-icon';
+import { CATEGORY_ICONS, taskIcon } from '@/lib/task-icon';
 import { taskPath } from '@/lib/paths';
 import { messages } from '@/messages/pt-BR';
 

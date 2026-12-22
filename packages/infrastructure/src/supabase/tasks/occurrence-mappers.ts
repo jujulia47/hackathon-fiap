@@ -1,5 +1,5 @@
 // snake_case <-> camelCase for occurrences.
-import type { CanceledReason, Occurrence } from '@hackathon/core';
+import type { CanceledReason, Occurrence, OccurrenceListItem } from '@hackathon/core';
 import type { Tables } from '../database.types';
 
 // occurrence_mark_for is a computed field (a function), not a column: select('*') does not bring it.
@@ -32,5 +32,17 @@ export function toOccurrence(row: OccurrenceRow): Occurrence {
     // A check in the database allows only the reasons of the core.
     canceledReason: row.canceled_reason as CanceledReason | null,
     version: row.version,
+  };
+}
+
+// The task through occurrences_task_id_fkey, in the same query: what the lists show of it.
+export const OCCURRENCE_LIST_COLUMNS = '*, task:tasks!occurrences_task_id_fkey(title, icon, category)';
+
+export type OccurrenceListRow = OccurrenceRow & { task: Pick<Tables<'tasks'>, 'title' | 'icon' | 'category'> };
+
+export function toOccurrenceListItem(row: OccurrenceListRow): OccurrenceListItem {
+  return {
+    ...toOccurrence(row),
+    task: { title: row.task.title, icon: row.task.icon, category: row.task.category },
   };
 }

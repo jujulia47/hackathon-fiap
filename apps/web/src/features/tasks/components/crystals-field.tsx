@@ -1,7 +1,7 @@
 import { DEFAULT_RULES_CONFIG } from '@hackathon/core';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
-import { MinusIcon, PlusIcon } from '@/features/tasks/components/task-icons';
+import { MinusIcon, PlusIcon } from '@/components/icons';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.taskForm;

@@ -8,6 +8,8 @@ dist
 build
 coverage
 .expo
+# Failure screenshots of the browser tests (Vitest)
+.vitest/
 
 # Logs and OS files
 *.log

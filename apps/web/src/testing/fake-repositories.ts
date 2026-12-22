@@ -7,6 +7,8 @@ import {
   type FamilyMember,
   type Invite,
   type MyContext,
+  type OccurrenceListItem,
+  type OccurrenceRange,
   type RepositoryError,
   type RepositoryResult,
   type SaveTaskInput,
@@ -115,6 +117,39 @@ export function fakeTaskDetail(overrides: Partial<TaskDetail> = {}): TaskDetail 
   };
 }
 
+/** An occurrence of fakeTask() for FAKE_CHILD, today's status todo. */
+export function fakeOccurrence(overrides: Partial<OccurrenceListItem> = {}): OccurrenceListItem {
+  const day = overrides.day ?? '2026-12-21';
+  return {
+    id: `occurrence-${day}`,
+    taskId: 'task-1',
+    childId: FAKE_CHILD.id,
+    day,
+    scheduledAt: `${day}T11:00:00Z`,
+    status: 'todo',
+    crystals: 10,
+    needsConfirmation: false,
+    postponeCount: 0,
+    childPostponeCount: 0,
+    remindersSent: 0,
+    revisionCount: 0,
+    revisionNote: null,
+    correctionCount: 0,
+    mark: null,
+    completedStepPositions: [],
+    doneAt: null,
+    approvedAt: null,
+    approvedBy: null,
+    awaitingConfirmationSince: null,
+    pausedAt: null,
+    reviewStartedOn: null,
+    canceledReason: null,
+    version: 1,
+    task: { title: 'Arrumar a mochila', icon: 'backpack', category: 'school' },
+    ...overrides,
+  };
+}
+
 export interface FakeOptions {
   /** How the mutations answer. */
   mutations?: FakeBehavior;
@@ -126,6 +161,10 @@ export interface FakeOptions {
   tasks?: TaskListItem[];
   /** What getTask answers, by id. */
   taskDetails?: TaskDetail[];
+  /** What listOccurrences answers, filtered by the range's children and days. */
+  occurrences?: OccurrenceListItem[];
+  /** Replaces listOccurrences, for tests that decide when each range answers. */
+  listOccurrences?: (range: OccurrenceRange) => RepositoryResult<OccurrenceListItem[]>;
   /** Receives every mutation call, for the tests. */
   onCall?: (method: string, input: unknown) => void;
 }
@@ -144,6 +183,8 @@ export function fakeRepositories({
   invites: initialInvites = [],
   tasks: initialTasks = [],
   taskDetails = [],
+  occurrences: occurrenceList = [],
+  listOccurrences,
   onCall,
 }: FakeOptions = {}): Repositories {
   const list = [...members];
@@ -222,5 +263,15 @@ export function fakeRepositories({
     listSkills: ({ mode }: SkillFilter = {}) =>
       answer(queries, () => FAKE_SKILLS.filter((skill) => !mode || skill.modes.includes(mode))),
   };
-  return { family, invites, tasks } as unknown as Repositories;
+  const occurrences = {
+    listOccurrences:
+      listOccurrences ??
+      (({ childIds, from, to }: OccurrenceRange) =>
+        answer(queries, () =>
+          occurrenceList
+            .filter((item) => childIds.includes(item.childId) && item.day >= from && item.day <= to)
+            .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)),
+        )),
+  };
+  return { family, invites, tasks, occurrences } as unknown as Repositories;
 }

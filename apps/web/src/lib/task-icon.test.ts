@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FamilyIcon } from '@/components/icons';
-import { BackpackIcon, BallIcon, BookIcon } from '@/features/tasks/components/task-icons';
-import { CATEGORY_ICONS, taskIcon } from '@/features/tasks/lib/task-icon';
+import { BackpackIcon, BallIcon, BookIcon, FamilyIcon } from '@/components/icons';
+import { CATEGORY_ICONS, taskIcon } from '@/lib/task-icon';
 
 describe('taskIcon', () => {
   it('a key the web knows: the task icon', () => {

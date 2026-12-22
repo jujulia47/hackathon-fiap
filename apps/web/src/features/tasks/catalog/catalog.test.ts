@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG_ITEMS } from '@/features/tasks/catalog/catalog-items';
 import { catalogFor, catalogFormState, catalogSteps, catalogTitle, groupBySkill, searchCatalog } from '@/features/tasks/catalog/catalog';
 import { draftOf } from '@/features/tasks/lib/task-form-state';
-import { isTaskIconKey } from '@/features/tasks/lib/task-icon';
+import { isTaskIconKey } from '@/lib/task-icon';
 import { messages } from '@/messages/pt-BR';
 import { FAKE_SKILLS } from '@/testing/fake-repositories';
 

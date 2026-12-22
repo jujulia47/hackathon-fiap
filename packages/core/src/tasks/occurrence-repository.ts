@@ -3,6 +3,7 @@ import type { RepositoryResult } from '../errors/repository-errors';
 import type { LocalDate } from './local-date';
 import type { Mark } from './mark';
 import type { CanceledReason, OccurrenceStatus } from './occurrence-status';
+import type { TaskCategory } from './task-repository';
 
 export interface Occurrence {
   id: string;
@@ -33,6 +34,11 @@ export interface Occurrence {
   version: number;
 }
 
+/** An occurrence as the screens list it: with what the task looks like, read in the same query. */
+export interface OccurrenceListItem extends Occurrence {
+  task: { title: string; icon: string; category: TaskCategory };
+}
+
 export interface OccurrenceRange {
   childIds: string[];
   /** Inclusive local dates. */
@@ -41,6 +47,6 @@ export interface OccurrenceRange {
 }
 
 export interface OccurrenceRepository {
-  /** Ordered by scheduled time. */
-  listOccurrences(range: OccurrenceRange): RepositoryResult<Occurrence[]>;
+  /** Ordered by scheduled time, each with its task's title, icon and category. */
+  listOccurrences(range: OccurrenceRange): RepositoryResult<OccurrenceListItem[]>;
 }

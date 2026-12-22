@@ -2,17 +2,16 @@
 
 import type { ChildMember, Skill } from '@hackathon/core';
 import { createElement, useEffect, useRef, useState } from 'react';
-import { InfoIcon, ListIcon } from '@/components/icons';
+import { CrystalIcon, InfoIcon, ListIcon } from '@/components/icons';
 import { focusRing } from '@/components/interactive-styles';
 import { Button } from '@/components/ui/button';
 import { cx } from '@/components/ui/class-names';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Heading } from '@/components/ui/heading';
 import { TextField } from '@/components/ui/text-field';
-import { CrystalIcon } from '@/features/tasks/components/task-icons';
 import { catalogFor, catalogSteps, catalogTitle, groupBySkill, searchCatalog } from '@/features/tasks/catalog/catalog';
 import type { CatalogItem } from '@/features/tasks/catalog/catalog-items';
-import { TASK_ICONS } from '@/features/tasks/lib/task-icon';
+import { TASK_ICONS } from '@/lib/task-icon';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.taskCatalog;

@@ -15,3 +15,8 @@ export function monthStart(year: number, month: number): LocalDate {
 export function yearMonthOf(date: LocalDate): { year: number; month: number } {
   return { year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) };
 }
+
+/** The time ("HH:mm", 24 h) of an instant in the timezone, such as the family's. */
+export function timeIn(instant: string, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(instant));
+}

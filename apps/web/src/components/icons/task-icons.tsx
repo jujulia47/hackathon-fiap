@@ -1,6 +1,7 @@
-import { StrokeIcon, type IconProps } from '@/components/icons';
+import type { IconProps } from './eye-icon';
+import { StrokeIcon } from './stroke-icon';
 
-// Icons of the task screens, with the stroke of the other icons (StrokeIcon: 24 grid, 2px round
+// Icons of the tasks (the pictures a task can have) and of the task form, with the stroke of the other icons (StrokeIcon: 24 grid, 2px round
 // stroke, currentColor). Family reuses FamilyIcon of the navigation.
 
 /** Casa: a house with a door, unlike the navigation's "Início". */

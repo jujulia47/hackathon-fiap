@@ -1,0 +1,178 @@
+import { ok, type FamilyMember, type OccurrenceListItem, type OccurrenceRange, type RepositoryError, type Result } from '@hackathon/core';
+import { render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { messages } from '@/messages/pt-BR';
+import { pushedUrls, resetFakeNavigation } from '@/testing/fake-navigation';
+import { FakeProviders } from '@/testing/fake-providers';
+import {
+  FAKE_CHILD,
+  FAKE_CONTEXT,
+  FAKE_SECOND_CHILD,
+  fakeOccurrence,
+  fakeTask,
+  type FakeOptions,
+} from '@/testing/fake-repositories';
+import { DashboardScreen } from './dashboard-screen';
+
+vi.mock('next/navigation', async () => (await import('@/testing/fake-navigation')).fakeNavigation);
+
+const text = messages.dashboard;
+const MEMBERS: FamilyMember[] = [
+  { kind: 'guardian', id: FAKE_CONTEXT.profile.id, displayName: 'Ana Souza', avatarColor: 'teal' },
+  FAKE_CHILD,
+  FAKE_SECOND_CHILD,
+];
+
+function renderScreen(options: FakeOptions = {}) {
+  return render(
+    <FakeProviders members={MEMBERS} {...options}>
+      <DashboardScreen />
+    </FakeProviders>,
+  );
+}
+
+/** A promise the test resolves when it wants: a slow answer from the database. */
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+/** One occurrence named after its week ("Semana 2026-11-23"), to see which answer is on the screen. */
+const occurrenceOfWeek = (from: string, childId = FAKE_CHILD.id): OccurrenceListItem =>
+  fakeOccurrence({
+    id: `${from}-${childId}`,
+    childId,
+    day: from,
+    status: 'done',
+    task: { title: `Semana ${from} ${childId}`, icon: 'book', category: 'school' },
+  });
+
+const titleOf = (from: string, childId = FAKE_CHILD.id) => `Semana ${from} ${childId}`;
+const button = (name: string) => screen.getByRole('button', { name });
+const summaryValue = (label: string) => {
+  const term = screen.getByText(label, { selector: 'dt' });
+  return term.parentElement?.querySelector('dd')?.textContent;
+};
+
+beforeEach(() => {
+  // Wednesday 23/12/2026, 12:00 in São Paulo: the current week is 21 to 27 December.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-23T15:00:00Z'));
+  resetFakeNavigation('/dashboard');
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('DashboardScreen: the week', () => {
+  it('summary with labels, "Hoje" in words, recorded days up to today and the plan after it', async () => {
+    renderScreen({
+      occurrences: [
+        fakeOccurrence({ id: 'a', day: '2026-12-21', status: 'done' }),
+        fakeOccurrence({ id: 'b', day: '2026-12-22', status: 'not_done' }),
+        fakeOccurrence({ id: 'c', day: '2026-12-23', status: 'awaiting_confirmation', scheduledAt: '2026-12-23T23:00:00Z' }),
+        fakeOccurrence({ id: 'd', day: '2026-12-23', status: 'canceled' }),
+      ],
+      tasks: [fakeTask(), fakeTask({ id: 'paused', title: 'Pausada', status: 'paused' })],
+    });
+
+    expect(await screen.findByRole('heading', { level: 1, name: text.greeting('Ana Souza') })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 2, name: '21 a 27 de dezembro' })).toBeVisible();
+    expect(summaryValue(text.summary.done)).toBe('1');
+    expect(summaryValue(text.summary.awaitingConfirmation)).toBe('1');
+    expect(summaryValue(text.summary.pending)).toBe('0');
+    expect(summaryValue(text.summary.notDone)).toBe('1');
+    expect(screen.getByRole('link', { name: text.seeConfirmations })).toHaveAttribute('href', '/confirmations');
+
+    const today = screen.getByRole('region', { name: 'Qua, 23/12 Hoje' });
+    // 23:00 UTC is 20:00 in São Paulo; the canceled one is left out.
+    expect(within(today).getByText('20:00')).toBeVisible();
+    expect(within(today).getByText(messages.occurrenceStatus.awaiting_confirmation)).toBeVisible();
+    expect(within(today).queryByText(messages.occurrenceStatus.canceled)).toBeNull();
+
+    // Future days: the active task planned; the paused one, not.
+    const thursday = screen.getByRole('region', { name: 'Qui, 24/12' });
+    expect(within(thursday).getByText(text.planned)).toBeVisible();
+    expect(within(thursday).queryByText('Pausada')).toBeNull();
+    expect(screen.getAllByText(text.planned)).toHaveLength(4);
+  });
+
+  it('a day without anything says so', async () => {
+    resetFakeNavigation('/dashboard?week=2026-11-30');
+    renderScreen();
+    const monday = await screen.findByRole('region', { name: 'Seg, 30/11' });
+    expect(within(monday).getByText(text.emptyDay)).toBeVisible();
+  });
+
+  it('the buttons put the week in the URL; "Esta semana" takes it out', async () => {
+    resetFakeNavigation('/dashboard?child=child-1');
+    renderScreen();
+    await userEvent.click(await screen.findByRole('button', { name: text.nextWeek }));
+    expect(pushedUrls.at(-1)).toBe('/dashboard?child=child-1&week=2026-12-28');
+    expect(await screen.findByRole('heading', { level: 2, name: '28 de dezembro de 2026 a 3 de janeiro de 2027' })).toBeVisible();
+    await userEvent.click(button(text.thisWeek));
+    expect(pushedUrls.at(-1)).toBe('/dashboard?child=child-1');
+  });
+});
+
+describe('DashboardScreen: fast switches never show an older answer', () => {
+  it('weeks: a slow answer and then a fast one; only the last week shows', async () => {
+    const slow = deferred<Result<OccurrenceListItem[], RepositoryError>>();
+    const listOccurrences = ({ from, childIds }: OccurrenceRange) => {
+      // The week before is slow; every other week answers at once.
+      if (from === '2026-11-23') return slow.promise;
+      return Promise.resolve(ok(childIds.map((childId) => occurrenceOfWeek(from, childId))));
+    };
+    resetFakeNavigation('/dashboard?child=child-1&week=2026-11-30');
+    renderScreen({ listOccurrences });
+    expect(await screen.findByText(titleOf('2026-11-30'))).toBeVisible();
+
+    await userEvent.click(button(text.previousWeek));
+    // The slow week is loading: the screen does not keep showing the week it left.
+    expect(await screen.findByRole('heading', { level: 2, name: '23 a 29 de novembro' })).toBeVisible();
+    expect(screen.getByText(text.weekLoading)).toBeInTheDocument();
+    expect(screen.queryByText(titleOf('2026-11-30'))).toBeNull();
+
+    await userEvent.click(button(text.previousWeek));
+    expect(await screen.findByText(titleOf('2026-11-16'))).toBeVisible();
+
+    // The slow answer arrives last, and lands only in its own week's cache.
+    slow.resolve(ok([occurrenceOfWeek('2026-11-23')]));
+    await slow.promise;
+    await new Promise((done) => setTimeout(done, 50));
+    expect(screen.getByRole('heading', { level: 2, name: '16 a 22 de novembro' })).toBeVisible();
+    expect(screen.getByText(titleOf('2026-11-16'))).toBeVisible();
+    expect(screen.queryByText(titleOf('2026-11-23'))).toBeNull();
+
+    // Going back to that week now shows its answer, from the cache.
+    await userEvent.click(button(text.nextWeek));
+    expect(await screen.findByText(titleOf('2026-11-23'))).toBeVisible();
+  });
+
+  it('children: a slow child and then a fast one; only the last child shows', async () => {
+    const slow = deferred<Result<OccurrenceListItem[], RepositoryError>>();
+    const listOccurrences = ({ from, childIds }: OccurrenceRange) => {
+      if (childIds.length === 1 && childIds[0] === FAKE_CHILD.id) return slow.promise;
+      return Promise.resolve(ok(childIds.map((childId) => occurrenceOfWeek(from, childId))));
+    };
+    resetFakeNavigation('/dashboard?week=2026-11-30');
+    renderScreen({ listOccurrences });
+    expect(await screen.findByText(titleOf('2026-11-30', FAKE_SECOND_CHILD.id))).toBeVisible();
+
+    await userEvent.click(screen.getByRole('tab', { name: FAKE_CHILD.displayName }));
+    expect(await screen.findByText(text.weekLoading)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: FAKE_SECOND_CHILD.displayName }));
+    expect(await screen.findByText(titleOf('2026-11-30', FAKE_SECOND_CHILD.id))).toBeVisible();
+
+    slow.resolve(ok([occurrenceOfWeek('2026-11-30', FAKE_CHILD.id)]));
+    await slow.promise;
+    await new Promise((done) => setTimeout(done, 50));
+    expect(screen.getByRole('tab', { name: FAKE_SECOND_CHILD.displayName })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByText(titleOf('2026-11-30', FAKE_CHILD.id))).toBeNull();
+  });
+});

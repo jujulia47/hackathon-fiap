@@ -180,6 +180,8 @@ describe('SupabaseOccurrenceRepository', () => {
       completedStepPositions: [],
       canceledReason: null,
       version: expect.any(Number),
+      // The task, read in the same query.
+      task: { title: 'Ler um capítulo', icon: 'book', category: 'school' },
     });
   });
 

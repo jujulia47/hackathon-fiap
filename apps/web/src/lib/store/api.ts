@@ -11,7 +11,7 @@ import type {
   GuardianMember,
   Invite,
   MyContext,
-  Occurrence,
+  OccurrenceListItem,
   OccurrenceRange,
   RepositoryError,
   RepositoryResult,
@@ -128,7 +128,9 @@ export const api = createApi({
     }),
 
     // Occurrences (read only for now) -------------------------------------------------
-    listOccurrences: build.query<Occurrence[], OccurrenceRange>({
+    // Each range is its own cache entry: screens read currentData, the answer for the range they
+    // ask now, so a late answer for an older range never shows on the newer one.
+    listOccurrences: build.query<OccurrenceListItem[], OccurrenceRange>({
       queryFn: (range, queryApi) => call(queryApi, (r) => r.occurrences.listOccurrences(range)),
       providesTags: ['Occurrences'],
     }),

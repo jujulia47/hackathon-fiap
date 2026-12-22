@@ -122,7 +122,24 @@ export {
   type TaskRepository,
   type TaskSkill,
 } from './tasks/task-repository';
-export type { Occurrence, OccurrenceRange, OccurrenceRepository } from './tasks/occurrence-repository';
+export type { Occurrence, OccurrenceListItem, OccurrenceRange, OccurrenceRepository } from './tasks/occurrence-repository';
+export {
+  plannedOccurrences,
+  summaryGroupOf,
+  weekDates,
+  weekDays,
+  weekStartOf,
+  weekSummary,
+  WEEK_SUMMARY_GROUPS,
+  type PlannableTask,
+  type PlannedOccurrence,
+  type RecordedOccurrence,
+  type WeekDay,
+  type WeekEntry,
+  type WeekInput,
+  type WeekSummary,
+  type WeekSummaryGroup,
+} from './tasks/week';
 export {
   DEFAULT_SKILLS,
   DEFAULT_SKILL_KEY_BY_CATEGORY,

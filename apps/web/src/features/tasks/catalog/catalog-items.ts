@@ -2,7 +2,7 @@
 // messages/pt-BR.ts (taskCatalog.items), under the same key. Skills go by the keys of the default
 // skills (DEFAULT_SKILLS in the core); a test checks each key exists and fits the item's modes.
 import type { ChildMode, TaskCategory } from '@hackathon/core';
-import type { TaskIconKey } from '@/features/tasks/lib/task-icon';
+import type { TaskIconKey } from '@/lib/task-icon';
 import { messages } from '@/messages/pt-BR';
 
 export type CatalogKey = keyof typeof messages.taskCatalog.items;

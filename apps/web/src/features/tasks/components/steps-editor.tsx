@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 import { TextField } from '@/components/ui/text-field';
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@/features/tasks/components/task-icons';
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@/components/icons';
 import { addStep, moveStep, removeStep, type StepFocus, type StepItem } from '@/features/tasks/lib/step-list';
 import { messages } from '@/messages/pt-BR';
 

@@ -1,6 +1,28 @@
 import type { AvatarColor, ChildMode, RuleErrorCode, TaskCategory } from '@hackathon/core';
 
+// 0 = Sunday ... 6 = Saturday, as in the core.
+const SHORT_DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
+
 export const messages = {
+  // Names for the dates of more than one screen.
+  dates: {
+    shortDayNames: SHORT_DAY_NAMES,
+    // January first, as in Date.getUTCMonth() + 1.
+    monthNames: [
+      'janeiro',
+      'fevereiro',
+      'março',
+      'abril',
+      'maio',
+      'junho',
+      'julho',
+      'agosto',
+      'setembro',
+      'outubro',
+      'novembro',
+      'dezembro',
+    ],
+  },
   metadata: {
     title: 'Hackathon FIAP',
     description: 'Rotinas para famílias, no ritmo de cada criança.',
@@ -394,8 +416,7 @@ export const messages = {
       weekends: (time: string) => `Fins de semana às ${time}`,
       someDays: (days: string, time: string) => `${days} às ${time}`,
       once: (date: string, time: string) => `Única · ${date} às ${time}`,
-      // 0 = Sunday ... 6 = Saturday, as in the core.
-      dayNames: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+      dayNames: SHORT_DAY_NAMES,
       and: 'e',
     },
   },
@@ -649,7 +670,34 @@ export const messages = {
   dashboard: {
     greeting: (name: string) => `Olá, ${name}`,
     loading: 'Carregando…',
-    description: 'Este é o seu painel. Em breve, a rotina da família aparece aqui.',
+    loadError: 'Não deu para carregar o painel',
+    childTabs: 'Filho',
+    allChildren: 'Todos',
+    weekNavigation: 'Semana',
+    previousWeek: 'Semana anterior',
+    thisWeek: 'Esta semana',
+    nextWeek: 'Próxima semana',
+    /** "21 a 27 de dezembro", "30 de novembro a 6 de dezembro". */
+    weekRange: (first: string, last: string) => `${first} a ${last}`,
+    dayOfMonth: (day: number, month: string) => `${day} de ${month}`,
+    withYear: (date: string, year: number) => `${date} de ${year}`,
+    /** "Seg, 21/12". */
+    dayTitle: (dayName: string, date: string) => `${dayName}, ${date}`,
+    weekLoading: 'Carregando a semana…',
+    weekLoadError: 'Não deu para carregar a semana',
+    summaryTitle: 'Resumo da semana',
+    summaryNote: 'Conta as tarefas até hoje. As planejadas entram quando o dia chega.',
+    summary: {
+      done: 'Feito',
+      awaitingConfirmation: 'Aguardando confirmação',
+      pending: 'Pendente',
+      notDone: 'Não realizada',
+    },
+    seeConfirmations: 'Ver confirmações',
+    today: 'Hoje',
+    planned: 'Planejada',
+    emptyDay: 'Nada para este dia',
+    daysTitle: 'Dias da semana',
   },
   errorScreen: {
     signedIn: {

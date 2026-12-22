@@ -31,7 +31,7 @@ import { STEP_ADD_ID, StepsEditor, stepInputId } from '@/features/tasks/componen
 import { describeSchedule } from '@/features/tasks/lib/describe-schedule';
 import { draftErrorMessage, draftOf, sameFormState, type TaskFormState } from '@/features/tasks/lib/task-form-state';
 import { taskChanges } from '@/features/tasks/lib/task-changes';
-import { CATEGORY_ICONS, TASK_ICON_KEYS, TASK_ICON_NAMES, TASK_ICONS } from '@/features/tasks/lib/task-icon';
+import { CATEGORY_ICONS, TASK_ICON_KEYS, TASK_ICON_NAMES, TASK_ICONS } from '@/lib/task-icon';
 import { taskFiltersQuery, DEFAULT_TASK_FILTERS } from '@/features/tasks/lib/task-filters';
 import { useFamilyToday } from '@/hooks/use-family-today';
 import { useFormSubmit } from '@/hooks/use-form-submit';

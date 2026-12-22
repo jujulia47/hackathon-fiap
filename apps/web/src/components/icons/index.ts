@@ -1,4 +1,4 @@
-export { CloseIcon, InboxIcon, MenuIcon, SignOutIcon, UserIcon } from './action-icons';
+export { ChevronLeftIcon, ChevronRightIcon, CloseIcon, InboxIcon, MenuIcon, SignOutIcon, UserIcon } from './action-icons';
 export { AlertIcon } from './alert-icon';
 export { CheckIcon } from './check-icon';
 export { ChevronDownIcon } from './chevron-down-icon';
@@ -26,3 +26,29 @@ export {
   SlashCircleIcon,
 } from './status-icons';
 export { StrokeIcon } from './stroke-icon';
+export {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  BackpackIcon,
+  BallIcon,
+  BedIcon,
+  BookIcon,
+  BroomIcon,
+  CartIcon,
+  ClockIcon,
+  CoinIcon,
+  CrystalIcon,
+  HeartIcon,
+  HouseIcon,
+  MinusIcon,
+  MoonIcon,
+  PanIcon,
+  PawIcon,
+  PlantIcon,
+  PlateIcon,
+  PlusIcon,
+  ShirtIcon,
+  ShowerIcon,
+  ToothIcon,
+  TrashIcon,
+} from './task-icons';

@@ -43,3 +43,21 @@ export function InboxIcon(props: IconProps) {
     </StrokeIcon>
   );
 }
+
+/** "Anterior": points left. */
+export function ChevronLeftIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M15 6l-6 6 6 6" />
+    </StrokeIcon>
+  );
+}
+
+/** "Próxima": points right. */
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M9 6l6 6-6 6" />
+    </StrokeIcon>
+  );
+}

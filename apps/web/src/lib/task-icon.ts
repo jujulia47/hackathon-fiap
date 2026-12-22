@@ -1,17 +1,19 @@
 import type { Task, TaskCategory } from '@hackathon/core';
 import type { ComponentType } from 'react';
-import { CalendarIcon, FamilyIcon, type IconProps } from '@/components/icons';
 import {
   BackpackIcon,
   BallIcon,
   BedIcon,
   BookIcon,
   BroomIcon,
+  CalendarIcon,
   CartIcon,
   ClockIcon,
   CoinIcon,
+  FamilyIcon,
   HeartIcon,
   HouseIcon,
+  type IconProps,
   MoonIcon,
   PanIcon,
   PawIcon,
@@ -20,7 +22,7 @@ import {
   ShirtIcon,
   ShowerIcon,
   ToothIcon,
-} from '@/features/tasks/components/task-icons';
+} from '@/components/icons';
 import { messages } from '@/messages/pt-BR';
 
 type Icon = ComponentType<IconProps>;

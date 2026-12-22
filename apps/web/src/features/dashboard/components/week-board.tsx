@@ -1,0 +1,251 @@
+'use client';
+
+import {
+  addDays,
+  compareLocalDates,
+  weekDays,
+  weekSummary,
+  WEEK_SUMMARY_GROUPS,
+  type ChildMember,
+  type LocalDate,
+  type OccurrenceListItem,
+  type PlannableTask,
+  type WeekDay,
+  type WeekEntry,
+  type WeekSummaryGroup,
+} from '@hackathon/core';
+import Link from 'next/link';
+import { createElement, useId, type ComponentType } from 'react';
+import {
+  CalendarIcon,
+  CheckCircleIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CircleIcon,
+  ClockIcon,
+  HourglassIcon,
+  MinusCircleIcon,
+  type IconProps,
+} from '@/components/icons';
+import { linkClass } from '@/components/interactive-styles';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { cx } from '@/components/ui/class-names';
+import { ErrorState } from '@/components/ui/error-state';
+import { Heading } from '@/components/ui/heading';
+import { LoadingState } from '@/components/ui/loading-state';
+import { StatusBadge } from '@/components/ui/status-badge';
+import type { FamilyWeek } from '@/features/dashboard/lib/family-week';
+import { dayTitle, weekRangeLabel } from '@/features/dashboard/lib/week-labels';
+import { timeIn } from '@/lib/dates/today-in';
+import { CONFIRMATIONS_PATH } from '@/lib/paths';
+import { useListOccurrencesQuery, useListTasksQuery } from '@/lib/store';
+import { taskIcon } from '@/lib/task-icon';
+import { messages } from '@/messages/pt-BR';
+
+const text = messages.dashboard;
+const NO_OCCURRENCES: OccurrenceListItem[] = [];
+const NO_TASKS: PlannableTask[] = [];
+
+/** Same icons and colors as the status badges of each group. */
+const SUMMARY_ICONS: Record<WeekSummaryGroup, { icon: ComponentType<IconProps>; color: string }> = {
+  done: { icon: CheckCircleIcon, color: 'text-forest' },
+  awaitingConfirmation: { icon: HourglassIcon, color: 'text-gold-ink' },
+  pending: { icon: CircleIcon, color: 'text-ink-muted' },
+  notDone: { icon: MinusCircleIcon, color: 'text-ink-muted' },
+};
+
+export interface WeekBoardProps {
+  /** The children shown: one (a child's tab) or all of them. */
+  shownChildren: ChildMember[];
+  /** The Monday of the week shown. */
+  start: LocalDate;
+  /** The family's current week and today. */
+  current: FamilyWeek;
+  timeZone: string;
+  /** Null: back to the current week. */
+  onWeekChange: (start: LocalDate | null) => void;
+}
+
+/**
+ * One week of the family: the navigation, the summary and the seven days. Past days and today come
+ * from the recorded occurrences; future days are planned from the active tasks (ADR-005).
+ *
+ * Each query reads currentData, the answer for the arguments asked now: while the new week (or
+ * child) loads, the screen shows the loading state, never the previous week's data, and a late
+ * answer for an older week fills only its own cache entry.
+ */
+export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChange }: WeekBoardProps) {
+  const { today } = current;
+  const end = addDays(start, 6);
+  const hasRecordedDays = compareLocalDates(start, today) <= 0;
+  const hasFutureDays = compareLocalDates(end, today) > 0;
+  const onlyChild = shownChildren.length === 1 ? shownChildren[0] : undefined;
+
+  const occurrences = useListOccurrencesQuery(
+    { childIds: shownChildren.map((child) => child.id), from: start, to: hasFutureDays ? today : end },
+    { skip: !hasRecordedDays },
+  );
+  const tasks = useListTasksQuery({ ...(onlyChild ? { childId: onlyChild.id } : {}), statuses: ['active'] }, { skip: !hasFutureDays });
+  const recorded = hasRecordedDays ? occurrences.currentData : NO_OCCURRENCES;
+  const plan = hasFutureDays ? tasks.currentData : NO_TASKS;
+  const failed = (hasRecordedDays && occurrences.isError) || (hasFutureDays && tasks.isError);
+
+  const range = weekRangeLabel(start, Number(today.slice(0, 4)));
+
+  let content;
+  if (failed) {
+    content = (
+      <ErrorState
+        title={text.weekLoadError}
+        description={messages.errors.infrastructure}
+        onRetry={() => {
+          if (occurrences.isError) void occurrences.refetch();
+          if (tasks.isError) void tasks.refetch();
+        }}
+      />
+    );
+  } else if (!recorded || !plan) {
+    content = <LoadingState label={text.weekLoading} lines={6} />;
+  } else {
+    const days = weekDays({ start, today, occurrences: recorded, tasks: plan });
+    const names = new Map(shownChildren.map((child) => [child.id, child.displayName]));
+    content = (
+      <>
+        <SummaryPanel recorded={recorded} />
+        <ol aria-label={text.daysTitle} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {days.map((day) => (
+            <li key={day.date} className="flex">
+              <DayCard day={day} timeZone={timeZone} childName={onlyChild ? null : (childId) => names.get(childId) ?? ''} />
+            </li>
+          ))}
+        </ol>
+      </>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Heading level={2} className="font-display text-title-md text-ink">
+          {range}
+        </Heading>
+        <nav aria-label={text.weekNavigation} className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" icon={<ChevronLeftIcon className="size-icon-sm" />} onClick={() => onWeekChange(addDays(start, -7))}>
+            {text.previousWeek}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => onWeekChange(null)}>
+            {text.thisWeek}
+          </Button>
+          <Button variant="secondary" size="sm" icon={<ChevronRightIcon className="size-icon-sm" />} onClick={() => onWeekChange(addDays(start, 7))}>
+            {text.nextWeek}
+          </Button>
+        </nav>
+      </div>
+      {/* The buttons keep the focus: the new week is announced here. */}
+      <p className="sr-only" aria-live="polite">
+        {range}
+      </p>
+      {content}
+    </div>
+  );
+}
+
+function SummaryPanel({ recorded }: { recorded: readonly OccurrenceListItem[] }) {
+  const titleId = useId();
+  const summary = weekSummary(recorded);
+  return (
+    <section aria-labelledby={titleId} className="flex flex-col gap-2">
+      <Heading level={3} id={titleId} className="text-label text-ink">
+        {text.summaryTitle}
+      </Heading>
+      {/* A label with every number (dt), and the number (dd): never a number alone. */}
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {WEEK_SUMMARY_GROUPS.map((group) => {
+          const { icon, color } = SUMMARY_ICONS[group];
+          return (
+            <div key={group} className="flex flex-col gap-1 rounded-md bg-surface-card p-4 surface-edge">
+              <dt className="flex items-center gap-2 text-label text-ink">
+                {createElement(icon, { className: cx('size-icon-md shrink-0', color) })}
+                {text.summary[group]}
+              </dt>
+              <dd className="font-display text-title-lg text-ink">{summary[group]}</dd>
+              {group === 'awaitingConfirmation' ? (
+                <dd>
+                  <Link href={CONFIRMATIONS_PATH} className={cx('text-label', linkClass)}>
+                    {text.seeConfirmations}
+                  </Link>
+                </dd>
+              ) : null}
+            </div>
+          );
+        })}
+      </dl>
+      <p className="text-caption text-ink-muted">{text.summaryNote}</p>
+    </section>
+  );
+}
+
+interface DayCardProps {
+  day: WeekDay<OccurrenceListItem>;
+  timeZone: string;
+  /** The child's name on each entry, in the "Todos" tab; null in a child's tab. */
+  childName: ((childId: string) => string) | null;
+}
+
+function DayCard({ day, timeZone, childName }: DayCardProps) {
+  const titleId = useId();
+  return (
+    <section aria-labelledby={titleId} className="flex flex-1 flex-col gap-3 rounded-md bg-surface-card p-4 surface-edge">
+      {/* "Hoje" is a word in the title, not only a color. */}
+      <Heading level={3} id={titleId} className="text-label text-ink">
+        {dayTitle(day.date)}
+        {day.isToday ? (
+          <>
+            {' '}
+            <Badge variant="info" icon={<CalendarIcon className="size-icon-sm" />} className="ml-1 align-middle">
+              {text.today}
+            </Badge>
+          </>
+        ) : null}
+      </Heading>
+      {day.entries.length === 0 ? (
+        <p className="text-body text-ink-muted">{text.emptyDay}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {day.entries.map((entry) => (
+            <EntryRow key={entryKey(entry)} entry={entry} timeZone={timeZone} childName={childName} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+const entryKey = (entry: WeekEntry<OccurrenceListItem>) =>
+  entry.kind === 'recorded' ? entry.occurrence.id : `${entry.planned.taskId}-${entry.planned.day}`;
+
+function EntryRow({ entry, timeZone, childName }: { entry: WeekEntry<OccurrenceListItem> } & Omit<DayCardProps, 'day'>) {
+  const recorded = entry.kind === 'recorded' ? entry.occurrence : null;
+  const item = entry.kind === 'recorded' ? entry.occurrence : entry.planned;
+  // Recorded: the time it was scheduled for, in the family's timezone. Planned: the task's time.
+  const time = entry.kind === 'recorded' ? timeIn(entry.occurrence.scheduledAt, timeZone) : entry.planned.timeOfDay;
+  return (
+    <li className="flex items-start gap-3">
+      {createElement(taskIcon(item.task), { className: 'mt-1 size-icon-md shrink-0 text-primary-ink' })}
+      <div className="flex min-w-0 flex-col items-start gap-1">
+        <p className="break-words text-body text-ink">
+          <span className="tabular-nums text-ink-muted">{time}</span> {item.task.title}
+        </p>
+        {childName ? <p className="text-caption text-ink-muted">{childName(item.childId)}</p> : null}
+        {recorded ? (
+          <StatusBadge status={recorded.status} />
+        ) : (
+          <Badge variant="neutral" icon={<ClockIcon className="size-icon-sm" />}>
+            {text.planned}
+          </Badge>
+        )}
+      </div>
+    </li>
+  );
+}
