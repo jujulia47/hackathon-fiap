@@ -24,9 +24,11 @@
     "@hackathon/core": "*",
     "@hackathon/infrastructure": "*",
     "@hackathon/tokens": "*",
+    "@reduxjs/toolkit": "2.16.0",
     "next": "16.5.3",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-redux": "9.3.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

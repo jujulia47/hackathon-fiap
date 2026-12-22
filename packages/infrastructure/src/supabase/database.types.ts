@@ -808,6 +808,9 @@ isOneToOne: false
 "child_snapshot":
 { Args: { "child_id": string }; Returns: Json
                            },
+"clean_invite_attempts":
+{ Args: { "as_of"?: string }; Returns: number
+                           },
 "close_past_days":
 { Args: { "as_of": string,"family_id": string }; Returns: number
                            },

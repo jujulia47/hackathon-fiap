@@ -331,6 +331,37 @@ describe('cancel_invite', () => {
   });
 });
 
+describe('clean_invite_attempts', () => {
+  it('deletes the attempts older than 7 days and keeps the newer ones', async () => {
+    const client = await invitee();
+    const userId = await userIdOf(client);
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+    const { error: insertError } = await admin.from('invite_attempts').insert([
+      { user_id: userId, succeeded: false, attempted_at: daysAgo(8) },
+      { user_id: userId, succeeded: false, attempted_at: daysAgo(6) },
+    ]);
+    expect(insertError).toBeNull();
+
+    const { data: deleted, error } = await admin.rpc('clean_invite_attempts');
+    expect(error).toBeNull();
+    expect(deleted).toBeGreaterThanOrEqual(1);
+    const remaining = await attemptsOf(client);
+    expect(remaining).toHaveLength(1);
+    expect(new Date(remaining[0]?.attempted_at ?? '').getTime()).toBeGreaterThan(Date.now() - 7 * 86_400_000);
+  });
+
+  it('runs once a day with pg_cron and only with the secret key', async () => {
+    const { data: jobs } = await admin.rpc('cron_jobs');
+    expect(jobs).toContainEqual({
+      jobname: 'clean-invite-attempts',
+      schedule: '0 3 * * *',
+      command: 'select public.clean_invite_attempts()',
+      active: true,
+    });
+    expect((await ana.rpc('clean_invite_attempts')).error?.code).toBe(PERMISSION_DENIED);
+  });
+});
+
 describe('reads through the API', () => {
   it('the other family does not read the invites', async () => {
     const invite = await createInvite(ana, 'Segredo');

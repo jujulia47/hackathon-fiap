@@ -1,0 +1,72 @@
+// Shared setup for the repository tests. They run against the local Supabase (npx supabase start).
+// The secret key only prepares and removes data; the repositories always use a signed-in user.
+import { randomUUID } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+import { expect } from 'vitest';
+import type { RepositoryError, Result } from '@hackathon/core';
+import type { DatabaseClient } from './client';
+import type { Database } from './database.types';
+
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Missing ${name}. Run npx supabase start and fill supabase/.env.local.`);
+  return value;
+}
+
+const url = requireEnv('SUPABASE_URL');
+const publishableKey = requireEnv('SUPABASE_PUBLISHABLE_KEY');
+const clientOptions = { auth: { persistSession: false, autoRefreshToken: false } };
+
+export const admin = createClient<Database>(url, requireEnv('SUPABASE_SECRET_KEY'), clientOptions);
+
+const runId = randomUUID().slice(0, 8);
+const password = `test-${randomUUID()}`;
+const userIds: string[] = [];
+const familyIds: string[] = [];
+let userCount = 0;
+
+/** A new user with no profile, signed in: the client a repository receives in the app. */
+export async function signedInClient(label: string): Promise<{ client: DatabaseClient; userId: string }> {
+  userCount += 1;
+  const email = `repo-${label}-${userCount}-${runId}@example.test`;
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  if (error) throw error;
+  userIds.push(data.user.id);
+  const client = createClient<Database>(url, publishableKey, clientOptions);
+  const signIn = await client.auth.signInWithPassword({ email, password });
+  if (signIn.error) throw signIn.error;
+  return { client, userId: data.user.id };
+}
+
+export function trackFamily(familyId: string): void {
+  familyIds.push(familyId);
+}
+
+export async function cleanup(): Promise<void> {
+  if (familyIds.length > 0) {
+    const { error } = await admin.from('families').delete().in('id', familyIds);
+    if (error) throw error;
+  }
+  for (const id of userIds) {
+    const { error } = await admin.auth.admin.deleteUser(id);
+    if (error) throw error;
+  }
+}
+
+/** The value of an ok result; fails the test otherwise. */
+export function expectOk<T>(result: Result<T, RepositoryError>): T {
+  if (!result.ok) expect.fail(`Expected ok, got ${JSON.stringify(result.error)}`);
+  return result.value;
+}
+
+/** The error of a failed result; fails the test otherwise. */
+export function expectFail<T>(result: Result<T, RepositoryError>): RepositoryError {
+  if (result.ok) expect.fail(`Expected an error, got ${JSON.stringify(result.value)}`);
+  return result.error;
+}
+
+/** First day of the month, `years` years ago (in UTC; enough for the age checks). */
+export function birthMonthYearsAgo(years: number): string {
+  const now = new Date();
+  return `${now.getUTCFullYear() - years}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`;
+}

@@ -64,3 +64,53 @@ export {
 } from './skills/skill-level';
 export { occurrenceDatesBetween, type TaskSchedule, type TaskStatus } from './tasks/recurrence';
 export { AVATAR_COLORS, isAvatarColor, type AvatarColor } from './profiles/avatar-colors';
+export { fail, ok, type Result } from './errors/result';
+export {
+  infrastructureError,
+  isRuleError,
+  ruleError,
+  type InfrastructureError,
+  type RepositoryError,
+  type RepositoryResult,
+  type RuleError,
+} from './errors/repository-errors';
+export {
+  readAlreadyApprovedDetail,
+  readTooManyAttemptsDetail,
+  readVersionConflictDetail,
+  type AlreadyApprovedDetail,
+  type TooManyAttemptsDetail,
+  type VersionConflictDetail,
+} from './errors/error-details';
+export type {
+  AddChildInput,
+  ChildMember,
+  ContextProfile,
+  CreateFamilyInput,
+  Family,
+  FamilyMember,
+  FamilyRepository,
+  GuardianMember,
+  MyContext,
+  ProfileKind,
+  UpdateChildInput,
+  UpdateFamilyInput,
+  UpdateMyProfileInput,
+} from './family/family-repository';
+export type { AcceptInviteInput, CreatedInvite, Invite, InviteRepository } from './invites/invite-repository';
+export { inviteStatus, type InviteStatus } from './invites/invite-status';
+export {
+  TASK_CATEGORIES,
+  type ConfirmationReleasedBy,
+  type SaveTaskInput,
+  type SetTaskStatusInput,
+  type Skill,
+  type SkillFilter,
+  type Task,
+  type TaskCategory,
+  type TaskDetail,
+  type TaskFilter,
+  type TaskRepository,
+  type TaskSkill,
+} from './tasks/task-repository';
+export type { Occurrence, OccurrenceRange, OccurrenceRepository } from './tasks/occurrence-repository';

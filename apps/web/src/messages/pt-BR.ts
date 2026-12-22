@@ -1,3 +1,5 @@
+import type { RuleErrorCode } from '@hackathon/core';
+
 export const messages = {
   metadata: {
     title: 'Hackathon FIAP',
@@ -98,6 +100,34 @@ export const messages = {
       noAccount: 'Ainda não tem conta?',
       signUpLink: 'Criar conta',
     },
+  },
+  firstAccess: {
+    metadataTitle: 'Primeiro acesso · Hackathon FIAP',
+    title: 'Vamos montar a sua família',
+    loading: 'Preparando o primeiro acesso…',
+    signOut: 'Sair',
+  },
+  // Repository errors (src/lib/errors/error-message.ts picks the sentence and fills the detail).
+  errors: {
+    rule: {
+      not_found: 'Não encontramos o que você procurava. Pode ter sido removido.',
+      invalid_transition: 'Isso não pode ser feito agora. Atualize a página e tente de novo.',
+      not_allowed_for_actor: 'Você não tem permissão para fazer isso.',
+      postpone_limit_reached: 'O limite de adiamentos de hoje já foi usado.',
+      correction_window_closed: 'O prazo para corrigir esta tarefa já passou.',
+      too_early_for_auto_approval: 'Ainda não chegou a hora da aprovação automática.',
+      invalid_input: 'Algum dado não está certo. Confira e tente de novo.',
+      already_approved: 'Esta tarefa já foi aprovada.',
+      version_conflict: 'Esta tarefa mudou enquanto você editava. Confira a versão atual antes de salvar.',
+      invalid_code: 'Código inválido. Confira o código com quem convidou você.',
+      too_many_attempts: 'Muitas tentativas com código errado. Espere um pouco e tente de novo.',
+    } satisfies Record<RuleErrorCode, string>,
+    infrastructure: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.',
+    alreadyApprovedBy: (name: string, time: string) => `Já aprovada por ${name} às ${time}.`,
+    alreadyApprovedAutomatically: (time: string) => `Já aprovada automaticamente às ${time}.`,
+    versionConflictBy: (name: string, time: string) =>
+      `${name} mudou esta tarefa às ${time}. Confira a versão atual antes de salvar.`,
+    retryIn: (minutes: number) => `Tente de novo em ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.`,
   },
   dashboard: {
     greeting: (name: string) => `Olá, ${name}`,

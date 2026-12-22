@@ -1,0 +1,36 @@
+// snake_case <-> camelCase for occurrences.
+import type { CanceledReason, Occurrence } from '@hackathon/core';
+import type { Tables } from '../database.types';
+
+// occurrence_mark_for is a computed field (a function), not a column: select('*') does not bring it.
+export type OccurrenceRow = Omit<Tables<'occurrences'>, 'occurrence_mark_for'>;
+
+export function toOccurrence(row: OccurrenceRow): Occurrence {
+  return {
+    id: row.id,
+    taskId: row.task_id,
+    childId: row.child_id,
+    day: row.day,
+    scheduledAt: row.scheduled_at,
+    status: row.status,
+    crystals: row.crystals,
+    needsConfirmation: row.needs_confirmation,
+    postponeCount: row.postpone_count,
+    childPostponeCount: row.child_postpone_count,
+    remindersSent: row.reminders_sent,
+    revisionCount: row.revision_count,
+    revisionNote: row.revision_note,
+    correctionCount: row.correction_count,
+    mark: row.mark,
+    completedStepPositions: row.completed_step_positions,
+    doneAt: row.done_at,
+    approvedAt: row.approved_at,
+    approvedBy: row.approved_by,
+    awaitingConfirmationSince: row.awaiting_confirmation_since,
+    pausedAt: row.paused_at,
+    reviewStartedOn: row.review_started_on,
+    // A check in the database allows only the reasons of the core.
+    canceledReason: row.canceled_reason as CanceledReason | null,
+    version: row.version,
+  };
+}
