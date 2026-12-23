@@ -24,7 +24,15 @@ export interface QrCodeProps {
 }
 
 /**
- * A QR code drawn as SVG with the theme's colors: ink modules on surface-card, with the quiet zone.
+ * The QR's own theme, whatever the page's: Pergaminho (light), so the code is always dark on light.
+ * Many scanners fail on an inverted code (light on dark), which the dark themes would draw. The
+ * tokens read their variables where they are used, so data-theme on the <svg> fixes only its colors.
+ * The one place with data-theme off the <html>, on purpose.
+ */
+export const QR_THEME = 'light';
+
+/**
+ * A QR code drawn as SVG: ink modules on surface-card of the Pergaminho theme, with the quiet zone.
  * The matrix comes from uqr (MIT); the drawing is ours, so the colors are tokens, not hex.
  * Error correction M (15%): enough for a screen photographed at an angle.
  */
@@ -40,6 +48,7 @@ export function QrCode({ value, label, className }: QrCodeProps) {
       aria-label={label}
       viewBox={`0 0 ${size} ${size}`}
       shapeRendering="crispEdges"
+      data-theme={QR_THEME}
       className={cx('aspect-square w-full', className)}
     >
       <rect width={size} height={size} className="fill-surface-card" />

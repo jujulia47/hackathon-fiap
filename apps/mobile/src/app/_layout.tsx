@@ -5,6 +5,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useSessionAutoRefresh } from '@/lib/auth/use-session-auto-refresh';
+import { getSupabaseRepositories } from '@/lib/repositories/supabase-repositories';
+import { AppProviders } from '@/lib/store';
 import { AppThemeProvider } from '@/theme/app-theme-provider';
 import { FONT_ASSETS } from '@/theme/fonts';
 import { useTheme } from '@/theme/theme-provider';
@@ -16,6 +19,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 
 function ThemedStack() {
   const theme = useTheme();
+  useSessionAutoRefresh();
   const darkBackground = theme.theme === 'dark' || theme.theme === 'contrast-dark';
   return (
     <>
@@ -44,9 +48,11 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <AppThemeProvider>
-        <ThemedStack />
-      </AppThemeProvider>
+      <AppProviders getRepositories={getSupabaseRepositories}>
+        <AppThemeProvider>
+          <ThemedStack />
+        </AppThemeProvider>
+      </AppProviders>
     </SafeAreaProvider>
   );
 }

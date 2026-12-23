@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPairingCode, isPairingCodeFormat, normalizePairingCode, pairingLink } from './pairing-code';
+import { formatPairingCode, isPairingCodeFormat, normalizePairingCode, pairingCodeFromLink, pairingLink } from './pairing-code';
 
 describe('pairing code', () => {
   it('normalizes spaces and hyphens away', () => {
@@ -26,5 +26,20 @@ describe('pairing code', () => {
     expect(pairingLink('123456')).toBe('hackathonfiap://pair?code=123456');
     expect(pairingLink('123 456')).toBe('hackathonfiap://pair?code=123456');
     expect(pairingLink('012-345')).toBe('hackathonfiap://pair?code=012345');
+  });
+
+  it('reads the code back from the link, and nothing from any other text', () => {
+    expect(pairingCodeFromLink('hackathonfiap://pair?code=123456')).toBe('123456');
+    expect(pairingCodeFromLink(pairingLink('012 345'))).toBe('012345');
+    expect(pairingCodeFromLink('  HACKATHONFIAP://pair/?code=123%20456&from=web ')).toBe('123456');
+    expect(pairingCodeFromLink('hackathonfiap://pair?other=1&code=123-456')).toBe('123456');
+    // Another app, a website, plain text, the wrong path, a code of the wrong shape.
+    expect(pairingCodeFromLink('otherapp://pair?code=123456')).toBeNull();
+    expect(pairingCodeFromLink('https://example.com/pair?code=123456')).toBeNull();
+    expect(pairingCodeFromLink('123456')).toBeNull();
+    expect(pairingCodeFromLink('hackathonfiap://invite?code=123456')).toBeNull();
+    expect(pairingCodeFromLink('hackathonfiap://pair?code=12345')).toBeNull();
+    expect(pairingCodeFromLink('hackathonfiap://pair?code=%E0%A4%A')).toBeNull();
+    expect(pairingCodeFromLink('hackathonfiap://pair')).toBeNull();
   });
 });

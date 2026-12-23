@@ -1,7 +1,9 @@
 export { signInAnonymously } from './auth/anonymous-session';
+export { currentUserId, setSessionAutoRefresh, signOutHere } from './auth/device-session';
 export { refreshSession, type SessionClaims } from './auth/session';
 export { SupabaseAuthRepository, toAuthError } from './auth/supabase-auth-repository';
 export { createSupabaseBrowserClient, type BrowserClientOptions } from './supabase/browser-client';
+export { createSupabaseMobileClient, type MobileClientOptions, type SessionStorage } from './supabase/mobile-client';
 export { createSupabaseServerClient, type ServerClientOptions } from './supabase/server-client';
 export type { DatabaseClient } from './supabase/client';
 export { runQuery, toRepositoryError } from './supabase/errors';

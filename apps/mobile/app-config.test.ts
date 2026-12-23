@@ -12,7 +12,7 @@ describe('app.json colors', () => {
   it('paints the splash with the Pergaminho page color', () => {
     const splash = appJson.expo.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen');
     const options = Array.isArray(splash) ? splash[1] : undefined;
-    expect(typeof options === 'object' ? options.backgroundColor.toLowerCase() : undefined).toBe(page);
+    expect(typeof options === 'object' && 'backgroundColor' in options ? options.backgroundColor.toLowerCase() : undefined).toBe(page);
   });
 
   it('paints the Android adaptive icon background with the Pergaminho page color', () => {

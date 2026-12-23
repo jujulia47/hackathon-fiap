@@ -1,10 +1,12 @@
+import { useRouter } from 'expo-router';
 import type { ComponentType } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { EntryScreen } from '@/features/entry/components/screen';
 import { messages } from '@/messages/pt-BR';
-import { useTheme } from '@/theme/theme-provider';
+
+const text = messages.welcome;
 
 /**
  * The link to the components catalog, in development only. In a production bundle __DEV__ is false:
@@ -20,19 +22,19 @@ function DevCatalogLink() {
   return null;
 }
 
-export default function WelcomeScreen() {
-  const theme = useTheme();
+/** /welcome: a phone with no session. The guardian's way in on the phone comes in block 4. */
+export function WelcomeScreen() {
+  const router = useRouter();
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: theme.colors['surface-page'] }]}>
-      <View style={{ gap: theme.spacing['space-4'], padding: theme.spacing['space-8'] }}>
-        <Text variant="title-xl">{messages.welcome.title}</Text>
-        <Text variant="body-lg">{messages.welcome.description}</Text>
-        <DevCatalogLink />
-      </View>
-    </SafeAreaView>
+    <EntryScreen>
+      <Text variant="title-xl" accessibilityRole="header">
+        {text.title}
+      </Text>
+      <Text variant="body-lg">{text.description}</Text>
+      <Button size="lg" block onPress={() => router.push('/pair')}>
+        {text.haveCode}
+      </Button>
+      <DevCatalogLink />
+    </EntryScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-});

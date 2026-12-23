@@ -2,6 +2,8 @@
 // production bundle, which never loads those screens, does not carry them.
 export const devMessages = {
   catalogLink: 'Catálogo de componentes',
+  // The child's area, in development: forget the pairing to test it again.
+  signOut: 'Sair (teste)',
   catalogTitle: 'Componentes',
   catalogDescription: 'Só em desenvolvimento: cada componente nos estados principais.',
   theme: 'Tema',

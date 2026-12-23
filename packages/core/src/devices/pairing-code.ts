@@ -31,3 +31,27 @@ export const APP_LINK_SCHEME = 'hackathonfiap';
 export function pairingLink(code: string): string {
   return `${APP_LINK_SCHEME}://pair?code=${encodeURIComponent(normalizePairingCode(code))}`;
 }
+
+const PAIR_LINK = new RegExp(`^${APP_LINK_SCHEME}://pair/?\\?(.*)$`, 'i');
+
+/**
+ * The code of a pairing link (the QR's text): hackathonfiap://pair?code=123456 gives "123456". Any
+ * other text (a link of another app, a website, plain words, a code of the wrong shape) gives null.
+ */
+export function pairingCodeFromLink(text: string): string | null {
+  const match = PAIR_LINK.exec(text.trim());
+  if (!match) return null;
+  for (const pair of (match[1] ?? '').split('&')) {
+    const [name, value = ''] = pair.split('=');
+    if (name !== 'code') continue;
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(value.replace(/\+/g, ' '));
+    } catch {
+      return null;
+    }
+    const code = normalizePairingCode(decoded);
+    return isPairingCodeFormat(code) ? code : null;
+  }
+  return null;
+}

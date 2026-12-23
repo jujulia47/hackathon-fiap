@@ -3,7 +3,7 @@ import { screen as rnScreen } from '@testing-library/react-native';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { AccessibilityInfo, Text } from 'react-native';
 
-import WelcomeScreen from '@/app/(entry)/index';
+import WelcomeScreen from '@/app/(entry)/welcome';
 import { devMessages } from '@/messages/dev.pt-BR';
 import { renderWithTheme, testPreferences } from '@/testing/render-with-theme';
 import { ThemeProvider } from '@/theme/theme-provider';

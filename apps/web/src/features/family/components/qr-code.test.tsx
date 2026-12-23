@@ -10,6 +10,15 @@ describe('QrCode', () => {
     );
   });
 
+  it('keeps the Pergaminho colors in every theme: dark on light, never inverted', () => {
+    render(
+      <div data-theme="dark">
+        <QrCode value={pairingLink('123456')} label="QR code do celular" />
+      </div>,
+    );
+    expect(screen.getByRole('img', { name: 'QR code do celular' })).toHaveAttribute('data-theme', 'light');
+  });
+
   it('is an image with its text alternative, ink on surface-card, with the 4-module quiet zone', () => {
     render(<QrCode value={pairingLink('123456')} label="QR code do celular" />);
     const svg = screen.getByRole('img', { name: 'QR code do celular' });

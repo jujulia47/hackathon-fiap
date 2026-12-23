@@ -82,6 +82,7 @@ export {
   formatPairingCode,
   isPairingCodeFormat,
   normalizePairingCode,
+  pairingCodeFromLink,
   pairingLink,
 } from './devices/pairing-code';
 export { fail, ok, type Result } from './errors/result';

@@ -1,0 +1,30 @@
+import type {
+  DeviceRepository,
+  FamilyRepository,
+  OccurrenceRepository,
+  RepositoryResult,
+  TaskRepository,
+} from '@hackathon/core';
+
+/** The session saved on this phone (an anonymous user, ADR-018). */
+export interface PhoneSession {
+  /** The user of the saved session; null without one; an infrastructure error offline. */
+  userId(): RepositoryResult<string | null>;
+  /** A new anonymous user. rate_limited comes as too_many_attempts (no detail). */
+  signInAnonymously(): RepositoryResult<string>;
+  /** Forgets the session on this phone. Never fails. */
+  signOut(): Promise<void>;
+  /** The token refresh runs only with the app in the foreground. */
+  setAutoRefresh(active: boolean): void;
+}
+
+/** What the store and the screens call: the ports of the core plus the phone's session. */
+export interface Repositories {
+  family: FamilyRepository;
+  devices: DeviceRepository;
+  tasks: TaskRepository;
+  occurrences: OccurrenceRepository;
+  session: PhoneSession;
+}
+
+export type GetRepositories = () => Repositories;

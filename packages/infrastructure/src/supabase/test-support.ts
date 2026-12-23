@@ -13,8 +13,8 @@ function requireEnv(name: string): string {
   return value;
 }
 
-const url = requireEnv('SUPABASE_URL');
-const publishableKey = requireEnv('SUPABASE_PUBLISHABLE_KEY');
+export const url = requireEnv('SUPABASE_URL');
+export const publishableKey = requireEnv('SUPABASE_PUBLISHABLE_KEY');
 const clientOptions = { auth: { persistSession: false, autoRefreshToken: false } };
 
 export const admin = createClient<Database>(url, requireEnv('SUPABASE_SECRET_KEY'), clientOptions);

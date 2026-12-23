@@ -72,4 +72,14 @@ describe('AlertBanner', () => {
       Object.defineProperty(Platform, 'OS', { value: original, configurable: true });
     }
   });
+
+  it('moves the screen reader focus to the message only when asked', async () => {
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+    await renderWithTheme(<AlertBanner tone="info" message="Sem foco." />);
+    expect(focus).not.toHaveBeenCalled();
+    screen.unmount();
+    await renderWithTheme(<AlertBanner tone="error" message="Código inválido." focusOnMount />);
+    expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
+  });
 });
+

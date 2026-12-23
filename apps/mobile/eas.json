@@ -12,12 +12,20 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://qlcnvvffobbitllnthza.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_kwTFVVx09VEPFYNw_fFDnA_gLNQ9ftN"
       }
     },
     "production": {
       "extends": "base",
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://qlcnvvffobbitllnthza.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_kwTFVVx09VEPFYNw_fFDnA_gLNQ9ftN"
       }
     }
   }

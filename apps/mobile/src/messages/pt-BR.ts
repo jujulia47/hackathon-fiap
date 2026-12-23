@@ -1,7 +1,61 @@
+import type { RuleErrorCode } from '@hackathon/core';
+
 export const messages = {
   welcome: {
     title: 'Que bom ter você aqui!',
     description: 'Aqui você acompanha suas tarefas, um passo de cada vez.',
+    haveCode: 'Tenho um código',
+  },
+  // The opening screen, while the app checks the session saved on the phone.
+  start: {
+    checking: 'Abrindo…',
+    error: 'Não deu para abrir o app',
+  },
+  pair: {
+    title: 'Conectar este celular',
+    description: 'Peça a quem cuida de você para abrir o seu perfil no site e tocar em "Conectar celular".',
+    code: 'Código de conexão',
+    submit: 'Conectar',
+    submitting: 'Conectando…',
+    incomplete: (length: number) => `Digite os ${length} dígitos do código.`,
+    readQr: 'Ler QR code',
+    typeInstead: 'Digitar o código',
+    // Before the system asks: what the camera is for.
+    cameraWhy: 'Para ler o QR code, o app precisa da câmera. Ela só é usada nesta tela, para ler o código.',
+    cameraAllow: 'Continuar',
+    cameraDenied:
+      'A câmera não foi liberada. Você pode digitar o código. Para ler o QR code, libere a câmera para este app nos Ajustes do celular.',
+    openSettings: 'Abrir os Ajustes',
+    cameraLabel: 'Câmera lendo o QR code',
+    notOurQr: 'Este QR code não é um código de conexão. Aponte para o QR code da tela de quem cuida de você.',
+    alreadyPaired: 'Este celular já está conectado.',
+  },
+  disconnected: {
+    title: 'Este celular foi desconectado',
+    description: 'Peça um novo código para quem cuida de você.',
+    haveCode: 'Tenho um novo código',
+  },
+  child: {
+    greeting: (name: string) => `Oi, ${name}!`,
+    soon: 'O seu dia aparece aqui em breve.',
+  },
+  // Repository errors (src/lib/errors/error-message.ts picks the sentence and fills the detail).
+  errors: {
+    rule: {
+      not_found: 'Não encontramos o que você procurava.',
+      invalid_transition: 'Isso não pode ser feito agora. Tente de novo.',
+      not_allowed_for_actor: 'Você não tem permissão para fazer isso.',
+      postpone_limit_reached: 'Você já adiou o máximo de vezes hoje.',
+      correction_window_closed: 'O prazo para corrigir esta tarefa já passou.',
+      too_early_for_auto_approval: 'Ainda não chegou a hora da aprovação automática.',
+      invalid_input: 'Algum dado não está certo. Confira e tente de novo.',
+      already_approved: 'Esta tarefa já foi aprovada.',
+      version_conflict: 'Esta tarefa mudou. Abra de novo para ver como ela está.',
+      invalid_code: 'Código inválido. Confira os números ou peça um novo código.',
+      too_many_attempts: 'Muitas tentativas com código errado.',
+    } satisfies Record<RuleErrorCode, string>,
+    infrastructure: 'Não foi possível falar com o servidor. Confira a internet e tente de novo.',
+    retryIn: (minutes: number) => `Tente de novo em ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.`,
   },
   ui: {
     loading: 'Carregando…',

@@ -1,5 +1,5 @@
 import type { ColorName } from '@hackathon/tokens';
-import { useEffect } from 'react';
+import { useEffect, useRef, type ComponentRef } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icons';
@@ -31,18 +31,30 @@ export type AlertBannerProps = {
   action?: { label: string; onPress: () => void };
   /** Shows a close button. The banner never leaves on its own: it stays until the problem is solved or the person closes it. */
   onDismiss?: () => void;
+  /**
+   * Moves the screen reader's focus to the message when the banner appears: for the answer to an
+   * action the person just took (a wrong code), so they hear it and continue from there. Give the
+   * banner a new key to move the focus again for the same message.
+   */
+  focusOnMount?: boolean;
 };
 
 /**
  * Notice fixed on the screen. Announced politely when it appears; an error interrupts (assertive)
  * and has the alert role. accessibilityLiveRegion only works on Android, so iOS gets an announcement.
  */
-export function AlertBanner({ tone = 'info', message, title, action, onDismiss }: AlertBannerProps) {
+export function AlertBanner({ tone = 'info', message, title, action, onDismiss, focusOnMount = false }: AlertBannerProps) {
   const theme = useTheme();
   const style = ALERT_STYLES[tone];
   const error = tone === 'error';
   // The kind of notice goes first, for whoever does not see the color or the icon.
   const spoken = [messages.ui.noticeKinds[tone], title, message].filter(Boolean).join(' ');
+
+  const messageRef = useRef<ComponentRef<typeof View>>(null);
+
+  useEffect(() => {
+    if (focusOnMount && messageRef.current) AccessibilityInfo.sendAccessibilityEvent(messageRef.current, 'focus');
+  }, [focusOnMount]);
 
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
@@ -65,7 +77,7 @@ export function AlertBanner({ tone = 'info', message, title, action, onDismiss }
     >
       <Icon name={style.icon} size="icon-md" color={style.iconColor} />
       <View style={{ flex: 1, gap: theme.spacing['space-2'] }}>
-        <View accessible accessibilityRole={error ? 'alert' : 'text'} accessibilityLabel={spoken}>
+        <View ref={messageRef} accessible accessibilityRole={error ? 'alert' : 'text'} accessibilityLabel={spoken}>
           {title ? (
             <Text variant="body" bold color={style.text}>
               {title}
