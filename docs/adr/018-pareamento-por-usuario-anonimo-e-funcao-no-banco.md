@@ -1,0 +1,12 @@
+# ADR-018 · Pareamento do celular por usuário anônimo e função no banco
+
+**Status:** aceita em 23/12/2026. Substitui a Edge Function da ADR-006; o resto da ADR-006 continua valendo.
+**Contexto:** a ADR-006 previa uma Edge Function para criar o usuário técnico do filho e devolver a sessão. O Supabase Auth já cria esse usuário sozinho com o login anônimo, e a ADR-017 mostrou que a validação de um código cabe numa função do banco, na mesma transação do limite de tentativas.
+**Decisão:**
+- O celular entra como usuário anônimo do Supabase Auth (`signInAnonymously`, no `infrastructure`) e chama `pair_device(code, platform)`. A função liga esse usuário ao perfil do filho (`profiles.user_id`) e devolve o mesmo formato de `get_my_context`. O token de renovação fica no SecureStore do aparelho.
+- Código de 6 dígitos sorteado sem viés (`gen_random_bytes`), válido por 10 minutos, guardado em sha256, devolvido uma vez só. Um código ativo por filho: gerar outro encerra o anterior.
+- Tabela `devices` com só o necessário: filho, usuário anônimo, plataforma (`android`, `ios`, `web`) e as datas (pareado, visto por último, revogado e o motivo). Nada de modelo, nome ou identificador do aparelho.
+- Um aparelho por filho: parear outro revoga o anterior (`replaced`). O responsável desconecta (`guardian`). A limpeza diária desconecta o aparelho sem uso há 30 dias (`inactive`) e apaga os usuários anônimos que não são de nenhum perfil há mais de 1 dia.
+- Limite de 5 falhas em 15 minutos por usuário anônimo (um código errado não diz de qual filho era), além do limite de criação de anônimos por IP do Supabase (30 por hora, o padrão). As falhas ficam gravadas mesmo com o erro, como no convite (ADR-015).
+- Um usuário anônimo nunca é responsável: `create_family`, `accept_invite` e todas as funções de responsável (`require_guardian`) recusam o claim `is_anonymous` do JWT com `not_allowed_for_actor`. Sem perfil, ele não lê nenhuma linha.
+**Consequências:** nenhuma Edge Function para manter; o pareamento, o limite e a auditoria ficam numa transação só e são testados como as outras funções. O login anônimo fica ligado no projeto, então qualquer pessoa pode criar um usuário anônimo; por isso o limite por IP, o limite por usuário e a recusa em todas as funções que não são do celular. O código de 6 dígitos em sha256 não resiste a força bruta se o banco vazar (1 milhão de combinações); o que o protege é durar 10 minutos e valer uma vez só.

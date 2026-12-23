@@ -38,6 +38,16 @@ export async function signedInClient(label: string): Promise<{ client: DatabaseC
   return { client, userId: data.user.id };
 }
 
+/** A client with no session yet, as the child's phone starts: signInAnonymously signs it in. */
+export function newPhoneClient(): DatabaseClient {
+  return createClient<Database>(url, publishableKey, clientOptions);
+}
+
+/** Registers a user created through the API (an anonymous phone), so cleanup removes it. */
+export function trackUser(userId: string): void {
+  userIds.push(userId);
+}
+
 export function trackFamily(familyId: string): void {
   familyIds.push(familyId);
 }
@@ -49,7 +59,8 @@ export async function cleanup(): Promise<void> {
   }
   for (const id of userIds) {
     const { error } = await admin.auth.admin.deleteUser(id);
-    if (error) throw error;
+    // The daily cleanup may have deleted an anonymous user already.
+    if (error && error.status !== 404) throw error;
   }
 }
 

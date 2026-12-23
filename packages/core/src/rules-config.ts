@@ -52,6 +52,14 @@ export interface RulesConfig {
   taskSkillsMax: number;
   /** Longest suggested time of a task, in minutes (the least is 1). */
   timerMinutesMax: number;
+  /** A pairing code (the child's phone) works for this long after it is created. */
+  pairingCodeMinutes: number;
+  /** Failed pairing codes one phone (anonymous user) may try within the window before having to wait. */
+  pairingMaxFailedPerUser: number;
+  /** Window, in minutes, that counts the failed pairing codes. */
+  pairingAttemptWindowMinutes: number;
+  /** A paired phone not opened for this many days is disconnected by the daily cleanup. */
+  deviceInactiveDays: number;
 }
 
 export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
@@ -79,4 +87,8 @@ export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
   crystalsMax: 1000,
   taskSkillsMax: 3,
   timerMinutesMax: 180,
+  pairingCodeMinutes: 10,
+  pairingMaxFailedPerUser: 5,
+  pairingAttemptWindowMinutes: 15,
+  deviceInactiveDays: 30,
 });

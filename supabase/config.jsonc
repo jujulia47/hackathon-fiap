@@ -205,7 +205,9 @@
     // Allow/disallow new user signups to your project. Existing users can still sign in.
     "enable_signup": true,
     // Allow/disallow anonymous sign-ins to your project.
-    "enable_anonymous_sign_ins": false,
+    // On: the child's phone signs in as an anonymous user and pair_device links it to the child's
+    // profile (ADR-018). Every function for guardians or for the first access refuses anonymous users.
+    "enable_anonymous_sign_ins": true,
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
@@ -234,6 +236,8 @@
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
+      // Supabase's default, kept on purpose (ADR-018): with the per-user limit of pair_device, it bounds
+      // how many codes one address can try.
       "anonymous_users": 30,
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
       "token_refresh": 150,
@@ -508,6 +512,12 @@
       "project_id": "qlcnvvffobbitllnthza",
       "auth": {
         "site_url": "https://hackathon-fiap-lac.vercel.app",
+        // Said again here so the production value never depends on the local one (ADR-018).
+        "enable_anonymous_sign_ins": true,
+        "rate_limit": {
+          // Supabase's default: anonymous sign-ins per hour per IP address.
+          "anonymous_users": 30
+        },
         // The production site and every Vercel preview deployment of this project.
         "additional_redirect_urls": [
           "https://hackathon-fiap-lac.vercel.app/**",

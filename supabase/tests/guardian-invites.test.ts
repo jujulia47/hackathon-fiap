@@ -365,7 +365,13 @@ describe('clean_invite_attempts', () => {
   it('daily_cleanup cleans the attempts and the pg_cron run history, only with the secret key', async () => {
     const { data, error } = await admin.rpc('daily_cleanup');
     expect(error).toBeNull();
-    expect(data).toEqual({ invite_attempts: expect.any(Number), cron_runs: expect.any(Number) });
+    expect(data).toEqual({
+      invite_attempts: expect.any(Number),
+      pairing_attempts: expect.any(Number),
+      inactive_devices: expect.any(Number),
+      anonymous_users: expect.any(Number),
+      cron_runs: expect.any(Number),
+    });
     expect((await admin.rpc('clean_cron_history')).error).toBeNull();
     for (const fn of ['daily_cleanup', 'clean_cron_history', 'clean_invite_attempts']) {
       expect((await ana.rpc(fn)).error?.code).toBe(PERMISSION_DENIED);

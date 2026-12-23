@@ -19,3 +19,4 @@ Formato curto: contexto, decisão, consequências.
 - [ADR-015 · Contrato de erros entre banco, core e apps](015-contrato-de-erros-entre-banco-core-e-apps.md)
 - [ADR-016 · Números das regras numa fonte só, conferida por teste](016-numeros-das-regras-numa-fonte-so-conferida-por-teste.md)
 - [ADR-017 · Convite de responsável por função no banco](017-convite-de-responsavel-por-funcao-no-banco.md)
+- [ADR-018 · Pareamento do celular por usuário anônimo e função no banco](018-pareamento-por-usuario-anonimo-e-funcao-no-banco.md)

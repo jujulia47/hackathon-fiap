@@ -18,7 +18,6 @@ packages/
   tokens/         tokens.json → tokens.css (web) e tokens.ts (mobile)
 supabase/
   migrations/     tabelas, enums, índices, RLS
-  functions/      Edge Functions (pareamento do celular, convite)
   seed.sql        família demo (Souza)
   tests/          testes de RLS e das funções
 docs/
@@ -32,7 +31,7 @@ docs/
 | `tokens` | Gera os arquivos de tema dos dois apps a partir de uma fonte única | Nada |
 | `apps/web` | Telas, rotas, estado de tela, componentes do DS em React + Tailwind 4 | `core`, `infrastructure`, `tokens` |
 | `apps/mobile` | Telas, navegação (Expo Router), componentes do DS em React Native + StyleSheet, notificações locais, leitura em voz alta | `core`, `infrastructure`, `tokens` |
-| `supabase/` | Tabelas, RLS, funções que mudam estado (transacionais), rotinas agendadas, Edge Functions | — |
+| `supabase/` | Tabelas, RLS, funções que mudam estado (transacionais) e rotinas agendadas. O pareamento do celular e o convite também são funções no banco (ADR-017 e ADR-018), sem Edge Function | — |
 
 **Regra de dependência:** `core` não importa nada de fora. Apps não falam com o Supabase direto, só por `infrastructure`. Uma regra de lint por camada barra importações erradas (como na Fase 4).
 

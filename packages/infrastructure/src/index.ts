@@ -1,9 +1,11 @@
+export { signInAnonymously } from './auth/anonymous-session';
 export { refreshSession, type SessionClaims } from './auth/session';
 export { SupabaseAuthRepository, toAuthError } from './auth/supabase-auth-repository';
 export { createSupabaseBrowserClient, type BrowserClientOptions } from './supabase/browser-client';
 export { createSupabaseServerClient, type ServerClientOptions } from './supabase/server-client';
 export type { DatabaseClient } from './supabase/client';
 export { runQuery, toRepositoryError } from './supabase/errors';
+export { SupabaseDeviceRepository } from './supabase/devices/supabase-device-repository';
 export { SupabaseFamilyRepository } from './supabase/family/supabase-family-repository';
 export { SupabaseInviteRepository } from './supabase/invites/supabase-invite-repository';
 export { SupabaseOccurrenceRepository } from './supabase/tasks/supabase-occurrence-repository';

@@ -58,7 +58,8 @@ jobs:
         run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
 
       # Sends only the properties supabase/config.jsonc declares (auth: minimum password length 8,
-      # email confirmation off) and prints the diff before writing. --yes is the CLI's own
+      # email confirmation off, anonymous sign-ins on with 30 per hour per IP) and prints the diff
+      # before writing. --yes is the CLI's own
       # non-interactive option for hosted changes.
       - name: Push auth config
         run: supabase config push --yes

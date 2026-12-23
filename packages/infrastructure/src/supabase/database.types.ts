@@ -191,6 +191,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"devices": {
+                  Row: {
+                    "auth_user_id": string | null,"child_id": string,"id": string,"last_seen_at": string,"paired_at": string,"platform": Database["public"]['Enums']["device_platform"],"revoked_at": string | null,"revoked_reason": Database["public"]['Enums']["device_revoked_reason"] | null,"device_json": Json | null,"device_snapshot": Json | null
+                  }
+                  ComputedFields: "device_json" | "device_snapshot"
+                  Insert: {
+                    "auth_user_id"?: string | null,"child_id": string,"id"?: string,"last_seen_at"?: string,"paired_at"?: string,"platform": Database["public"]['Enums']["device_platform"],"revoked_at"?: string | null,"revoked_reason"?: Database["public"]['Enums']["device_revoked_reason"] | null
+                  }
+                  Update: {
+                    "auth_user_id"?: string | null,"child_id"?: string,"id"?: string,"last_seen_at"?: string,"paired_at"?: string,"platform"?: Database["public"]['Enums']["device_platform"],"revoked_at"?: string | null,"revoked_reason"?: Database["public"]['Enums']["device_revoked_reason"] | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "devices_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"families": {
                   Row: {
                     "created_at": string,"id": string,"is_demo": boolean,"name": string,"timezone": string
@@ -400,6 +420,46 @@ isOneToOne: false
       columns: ["task_id"]
 isOneToOne: false
       referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pairing_attempts": {
+                  Row: {
+                    "attempted_at": string,"id": string,"succeeded": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempted_at"?: string,"id"?: string,"succeeded": boolean,"user_id": string
+                  }
+                  Update: {
+                    "attempted_at"?: string,"id"?: string,"succeeded"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pairing_codes": {
+                  Row: {
+                    "child_id": string,"code_hash": string,"created_at": string,"created_by": string,"expires_at": string,"id": string,"used_at": string | null,"pairing_code_snapshot": Json | null
+                  }
+                  ComputedFields: "pairing_code_snapshot"
+                  Insert: {
+                    "child_id": string,"code_hash": string,"created_at"?: string,"created_by": string,"expires_at": string,"id"?: string,"used_at"?: string | null
+                  }
+                  Update: {
+                    "child_id"?: string,"code_hash"?: string,"created_at"?: string,"created_by"?: string,"expires_at"?: string,"id"?: string,"used_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pairing_codes_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pairing_codes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -814,6 +874,9 @@ isOneToOne: false
 "clean_invite_attempts":
 { Args: { "as_of"?: string }; Returns: number
                            },
+"clean_pairing_attempts":
+{ Args: { "as_of"?: string }; Returns: number
+                           },
 "close_past_days":
 { Args: { "as_of": string,"family_id": string }; Returns: number
                            },
@@ -914,6 +977,9 @@ isOneToOne: false
 "create_invite":
 { Args: { "invited_name": string }; Returns: Json
                            },
+"create_pairing_code":
+{ Args: { "child_id": string }; Returns: Json
+                           },
 "cron_jobs":
 { Args: Record<PropertyKey, never>; Returns: {
               "active": boolean,"command": string,"jobname": string,"schedule": string
@@ -949,6 +1015,15 @@ isOneToOne: false
 "daily_cleanup":
 { Args: { "as_of"?: string }; Returns: Json
                            },
+"delete_orphan_anonymous_users":
+{ Args: { "as_of"?: string }; Returns: number
+                           },
+"device_json":
+{ Args: { "device": Omit<Database["public"]['Tables']["devices"]['Row'], Database["public"]['Tables']["devices"]['ComputedFields']> }; Returns: Json
+                           },
+"device_snapshot":
+{ Args: { "device": Omit<Database["public"]['Tables']["devices"]['Row'], Database["public"]['Tables']["devices"]['ComputedFields']> }; Returns: Json
+                           },
 "family_timezone":
 { Args: { "family_id": string }; Returns: string
                            },
@@ -963,6 +1038,9 @@ isOneToOne: false
                            },
 "invite_snapshot":
 { Args: { "invite": Omit<Database["public"]['Tables']["invites"]['Row'], Database["public"]['Tables']["invites"]['ComputedFields']> }; Returns: Json
+                           },
+"is_anonymous_user":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_valid_days_of_week":
 { Args: { "days": (number)[] }; Returns: boolean
@@ -1154,11 +1232,26 @@ isOneToOne: false
 "normalize_invite_code":
 { Args: { "code": string }; Returns: string
                            },
+"normalize_pairing_code":
+{ Args: { "code": string }; Returns: string
+                           },
 "normalize_revision_note":
 { Args: { "note": string }; Returns: string
                            },
 "occurrence_mark_for":
 { Args: { "target": Omit<Database["public"]['Tables']["occurrences"]['Row'], Database["public"]['Tables']["occurrences"]['ComputedFields']> }; Returns: Database["public"]['Enums']["occurrence_mark"]
+                           },
+"orphan_anonymous_users":
+{ Args: { "as_of"?: string }; Returns: string[]
+                           },
+"pair_device":
+{ Args: { "code": string,"platform": Database["public"]['Enums']["device_platform"] }; Returns: Json
+                           },
+"pairing_code_hash":
+{ Args: { "normalized_code": string }; Returns: string
+                           },
+"pairing_code_snapshot":
+{ Args: { "code_row": Omit<Database["public"]['Tables']["pairing_codes"]['Row'], Database["public"]['Tables']["pairing_codes"]['ComputedFields']> }; Returns: Json
                            },
 "pause_occurrence":
 { Args: { "occurrence_id": string }; Returns: {
@@ -1236,6 +1329,9 @@ isOneToOne: false
 { Args: { "code": string,"detail"?: Json }; Returns: undefined
                            },
 "random_invite_code":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"random_pairing_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "recalculate_skill_levels":
@@ -1339,6 +1435,12 @@ isOneToOne: false
       } },
 "return_paused":
 { Args: { "as_of": string,"family_id": string }; Returns: number
+                           },
+"revoke_device":
+{ Args: { "child_id": string }; Returns: Json
+                           },
+"revoke_inactive_devices":
+{ Args: { "as_of"?: string }; Returns: number
                            },
 "rule_error_codes":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
@@ -1539,6 +1641,9 @@ isOneToOne: false
 "task_snapshot":
 { Args: { "task_id": string }; Returns: Json
                            },
+"touch_device":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "update_child":
 { Args: { "auto_release_confirmation": boolean,"avatar_color": string,"birth_month": string,"child_id": string,"display_name": string }; Returns: {
               "avatar_color": string,
@@ -1590,7 +1695,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "alert_delivery": "now"|"digest","alert_kind": "help_requested"|"auto_approved"|"level_up"|"level_down"|"confirmation_released"|"confirmation_release_suggested"|"confirmation_restored"|"confirmation_restore_suggested"|"correction_made"|"completed_without_confirmation"|"not_done"|"returned_to_todo"|"guardian_joined","badge_type": "first_task"|"step_by_step"|"focus"|"path_opened"|"on_my_own"|"trust"|"map_revealed"|"did_not_give_up"|"i_decide"|"prepared"|"family_moment"|"my_proposal"|"new_agreement"|"my_week","child_mode": "child"|"teen","choice_group_kind": "order"|"one_of_three","confirmation_released_by": "guardians"|"suggestion"|"app","ledger_kind": "credit"|"redemption"|"reversal"|"family_adjustment","occurrence_mark": "independent"|"reminded"|"helped","occurrence_status": "todo"|"in_progress"|"paused"|"awaiting_confirmation"|"in_review"|"done"|"not_done"|"canceled","profile_kind": "guardian"|"child","skill_level": "with_help"|"with_reminder"|"independent","task_category": "home"|"school"|"self_care"|"family"|"leisure","task_status": "active"|"paused"|"canceled"
+            "alert_delivery": "now"|"digest","alert_kind": "help_requested"|"auto_approved"|"level_up"|"level_down"|"confirmation_released"|"confirmation_release_suggested"|"confirmation_restored"|"confirmation_restore_suggested"|"correction_made"|"completed_without_confirmation"|"not_done"|"returned_to_todo"|"guardian_joined"|"device_paired","badge_type": "first_task"|"step_by_step"|"focus"|"path_opened"|"on_my_own"|"trust"|"map_revealed"|"did_not_give_up"|"i_decide"|"prepared"|"family_moment"|"my_proposal"|"new_agreement"|"my_week","child_mode": "child"|"teen","choice_group_kind": "order"|"one_of_three","confirmation_released_by": "guardians"|"suggestion"|"app","device_platform": "android"|"ios"|"web","device_revoked_reason": "replaced"|"guardian"|"inactive","ledger_kind": "credit"|"redemption"|"reversal"|"family_adjustment","occurrence_mark": "independent"|"reminded"|"helped","occurrence_status": "todo"|"in_progress"|"paused"|"awaiting_confirmation"|"in_review"|"done"|"not_done"|"canceled","profile_kind": "guardian"|"child","skill_level": "with_help"|"with_reminder"|"independent","task_category": "home"|"school"|"self_care"|"family"|"leisure","task_status": "active"|"paused"|"canceled"
           }
           CompositeTypes: {
             "occurrence_actor": {
@@ -1712,7 +1817,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "alert_delivery": ["now", "digest"],"alert_kind": ["help_requested", "auto_approved", "level_up", "level_down", "confirmation_released", "confirmation_release_suggested", "confirmation_restored", "confirmation_restore_suggested", "correction_made", "completed_without_confirmation", "not_done", "returned_to_todo", "guardian_joined"],"badge_type": ["first_task", "step_by_step", "focus", "path_opened", "on_my_own", "trust", "map_revealed", "did_not_give_up", "i_decide", "prepared", "family_moment", "my_proposal", "new_agreement", "my_week"],"child_mode": ["child", "teen"],"choice_group_kind": ["order", "one_of_three"],"confirmation_released_by": ["guardians", "suggestion", "app"],"ledger_kind": ["credit", "redemption", "reversal", "family_adjustment"],"occurrence_mark": ["independent", "reminded", "helped"],"occurrence_status": ["todo", "in_progress", "paused", "awaiting_confirmation", "in_review", "done", "not_done", "canceled"],"profile_kind": ["guardian", "child"],"skill_level": ["with_help", "with_reminder", "independent"],"task_category": ["home", "school", "self_care", "family", "leisure"],"task_status": ["active", "paused", "canceled"]
+            "alert_delivery": ["now", "digest"],"alert_kind": ["help_requested", "auto_approved", "level_up", "level_down", "confirmation_released", "confirmation_release_suggested", "confirmation_restored", "confirmation_restore_suggested", "correction_made", "completed_without_confirmation", "not_done", "returned_to_todo", "guardian_joined", "device_paired"],"badge_type": ["first_task", "step_by_step", "focus", "path_opened", "on_my_own", "trust", "map_revealed", "did_not_give_up", "i_decide", "prepared", "family_moment", "my_proposal", "new_agreement", "my_week"],"child_mode": ["child", "teen"],"choice_group_kind": ["order", "one_of_three"],"confirmation_released_by": ["guardians", "suggestion", "app"],"device_platform": ["android", "ios", "web"],"device_revoked_reason": ["replaced", "guardian", "inactive"],"ledger_kind": ["credit", "redemption", "reversal", "family_adjustment"],"occurrence_mark": ["independent", "reminded", "helped"],"occurrence_status": ["todo", "in_progress", "paused", "awaiting_confirmation", "in_review", "done", "not_done", "canceled"],"profile_kind": ["guardian", "child"],"skill_level": ["with_help", "with_reminder", "independent"],"task_category": ["home", "school", "self_care", "family", "leisure"],"task_status": ["active", "paused", "canceled"]
           }
         }
 } as const

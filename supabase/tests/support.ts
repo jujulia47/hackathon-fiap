@@ -112,6 +112,34 @@ export function anonClient(): SupabaseClient {
   return createClient(url, publishableKey, clientOptions);
 }
 
+/** A new anonymous Auth user, signed in: the child's phone before pairing. Cleanup removes it. */
+export async function signInAnonymously(): Promise<{ client: SupabaseClient; userId: string }> {
+  const client = createClient(url, publishableKey, clientOptions);
+  const { data, error } = await client.auth.signInAnonymously();
+  if (error) throw error;
+  if (!data.user) throw new Error('No anonymous user');
+  createdUserIds.push(data.user.id);
+  return { client, userId: data.user.id };
+}
+
+/**
+ * Every table and view the API exposes, with its columns, from PostgREST's own description of the
+ * schema (read with the secret key, so nothing is hidden by grants).
+ */
+export async function exposedTables(): Promise<Record<string, string[]>> {
+  const response = await fetch(`${url}/rest/v1/`, { headers: { apikey: secretKey, Accept: 'application/openapi+json' } });
+  if (!response.ok) throw new Error(`OpenAPI: HTTP ${response.status}`);
+  const spec = (await response.json()) as {
+    paths: Record<string, unknown>;
+    definitions: Record<string, { properties?: Record<string, unknown> }>;
+  };
+  const tables = Object.keys(spec.paths)
+    .filter((path) => path !== '/' && !path.startsWith('/rpc/'))
+    .map((path) => path.slice(1))
+    .sort();
+  return Object.fromEntries(tables.map((table) => [table, Object.keys(spec.definitions[table]?.properties ?? {})]));
+}
+
 /** Removes every family and user this test file created. Deleting a family cascades. */
 export async function cleanup(): Promise<void> {
   if (createdFamilyIds.length > 0) {
@@ -120,6 +148,7 @@ export async function cleanup(): Promise<void> {
   }
   for (const userId of createdUserIds) {
     const { error } = await admin.auth.admin.deleteUser(userId);
-    if (error) throw error;
+    // The daily cleanup may have deleted an anonymous user already.
+    if (error && error.status !== 404) throw error;
   }
 }

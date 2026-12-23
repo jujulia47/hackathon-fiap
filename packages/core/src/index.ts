@@ -65,6 +65,23 @@ export {
 export { occurrenceDatesBetween, type TaskSchedule, type TaskStatus } from './tasks/recurrence';
 export { AVATAR_COLORS, isAvatarColor, type AvatarColor } from './profiles/avatar-colors';
 export { initials } from './profiles/initials';
+export {
+  DEVICE_PLATFORMS,
+  DEVICE_REVOKED_REASONS,
+  type CreatedPairingCode,
+  type DevicePlatform,
+  type DeviceRepository,
+  type DeviceRevokedReason,
+  type PairDeviceInput,
+  type PairedDevice,
+  type PairingStatus,
+} from './devices/device-repository';
+export {
+  PAIRING_CODE_LENGTH,
+  formatPairingCode,
+  isPairingCodeFormat,
+  normalizePairingCode,
+} from './devices/pairing-code';
 export { fail, ok, type Result } from './errors/result';
 export {
   infrastructureError,
