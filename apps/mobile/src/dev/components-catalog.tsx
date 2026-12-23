@@ -269,11 +269,18 @@ function Catalog({ saved, onChange }: { saved: SavedPreferences; onChange: (save
   );
 }
 
+type ComponentsCatalogProps = {
+  /** Time zone of the auto theme; without it, the device's (as the app before sign-in). */
+  timeZone?: string;
+  /** A fixed instant for the auto theme; without it, the clock. */
+  now?: Date;
+};
+
 /** The catalog with its own preferences: the selectors change only this screen. */
-export function ComponentsCatalog() {
+export function ComponentsCatalog({ timeZone, now }: ComponentsCatalogProps = {}) {
   const [saved, setSaved] = useState<SavedPreferences>(() => defaultPreferences('child'));
   return (
-    <AppThemeProvider saved={saved}>
+    <AppThemeProvider saved={saved} timeZone={timeZone} now={now}>
       <Catalog saved={saved} onChange={setSaved} />
     </AppThemeProvider>
   );

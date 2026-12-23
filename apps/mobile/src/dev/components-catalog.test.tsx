@@ -7,6 +7,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ComponentsCatalog } from '@/dev/components-catalog';
 import { devMessages } from '@/messages/dev.pt-BR';
 
+/** Explicit time zone and "now", so the auto theme never depends on the machine's zone or clock. */
+const SAO_PAULO = 'America/Sao_Paulo';
+const AFTERNOON_IN_SAO_PAULO = new Date('2026-12-22T18:00:00Z');
+
 afterEach(() => {
   jest.restoreAllMocks();
 });
@@ -16,7 +20,7 @@ describe('ComponentsCatalog', () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
     await render(
       <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
-        <ComponentsCatalog />
+        <ComponentsCatalog timeZone={SAO_PAULO} now={AFTERNOON_IN_SAO_PAULO} />
       </SafeAreaProvider>,
     );
     for (const title of Object.values(devMessages.sections)) {

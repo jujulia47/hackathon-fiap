@@ -17,17 +17,23 @@ type AppThemeProviderProps = {
   timeZone?: string;
   /** Decides the defaults (reading aloud starts on for children). */
   mode?: PreferenceProfile;
+  /** A fixed instant to resolve with, instead of the clock (tests and the catalog pass it explicitly). */
+  now?: Date;
   children: ReactNode;
 };
 
 /** Entry point of the preferences: resolves the saved ones with the clock and hands them to the theme. */
-export function AppThemeProvider({ saved, timeZone, mode = 'child', children }: AppThemeProviderProps) {
-  const [now, setNow] = useState(() => new Date());
+export function AppThemeProvider({ saved, timeZone, mode = 'child', now: fixedNow, children }: AppThemeProviderProps) {
+  const [clockNow, setClockNow] = useState(() => new Date());
+  const hasFixedNow = fixedNow !== undefined;
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), PERIOD_CHECK_MS);
+    if (hasFixedNow) return;
+    const timer = setInterval(() => setClockNow(new Date()), PERIOD_CHECK_MS);
     return () => clearInterval(timer);
-  }, []);
+  }, [hasFixedNow]);
+
+  const now = fixedNow ?? clockNow;
 
   const preferences = resolvePreferences(saved ?? defaultPreferences(mode), {
     // The ThemeProvider adds the live system setting, so it is not read twice.

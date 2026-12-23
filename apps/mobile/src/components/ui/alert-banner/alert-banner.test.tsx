@@ -36,7 +36,7 @@ describe('AlertBanner', () => {
   });
 
   it('error stays on the screen: it never leaves on its own', async () => {
-    jest.useFakeTimers();
+    jest.useFakeTimers({ now: new Date('2026-12-22T13:00:00Z') });
     await renderWithTheme(<AlertBanner tone="error" message="Não salvou. Tente de novo." />);
     await act(() => jest.advanceTimersByTime(10 * 60_000));
     expect(screen.getByRole('alert')).toBeOnTheScreen();

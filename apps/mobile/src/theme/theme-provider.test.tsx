@@ -86,6 +86,24 @@ describe('AppThemeProvider: effective theme by the period of the day', () => {
   });
 });
 
+describe('AppThemeProvider: explicit instant', () => {
+  it('resolves with the given now, not the clock, and keeps it as time passes', async () => {
+    mockSystemReducedMotion(false);
+    jest.useFakeTimers({ now: inSaoPaulo(15) });
+    const { result } = await renderHook(() => useTheme(), {
+      wrapper: ({ children }) => (
+        <AppThemeProvider timeZone={SAO_PAULO} now={inSaoPaulo(21)}>
+          {children}
+        </AppThemeProvider>
+      ),
+    });
+    expect(result.current).toMatchObject({ theme: 'dark', period: 'night' });
+
+    await act(() => jest.advanceTimersByTime(60_000));
+    expect(result.current).toMatchObject({ theme: 'dark', period: 'night' });
+  });
+});
+
 describe('ThemeProvider: reduced motion', () => {
   function wrapperWith(preferences: ResolvedPreferences) {
     return function Wrapper({ children }: { children: ReactNode }) {
