@@ -3,14 +3,18 @@ import { screen, waitFor } from '@testing-library/react-native';
 import { Animated } from 'react-native';
 
 import { LoadingState } from '@/components/ui/loading-state';
+import { freezeClock } from '@/testing/freeze-clock';
 import { renderWithTheme } from '@/testing/render-with-theme';
 
 afterEach(() => {
+  jest.useRealTimers();
   jest.restoreAllMocks();
 });
 
 describe('LoadingState', () => {
   it('skeleton: busy, named by what loads', async () => {
+    // The glow's loop is frozen: the state is checked as soon as it renders.
+    freezeClock();
     await renderWithTheme(<LoadingState label="Carregando tarefas" lines={4} />);
     const region = screen.getByLabelText('Carregando tarefas');
     expect(region).toBeBusy();
@@ -38,6 +42,7 @@ describe('LoadingState', () => {
   });
 
   it('indicator: the text stays visible', async () => {
+    freezeClock();
     await renderWithTheme(<LoadingState variant="indicator" label="Salvando…" />);
     expect(screen.getByLabelText('Salvando…')).toBeBusy();
   });

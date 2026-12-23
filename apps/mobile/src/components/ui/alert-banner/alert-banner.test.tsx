@@ -4,6 +4,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform, StyleSheet } from 'react-native';
 
 import { AlertBanner } from '@/components/ui/alert-banner';
+import { freezeClock } from '@/testing/freeze-clock';
 import { renderWithTheme } from '@/testing/render-with-theme';
 
 afterEach(() => {
@@ -36,7 +37,7 @@ describe('AlertBanner', () => {
   });
 
   it('error stays on the screen: it never leaves on its own', async () => {
-    jest.useFakeTimers({ now: new Date('2026-12-22T13:00:00Z') });
+    freezeClock();
     await renderWithTheme(<AlertBanner tone="error" message="Não salvou. Tente de novo." />);
     await act(() => jest.advanceTimersByTime(10 * 60_000));
     expect(screen.getByRole('alert')).toBeOnTheScreen();

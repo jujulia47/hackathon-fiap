@@ -4,9 +4,11 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { IconButton } from '@/components/ui/icon-button';
+import { freezeClock } from '@/testing/freeze-clock';
 import { renderWithTheme } from '@/testing/render-with-theme';
 
 afterEach(() => {
+  jest.useRealTimers();
   jest.restoreAllMocks();
 });
 
@@ -27,6 +29,8 @@ describe('IconButton', () => {
   });
 
   it('disabled and loading ignore presses; loading is busy', async () => {
+    // The spinner's loop is frozen: the state is checked as soon as it renders (the turn: spinner.test).
+    freezeClock();
     const onPress = jest.fn();
     await renderWithTheme(
       <>
