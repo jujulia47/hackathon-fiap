@@ -1,4 +1,4 @@
-import { defaultPreferences, resolvePreferences, type ChildMode, type SavedPreferences } from '@hackathon/core';
+import { defaultPreferences, resolvePreferences, type PreferenceProfile, type SavedPreferences } from '@hackathon/core';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { ThemeProvider } from '@/theme/theme-provider';
@@ -16,7 +16,7 @@ type AppThemeProviderProps = {
   /** The family's time zone; before anyone signs in there is no family, so the device's. */
   timeZone?: string;
   /** Decides the defaults (reading aloud starts on for children). */
-  mode?: ChildMode;
+  mode?: PreferenceProfile;
   children: ReactNode;
 };
 

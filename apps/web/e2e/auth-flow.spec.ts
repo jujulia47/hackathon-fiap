@@ -16,6 +16,21 @@ async function expectOnboarding(page: Page) {
   ).toBeVisible();
 }
 
+/**
+ * Submits an auth form and waits for its outcome: the onboarding, or the form's error summary
+ * (role="alert" inside <main>). A refused sign-up or sign-in then fails at once with the message the
+ * page shows, instead of a bare wait for a URL that never comes.
+ */
+async function submitAndExpectOnboarding(page: Page, submit: string) {
+  const main = currentPage(page);
+  await main.getByRole('button', { name: submit }).click();
+  const onboarding = page.getByRole('heading', { level: 1, name: messages.onboarding.choice.title });
+  const formError = main.getByRole('alert');
+  await expect(onboarding.or(formError)).toBeVisible();
+  expect(await formError.allInnerTexts(), 'the form showed an error').toEqual([]);
+  await expectOnboarding(page);
+}
+
 test('sign up, sign out and sign in again reach the onboarding without a reload', async ({ page }) => {
   const email = `e2e-${Date.now()}-${test.info().repeatEachIndex}@example.com`;
 
@@ -25,8 +40,7 @@ test('sign up, sign out and sign in again reach the onboarding without a reload'
   await main.getByLabel(fields.email).fill(email);
   await main.getByLabel(fields.password, { exact: true }).fill(PASSWORD);
   await main.getByLabel(fields.passwordConfirmation).fill(PASSWORD);
-  await main.getByRole('button', { name: messages.auth.signUp.submit }).click();
-  await expectOnboarding(page);
+  await submitAndExpectOnboarding(page, messages.auth.signUp.submit);
 
   // "Sair" is in the onboarding's header, outside <main>.
   await page.getByRole('banner').getByRole('button', { name: messages.onboarding.signOut }).click();
@@ -38,8 +52,7 @@ test('sign up, sign out and sign in again reach the onboarding without a reload'
   main = currentPage(page);
   await main.getByLabel(fields.email).fill(email);
   await main.getByLabel(fields.password, { exact: true }).fill(PASSWORD);
-  await main.getByRole('button', { name: messages.auth.signIn.submit }).click();
-  await expectOnboarding(page);
+  await submitAndExpectOnboarding(page, messages.auth.signIn.submit);
   expect(await page.evaluate(() => 'e2eSameDocument' in window)).toBe(true);
 
   // Without a family, the dashboard itself also leads to the onboarding.

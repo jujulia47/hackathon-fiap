@@ -112,6 +112,47 @@ describe('resolvePreferences', () => {
     expect(at).toMatchObject({ period, theme });
   });
 
+  it('low stimulus locks the sound and motion settings for the child; without it nothing is locked', () => {
+    expect(resolvePreferences(saved({ lowStimulus: true }), context()).locked).toEqual({ sounds: true, reducedMotion: true });
+    expect(resolvePreferences(saved(), context()).locked).toEqual({ sounds: false, reducedMotion: false });
+  });
+
+  it('low stimulus never turns reading aloud off', () => {
+    const result = resolvePreferences(saved({ lowStimulus: true, readAloud: true }), context());
+    expect(result).toMatchObject({ sounds: false, readAloud: true });
+  });
+
+  it('reading aloud on shows the Listen button; off hides it (the flag the screens read)', () => {
+    expect(resolvePreferences(saved({ readAloud: true }), context()).readAloud).toBe(true);
+    expect(resolvePreferences(saved({ readAloud: false }), context()).readAloud).toBe(false);
+  });
+
+  it('the dyslexia font replaces the title and text families', () => {
+    expect(resolvePreferences(saved({ dyslexiaFont: true }), context()).fontFamily).toBe('dyslexia');
+  });
+
+  it('level 4 puts the cards in one column; the other levels do not', () => {
+    expect(resolvePreferences(saved({ fontScale: 4 }), context())).toMatchObject({ fontScale: 4, singleColumn: true });
+    for (const fontScale of [1, 2, 3] as const) {
+      expect(resolvePreferences(saved({ fontScale }), context()).singleColumn).toBe(false);
+    }
+  });
+
+  it('guardians have no simple mode and no low stimulus: those support the child', () => {
+    const result = resolvePreferences(
+      { ...defaultPreferences('guardian'), simpleMode: true, lowStimulus: true },
+      context({ mode: 'guardian' }),
+    );
+    expect(result).toMatchObject({
+      simpleMode: false,
+      lowStimulus: false,
+      sounds: true,
+      reducedMotion: false,
+      locked: { sounds: false, reducedMotion: false },
+    });
+    expect(defaultPreferences('guardian').readAloud).toBe(false);
+  });
+
   it('passes the size, font, reading aloud and simple mode through', () => {
     const result = resolvePreferences(
       saved({ fontScale: 4, dyslexiaFont: true, readAloud: false, simpleMode: true }),

@@ -32,8 +32,11 @@ export interface SavedPreferences {
   readAloud: boolean;
 }
 
-/** The preferences of someone who never changed them. Reading aloud starts on only for children. */
-export function defaultPreferences(mode: ChildMode): SavedPreferences {
+/** Whose preferences: a child (child or teen mode) or a guardian, in their own account. */
+export type PreferenceProfile = ChildMode | 'guardian';
+
+/** The preferences of someone who never changed them. Reading aloud starts on only in the child mode. */
+export function defaultPreferences(mode: PreferenceProfile): SavedPreferences {
   return {
     fontScale: 2,
     theme: 'auto',
@@ -72,7 +75,7 @@ export interface PreferenceContext {
   now: Date;
   /** The family's time zone (IANA), never the device's. */
   timeZone: string;
-  mode: ChildMode;
+  mode: PreferenceProfile;
 }
 
 export interface ResolvedPreferences {
@@ -91,6 +94,10 @@ export interface ResolvedPreferences {
   readAloud: boolean;
   simpleMode: boolean;
   lowStimulus: boolean;
+  /** Level 4: cards in one column and labels wrapping, never cut. */
+  singleColumn: boolean;
+  /** Settings the person cannot change: low stimulus, set by the guardians, holds sounds off and motion reduced. */
+  locked: { sounds: boolean; reducedMotion: boolean };
 }
 
 function isHighContrast(theme: Theme): boolean {
@@ -100,10 +107,14 @@ function isHighContrast(theme: Theme): boolean {
 /**
  * What the screens use. Rules: auto is light in the morning, afternoon and evening and dark at night;
  * a fixed theme turns auto off; high contrast has no period tone; motion is reduced when the
- * preference, low stimulus or the system asks for it; low stimulus mutes the sounds.
+ * preference, low stimulus or the system asks for it; low stimulus mutes the sounds (never the
+ * reading aloud) and locks both settings; guardians have no simple mode and no low stimulus, which
+ * support the child.
  */
 export function resolvePreferences(saved: SavedPreferences, context: PreferenceContext): ResolvedPreferences {
   const period = dayPeriod(context.now, context.timeZone);
+  const supportsChild = context.mode !== 'guardian';
+  const lowStimulus = supportsChild && saved.lowStimulus;
   const theme: Theme = saved.theme === 'auto' ? (period === 'night' ? 'dark' : 'light') : saved.theme;
   return {
     theme,
@@ -112,10 +123,12 @@ export function resolvePreferences(saved: SavedPreferences, context: PreferenceC
     periodTint: isHighContrast(theme) ? null : period,
     fontScale: saved.fontScale,
     fontFamily: saved.dyslexiaFont ? 'dyslexia' : 'standard',
-    reducedMotion: saved.reducedMotion === true || saved.lowStimulus || context.systemReducedMotion,
-    sounds: saved.sounds && !saved.lowStimulus,
+    reducedMotion: saved.reducedMotion === true || lowStimulus || context.systemReducedMotion,
+    sounds: saved.sounds && !lowStimulus,
     readAloud: saved.readAloud,
-    simpleMode: saved.simpleMode,
-    lowStimulus: saved.lowStimulus,
+    simpleMode: supportsChild && saved.simpleMode,
+    lowStimulus,
+    singleColumn: saved.fontScale === 4,
+    locked: { sounds: lowStimulus, reducedMotion: lowStimulus },
   };
 }

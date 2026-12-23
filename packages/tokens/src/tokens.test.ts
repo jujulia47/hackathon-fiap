@@ -141,6 +141,8 @@ describe('border, opacity and size', () => {
     expect(borderWidth).toEqual({ 'border-thin': 1, 'border-thick': 2 });
     expect(opacity['opacity-disabled']).toBe(0.6);
     expect(size['control-sm']).toBe(32);
+    expect(size['tap-target-lg']).toBe(56);
+    expect(size['avatar-lg']).toBe(64);
     expect(size['content-narrow']).toBe(448);
     expect(size['content-wide']).toBe(1120);
     expect(size.sidebar).toBe(256);

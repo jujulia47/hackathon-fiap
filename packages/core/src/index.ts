@@ -173,6 +173,7 @@ export {
   type FontFamilyChoice,
   type FontScaleLevel,
   type PreferenceContext,
+  type PreferenceProfile,
   type ResolvedPreferences,
   type SavedPreferences,
   type Theme,

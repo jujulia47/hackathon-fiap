@@ -83,6 +83,8 @@ describe('DashboardScreen: the week', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: text.greeting('Ana Souza') })).toBeVisible();
     expect(await screen.findByRole('heading', { level: 2, name: '21 a 27 de dezembro' })).toBeVisible();
+    // The week's title shows while the week still loads: wait for the summary itself.
+    expect(await screen.findByText(text.summary.done, { selector: 'dt' })).toBeVisible();
     expect(summaryValue(text.summary.done)).toBe('1');
     expect(summaryValue(text.summary.awaitingConfirmation)).toBe('1');
     expect(summaryValue(text.summary.pending)).toBe('0');

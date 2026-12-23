@@ -288,10 +288,12 @@ export type RadiusName = keyof typeof radius;
 
 export const size = {
   'tap-target': 48,
+  'tap-target-lg': 56,
   'control-sm': 32,
   'icon-sm': 16,
   'icon-md': 24,
   'icon-lg': 40,
+  'avatar-lg': 64,
   'content-narrow': 448,
   'content-wide': 1120,
   'sidebar': 256,

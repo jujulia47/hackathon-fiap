@@ -296,10 +296,12 @@
   --spacing-8: 32px;
   --spacing-12: 48px;
   --spacing-tap-target: 48px;
+  --spacing-tap-target-lg: 56px;
   --spacing-control-sm: 32px;
   --spacing-icon-sm: 16px;
   --spacing-icon-md: 24px;
   --spacing-icon-lg: 40px;
+  --spacing-avatar-lg: 64px;
   --spacing-content-narrow: 448px;
   --spacing-content-wide: 1120px;
   --spacing-sidebar: 256px;
