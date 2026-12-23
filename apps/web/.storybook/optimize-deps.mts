@@ -9,4 +9,5 @@ export const PREBUNDLED_DEPENDENCIES = [
   '@reduxjs/toolkit/query/react',
   '@supabase/ssr',
   '@supabase/supabase-js',
+  'uqr',
 ];

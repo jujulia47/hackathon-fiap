@@ -60,6 +60,10 @@ export interface RulesConfig {
   pairingAttemptWindowMinutes: number;
   /** A paired phone not opened for this many days is disconnected by the daily cleanup. */
   deviceInactiveDays: number;
+  /** The phone's last use (last_seen_at) is written at most once every this many minutes. */
+  deviceTouchIntervalMinutes: number;
+  /** An anonymous user (a phone) that is no child's for this many hours is deleted by the daily cleanup. */
+  orphanAnonymousHours: number;
 }
 
 export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
@@ -91,4 +95,6 @@ export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
   pairingMaxFailedPerUser: 5,
   pairingAttemptWindowMinutes: 15,
   deviceInactiveDays: 30,
+  deviceTouchIntervalMinutes: 60,
+  orphanAnonymousHours: 24,
 });

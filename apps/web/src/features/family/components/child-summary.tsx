@@ -12,8 +12,15 @@ export function ChildSummary({ child, today }: { child: ChildMember; today: Loca
       <Avatar name={child.displayName} color={child.avatarColor} decorative />
       <p className="text-body text-ink-muted">{text.age(ageInYears(child.birthMonth, today))}</p>
       <Badge icon="child">{messages.childModes[child.mode].label}</Badge>
-      {/* Pairing the phone comes in block 3: for now no child has one. */}
-      {child.paired ? null : <Badge icon="close">{text.phoneNotPaired}</Badge>}
+      {child.paired ? (
+        <Badge variant="success" icon="check">
+          {text.phonePaired}
+        </Badge>
+      ) : (
+        <Badge variant="muted" icon="close">
+          {text.phoneNotPaired}
+        </Badge>
+      )}
     </div>
   );
 }

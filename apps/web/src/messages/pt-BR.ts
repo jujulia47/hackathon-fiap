@@ -1,4 +1,4 @@
-import type { AvatarColor, ChildMode, RuleErrorCode, TaskCategory } from '@hackathon/core';
+import type { AvatarColor, ChildMode, DevicePlatform, RuleErrorCode, TaskCategory } from '@hackathon/core';
 
 // 0 = Sunday ... 6 = Saturday, as in the core.
 const SHORT_DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
@@ -288,6 +288,7 @@ export const messages = {
     emptyDescription: 'Adicione um filho para montar a rotina dele.',
     age: (years: number) => `${years} anos`,
     phoneNotPaired: 'Celular não conectado',
+    phonePaired: 'Celular conectado',
     newTitle: 'Adicionar filho',
     newMetadataTitle: 'Adicionar filho · Hackathon FIAP',
     backToList: 'Voltar para Filhos',
@@ -302,6 +303,52 @@ export const messages = {
       submit: 'Salvar alterações',
       submitting: 'Salvando…',
       saved: 'Alterações salvas',
+    },
+    // The "Celular" section of the child's profile.
+    phone: {
+      title: 'Celular',
+      loading: 'Carregando o celular…',
+      loadError: 'Não deu para carregar o celular',
+      none: 'Nenhum celular conectado',
+      connected: 'Celular conectado',
+      platform: 'Plataforma',
+      pairedAt: 'Conectado em',
+      lastSeen: 'Último uso',
+      dateTime: (date: string, time: string) => `${date} às ${time}`,
+      platforms: { android: 'Android', ios: 'iPhone', web: 'Web' } satisfies Record<DevicePlatform, string>,
+      connect: 'Conectar celular',
+      connectAnother: 'Conectar outro celular',
+      onePhone: 'Um celular por vez: conectar outro desconecta este.',
+      disconnect: 'Desconectar',
+      disconnectTitle: (name: string) => `Desconectar o celular de ${name}?`,
+      disconnectDescription: (name: string) =>
+        `O app de ${name} para de funcionar neste celular até você gerar um novo código e conectar de novo.`,
+      keep: 'Manter conectado',
+      disconnected: 'Celular desconectado',
+    },
+  },
+  pairingDialog: {
+    title: 'Conectar celular',
+    creating: 'Gerando o código…',
+    createError: 'Não deu para gerar o código',
+    code: 'Código',
+    validFor: (time: string) => `Vale por ${time}`,
+    qrLabel: (name: string, code: string) => `QR code para conectar o celular de ${name}, com o código ${code}`,
+    steps: (name: string) =>
+      `No celular de ${name}, abra o app e toque em "Tenho um código". Digite o código ou aponte a câmera para o QR.`,
+    expiredTitle: 'O código expirou',
+    expiredDescription: (minutes: number) =>
+      `Por segurança, cada código vale por ${minutes} minutos. Gere outro para conectar o celular.`,
+    newCode: 'Gerar outro código',
+    connectedTitle: 'Celular conectado!',
+    connectedPlatform: (platform: string) => `Plataforma: ${platform}`,
+    done: 'Pronto',
+    // What the screen reader hears (role="status"): only these moments, never each second.
+    announcements: {
+      fiveMinutes: 'Faltam 5 minutos para o código expirar.',
+      oneMinute: 'Falta 1 minuto para o código expirar.',
+      expired: 'O código expirou. Gere outro código.',
+      connected: 'Celular conectado!',
     },
   },
   family: {

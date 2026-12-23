@@ -1,14 +1,18 @@
 // In-memory repositories for the stories and tests of the guardians' screens: no Supabase, and each
 // call answers as the story needs (at once, never, or with an error).
 import {
+  DEFAULT_RULES_CONFIG,
   fail,
   ok,
   type ChildMember,
+  type DevicePlatform,
   type FamilyMember,
   type Invite,
   type MyContext,
   type OccurrenceListItem,
   type OccurrenceRange,
+  type PairedDevice,
+  type PairingStatus,
   type RepositoryError,
   type RepositoryResult,
   type SaveTaskInput,
@@ -150,6 +154,20 @@ export function fakeOccurrence(overrides: Partial<OccurrenceListItem> = {}): Occ
   };
 }
 
+/** The code every fake createPairingCode answers. */
+export const FAKE_PAIRING_CODE = '123456';
+
+/** An Android phone paired two days ago and used an hour ago (from the moment of the call). */
+export function fakeDevice(overrides: Partial<PairedDevice> = {}): PairedDevice {
+  const now = Date.now();
+  return {
+    platform: 'android',
+    pairedAt: new Date(now - 2 * 24 * 3_600_000).toISOString(),
+    lastSeenAt: new Date(now - 3_600_000).toISOString(),
+    ...overrides,
+  };
+}
+
 export interface FakeOptions {
   /** How the mutations answer. */
   mutations?: FakeBehavior;
@@ -165,6 +183,12 @@ export interface FakeOptions {
   occurrences?: OccurrenceListItem[];
   /** Replaces listOccurrences, for tests that decide when each range answers. */
   listOccurrences?: (range: OccurrenceRange) => RepositoryResult<OccurrenceListItem[]>;
+  /** The active phone of each child, by child id. */
+  devices?: Record<string, PairedDevice>;
+  /** A phone pairs with the open code on this status read after the code was created. */
+  pairAfterReads?: { reads: number; platform: DevicePlatform };
+  /** Replaces getPairingStatus, for tests that count or hold the reads. */
+  getPairingStatus?: (childId: string) => RepositoryResult<PairingStatus>;
   /** Receives every mutation call, for the tests. */
   onCall?: (method: string, input: unknown) => void;
 }
@@ -185,6 +209,9 @@ export function fakeRepositories({
   taskDetails = [],
   occurrences: occurrenceList = [],
   listOccurrences,
+  devices: initialDevices = {},
+  pairAfterReads,
+  getPairingStatus,
   onCall,
 }: FakeOptions = {}): Repositories {
   const list = [...members];
@@ -273,5 +300,32 @@ export function fakeRepositories({
             .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)),
         )),
   };
-  return { family, invites, tasks, occurrences } as unknown as Repositories;
+  const phones = new Map(Object.entries(initialDevices));
+  const openCodes = new Map<string, { expiresAt: string; reads: number }>();
+  const devices = {
+    getPairingStatus:
+      getPairingStatus ??
+      ((childId: string) =>
+        answer(queries, (): PairingStatus => {
+          const open = openCodes.get(childId);
+          if (open && pairAfterReads && (open.reads += 1) >= pairAfterReads.reads) {
+            const at = new Date().toISOString();
+            phones.set(childId, { platform: pairAfterReads.platform, pairedAt: at, lastSeenAt: at });
+            openCodes.delete(childId);
+          }
+          const code = openCodes.get(childId);
+          return { device: phones.get(childId) ?? null, activeCode: code ? { expiresAt: code.expiresAt } : null };
+        })),
+    createPairingCode: (childId: string) =>
+      mutate('createPairingCode', childId, () => {
+        const expiresAt = new Date(Date.now() + DEFAULT_RULES_CONFIG.pairingCodeMinutes * 60_000).toISOString();
+        openCodes.set(childId, { expiresAt, reads: 0 });
+        return { code: FAKE_PAIRING_CODE, expiresAt };
+      }),
+    revokeDevice: (childId: string) =>
+      mutate('revokeDevice', childId, () => {
+        phones.delete(childId);
+      }),
+  };
+  return { family, invites, tasks, occurrences, devices } as unknown as Repositories;
 }

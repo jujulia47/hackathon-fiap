@@ -5,6 +5,7 @@ import type {
   AddChildInput,
   ChildMember,
   CreatedInvite,
+  CreatedPairingCode,
   CreateFamilyInput,
   Family,
   FamilyMember,
@@ -13,6 +14,7 @@ import type {
   MyContext,
   OccurrenceListItem,
   OccurrenceRange,
+  PairingStatus,
   RepositoryError,
   RepositoryResult,
   SaveTaskInput,
@@ -45,7 +47,7 @@ async function call<T>(
   return result.ok ? { data: result.value } : { error: toSerializableError(result.error) };
 }
 
-export const TAG_TYPES = ['Family', 'Members', 'Invites', 'Tasks', 'Skills', 'Occurrences'] as const;
+export const TAG_TYPES = ['Family', 'Members', 'Invites', 'Tasks', 'Skills', 'Occurrences', 'Devices'] as const;
 
 export const api = createApi({
   reducerPath: 'api',
@@ -99,6 +101,22 @@ export const api = createApi({
     acceptInvite: build.mutation<MyContext, AcceptInviteInput>({
       queryFn: (input, queryApi) => call(queryApi, (r) => r.invites.acceptInvite(input)),
       invalidatesTags: ['Family', 'Members', 'Invites'],
+    }),
+
+    // The child's phone ------------------------------------------------------------
+    // Each child is its own cache entry. The pairing dialog polls it while a code is open.
+    getPairingStatus: build.query<PairingStatus, string>({
+      queryFn: (childId, queryApi) => call(queryApi, (r) => r.devices.getPairingStatus(childId)),
+      providesTags: (_status, _error, childId) => [{ type: 'Devices', id: childId }],
+    }),
+    createPairingCode: build.mutation<CreatedPairingCode, string>({
+      queryFn: (childId, queryApi) => call(queryApi, (r) => r.devices.createPairingCode(childId)),
+      invalidatesTags: (_code, _error, childId) => [{ type: 'Devices', id: childId }],
+    }),
+    revokeDevice: build.mutation<void, string>({
+      queryFn: (childId, queryApi) => call(queryApi, (r) => r.devices.revokeDevice(childId)),
+      // The list of children shows whether each one has a phone (ChildMember.paired).
+      invalidatesTags: (_result, _error, childId) => [{ type: 'Devices', id: childId }, 'Members'],
     }),
 
     // Tasks and skills ------------------------------------------------------------
@@ -156,4 +174,7 @@ export const {
   useSetTaskStatusMutation,
   useListSkillsQuery,
   useListOccurrencesQuery,
+  useGetPairingStatusQuery,
+  useCreatePairingCodeMutation,
+  useRevokeDeviceMutation,
 } = api;

@@ -20,3 +20,14 @@ export function formatPairingCode(code: string): string {
   if (!isPairingCodeFormat(normalized)) return normalized;
   return `${normalized.slice(0, 3)} ${normalized.slice(3)}`;
 }
+
+/** The app's URL scheme: "scheme" in apps/mobile/app.json (a test of the mobile app compares them). */
+export const APP_LINK_SCHEME = 'hackathonfiap';
+
+/**
+ * The link of the QR code the guardian shows: hackathonfiap://pair?code=123456. The phone's camera
+ * opens the app on it, with the code filled. Only the normalized digits go in the link.
+ */
+export function pairingLink(code: string): string {
+  return `${APP_LINK_SCHEME}://pair?code=${encodeURIComponent(normalizePairingCode(code))}`;
+}

@@ -21,6 +21,16 @@ const clientOptions = { auth: { persistSession: false, autoRefreshToken: false }
 export const admin = createClient(url, secretKey, clientOptions);
 
 export const PERMISSION_DENIED = '42501';
+
+/**
+ * No error expected. On failure the message shows the whole error (code, message with the name of
+ * the violated constraint, details), not a truncated object.
+ */
+export function expectNoError(error: { code?: string; message?: string; details?: string | null; hint?: string | null } | null) {
+  if (error) {
+    throw new Error(`Unexpected error ${error.code}: ${error.message}${error.details ? ` | ${error.details}` : ''}${error.hint ? ` | ${error.hint}` : ''}`);
+  }
+}
 export const CHECK_VIOLATION = '23514';
 export const UNIQUE_VIOLATION = '23505';
 

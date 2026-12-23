@@ -20,3 +20,8 @@ export function yearMonthOf(date: LocalDate): { year: number; month: number } {
 export function timeIn(instant: string, timeZone: string): string {
   return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(instant));
 }
+
+/** The date ("DD/MM/YYYY") of an instant in the timezone, such as the family's. */
+export function dateIn(instant: string, timeZone: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone, day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(instant));
+}

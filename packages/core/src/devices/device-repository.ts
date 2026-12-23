@@ -23,7 +23,7 @@ export interface CreatedPairingCode {
 /** The child's phone as the guardian sees it. Nothing that identifies the phone itself. */
 export interface PairedDevice {
   platform: DevicePlatform;
-  /** ISO date-times. last_seen moves at most once an hour. */
+  /** ISO date-times. lastSeenAt moves at most once every deviceTouchIntervalMinutes (rules). */
   pairedAt: string;
   lastSeenAt: string;
 }

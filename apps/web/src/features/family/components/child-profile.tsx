@@ -7,6 +7,7 @@ import { PageTitle } from '@/components/page-title';
 import { Avatar } from '@/components/ui/avatar';
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
+import { ChildPhoneSection } from '@/features/family/components/child-phone-section';
 import { EditChildForm } from '@/features/family/components/edit-child-form';
 import { useMyContext } from '@/hooks/use-my-context';
 import { CHILDREN_PATH } from '@/lib/paths';
@@ -47,6 +48,7 @@ export function ChildProfile() {
           <PageTitle>{text.profile.title(child.displayName)}</PageTitle>
         </div>
         <EditChildForm key={child.id} child={child} timeZone={context.data.family.timezone} />
+        <ChildPhoneSection key={`phone-${child.id}`} child={child} timeZone={context.data.family.timezone} />
       </>
     );
   }

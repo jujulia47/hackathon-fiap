@@ -12,7 +12,7 @@ import { supabaseSettings } from '@/lib/auth/env';
 const envFile = resolve(process.cwd(), '.env.local');
 if (!process.env.NEXT_PUBLIC_SUPABASE_URL && existsSync(envFile)) process.loadEnvFile(envFile);
 
-function value<T>(result: Result<T, RepositoryError>): T {
+export function value<T>(result: Result<T, RepositoryError>): T {
   if (!result.ok) throw new Error(`Repository call failed: ${JSON.stringify(result.error)}`);
   return result.value;
 }

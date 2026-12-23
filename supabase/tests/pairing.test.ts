@@ -11,7 +11,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createFamily, newUser, yearsAgo, type Context, type Profile } from './family-fixtures';
 import { act, call, expectRuleError, occurrenceFixtures } from './occurrence-fixtures';
-import { PERMISSION_DENIED, admin, cleanup, exposedTables, signInAnonymously } from './support';
+import { PERMISSION_DENIED, admin, cleanup, expectNoError, exposedTables, signInAnonymously } from './support';
 
 interface CreatedCode {
   code: string;
@@ -23,8 +23,14 @@ interface Phone {
   userId: string;
 }
 
-const { pairingCodeMinutes, pairingMaxFailedPerUser, pairingAttemptWindowMinutes, deviceInactiveDays } =
-  DEFAULT_RULES_CONFIG;
+const {
+  pairingCodeMinutes,
+  pairingMaxFailedPerUser,
+  pairingAttemptWindowMinutes,
+  deviceInactiveDays,
+  deviceTouchIntervalMinutes,
+  orphanAnonymousHours,
+} = DEFAULT_RULES_CONFIG;
 const NO_ID = '00000000-0000-0000-0000-000000000000';
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const daysAgo = (days: number) => minutesAgo(days * 24 * 60);
@@ -57,7 +63,7 @@ async function pairedPhone(childId: string, platform = 'android'): Promise<Phone
   const phone = await signInAnonymously();
   const { code } = await createCode(ana, childId);
   const { error } = await pair(phone, code, platform);
-  expect(error).toBeNull();
+  expectNoError(error);
   return phone;
 }
 
@@ -91,7 +97,7 @@ async function expectReadsNothing(client: SupabaseClient) {
   expect((await call<Context | null>(client, 'get_my_context')).data).toBeNull();
   for (const table of ['tasks', 'occurrences', 'profiles', 'families', 'devices', 'ledger_entries']) {
     const { data, error } = await client.from(table).select('id');
-    expect(error).toBeNull();
+    expectNoError(error);
     expect(data, table).toEqual([]);
   }
   expectRuleError((await call(client, 'touch_device')).error, 'not_found');
@@ -146,7 +152,7 @@ describe('create_pairing_code', () => {
   it('the guardian reads the code without code_hash; asking for code_hash is refused', async () => {
     await createCode(ana, luisa.id);
     const { data, error } = await ana.from('pairing_codes').select('id, child_id, expires_at, used_at').eq('child_id', luisa.id);
-    expect(error).toBeNull();
+    expectNoError(error);
     expect(data?.length).toBeGreaterThan(0);
     expect((await ana.from('pairing_codes').select('code_hash')).error?.code).toBe(PERMISSION_DENIED);
   });
@@ -164,7 +170,7 @@ describe('pair_device', () => {
     phone = await signInAnonymously();
     const { code } = await createCode(ana, luisa.id);
     const { data: context, error } = await pair(phone, ` ${code.slice(0, 3)} ${code.slice(3)} `, 'android');
-    expect(error).toBeNull();
+    expectNoError(error);
     expect(context).toMatchObject({
       profile: { id: luisa.id, kind: 'child', display_name: 'Luísa' },
       family: { id: anaContext.family.id },
@@ -210,17 +216,18 @@ describe('pair_device', () => {
     expect((await ana.from('devices').select('auth_user_id')).error?.code).toBe(PERMISSION_DENIED);
   });
 
-  it('touch_device moves last_seen_at at most once an hour', async () => {
+  it(`touch_device moves last_seen_at at most once every ${deviceTouchIntervalMinutes} minutes`, async () => {
+    const half = deviceTouchIntervalMinutes / 2;
     const [device] = await devicesOf(luisa.id);
-    const { error: backdate } = await admin.from('devices').update({ last_seen_at: minutesAgo(30) }).eq('id', device?.id ?? NO_ID);
+    const { error: backdate } = await admin.from('devices').update({ last_seen_at: minutesAgo(half) }).eq('id', device?.id ?? NO_ID);
     expect(backdate).toBeNull();
-    expect((await call(phone.client, 'touch_device')).error).toBeNull();
-    // Seen half an hour ago: not written again.
+    expectNoError((await call(phone.client, 'touch_device')).error);
+    // Seen half an interval ago: not written again.
     const kept = new Date((await devicesOf(luisa.id))[0]?.last_seen_at ?? 0).getTime();
-    expect(Date.now() - kept).toBeGreaterThan(29 * 60_000);
+    expect(Date.now() - kept).toBeGreaterThan((half - 1) * 60_000);
 
-    await admin.from('devices').update({ last_seen_at: minutesAgo(61) }).eq('id', device?.id ?? NO_ID);
-    expect((await call(phone.client, 'touch_device')).error).toBeNull();
+    await admin.from('devices').update({ last_seen_at: minutesAgo(deviceTouchIntervalMinutes + 1) }).eq('id', device?.id ?? NO_ID);
+    expectNoError((await call(phone.client, 'touch_device')).error);
     const touched = new Date((await devicesOf(luisa.id))[0]?.last_seen_at ?? 0).getTime();
     expect(Date.now() - touched).toBeLessThan(60_000);
   });
@@ -265,8 +272,37 @@ describe('invalid codes', () => {
     const second = await createCode(ana, caio.id);
     const phone = await signInAnonymously();
     expectRuleError((await pair(phone, first.code)).error, 'invalid_code');
-    expect((await pair(phone, second.code)).error).toBeNull();
+    expectNoError((await pair(phone, second.code)).error);
     await call(ana, 'revoke_device', { child_id: caio.id });
+  });
+
+  // The wall clock can step back (NTP, Hyper-V time sync): the previous code was created by a clock
+  // that ran ahead, so its created_at is after the now() of the call that ends it.
+  it('a new code ends the previous one even after the clock stepped back', async () => {
+    const first = await createCode(ana, caio.id);
+    const { error: ahead } = await admin
+      .from('pairing_codes')
+      .update({ created_at: minutesAgo(-2), expires_at: minutesAgo(-2 - pairingCodeMinutes) })
+      .eq('code_hash', createHash('sha256').update(first.code).digest('hex'));
+    expectNoError(ahead);
+
+    const second = await createCode(ana, caio.id);
+    const phone = await signInAnonymously();
+    expectRuleError((await pair(phone, first.code)).error, 'invalid_code');
+    expectNoError((await pair(phone, second.code)).error);
+    await call(ana, 'revoke_device', { child_id: caio.id });
+  });
+
+  it('a code is always created valid for a positive time', async () => {
+    const at = new Date().toISOString();
+    const { error } = await admin.from('pairing_codes').insert({
+      child_id: caio.id,
+      code_hash: createHash('sha256').update('never').digest('hex'),
+      created_by: anaContext.profile.id,
+      created_at: at,
+      expires_at: at,
+    });
+    expect(error).toMatchObject({ code: '23514', message: 'pairing_codes.expires_at must be after created_at' });
   });
 
   it('an expired code', async () => {
@@ -284,7 +320,7 @@ describe('invalid codes', () => {
 
   it('a code already used', async () => {
     const { code } = await createCode(ana, caio.id);
-    expect((await pair(await signInAnonymously(), code)).error).toBeNull();
+    expectNoError((await pair(await signInAnonymously(), code)).error);
     const late = await signInAnonymously();
     expectRuleError((await pair(late, code)).error, 'invalid_code');
     expect(await attemptsOf(late.userId)).toHaveLength(1);
@@ -321,7 +357,7 @@ describe('attempt limit', () => {
       .from('pairing_attempts')
       .update({ attempted_at: minutesAgo(pairingAttemptWindowMinutes + 1) })
       .eq('user_id', phone.userId);
-    expect((await pair(phone, code)).error).toBeNull();
+    expectNoError((await pair(phone, code)).error);
     expect(await userIdOfProfile(caio.id)).toBe(phone.userId);
     await call(ana, 'revoke_device', { child_id: caio.id });
   });
@@ -331,7 +367,7 @@ describe('revoke_device', () => {
   it('Ana disconnects the phone: it loses access on its next call; audit by Ana', async () => {
     const phone = await pairedPhone(caio.id);
     const { data: revoked, error } = await call<Record<string, unknown>>(ana, 'revoke_device', { child_id: caio.id });
-    expect(error).toBeNull();
+    expectNoError(error);
     expect(revoked).toMatchObject({ child_id: caio.id, revoked_reason: 'guardian' });
     expect(revoked).not.toHaveProperty('auth_user_id');
     await expectReadsNothing(phone.client);
@@ -354,14 +390,14 @@ describe('revoke_device', () => {
 });
 
 describe('daily cleanup', () => {
-  it(`a phone not opened for ${deviceInactiveDays} days is revoked (inactive); a day later its anonymous user is deleted`, async () => {
+  it(`a phone not opened for ${deviceInactiveDays} days is revoked (inactive); ${orphanAnonymousHours} hours later its anonymous user is deleted`, async () => {
     const phone = await pairedPhone(caio.id);
     const [active] = (await devicesOf(caio.id)).filter((device) => device.revoked_at === null);
     await admin.from('devices').update({ last_seen_at: daysAgo(deviceInactiveDays + 1) }).eq('id', active?.id ?? NO_ID);
 
     const asOf = new Date().toISOString();
     const { data: result, error } = await admin.rpc('daily_cleanup', { as_of: asOf });
-    expect(error).toBeNull();
+    expectNoError(error);
     expect(result.inactive_devices).toBeGreaterThanOrEqual(1);
     const [revoked] = (await devicesOf(caio.id)).filter((device) => device.id === active?.id);
     expect(revoked).toMatchObject({ revoked_reason: 'inactive', revoked_at: expect.any(String) });
@@ -374,21 +410,21 @@ describe('daily cleanup', () => {
       .eq('entity_id', active?.id ?? NO_ID);
     expect(audit).toEqual([{ actor_id: null }]);
 
-    // Unpaired for less than a day: kept.
+    // Unpaired for less than orphanAnonymousHours: kept.
     let orphans = (await admin.rpc('orphan_anonymous_users', { as_of: asOf })).data as string[];
     expect(orphans).not.toContain(phone.userId);
 
-    // Unpaired for more than a day: deleted, with its sessions; the device keeps its history.
-    await admin.from('devices').update({ revoked_at: daysAgo(2) }).eq('id', active?.id ?? NO_ID);
+    // Unpaired for more than orphanAnonymousHours: deleted, with its sessions; the device keeps its history.
+    await admin.from('devices').update({ revoked_at: minutesAgo(orphanAnonymousHours * 60 + 60) }).eq('id', active?.id ?? NO_ID);
     orphans = (await admin.rpc('orphan_anonymous_users', { as_of: new Date().toISOString() })).data as string[];
     expect(orphans).toContain(phone.userId);
-    expect((await admin.rpc('daily_cleanup')).error).toBeNull();
+    expectNoError((await admin.rpc('daily_cleanup')).error);
     expect((await admin.auth.admin.getUserById(phone.userId)).error?.status).toBe(404);
     const [kept] = (await devicesOf(caio.id)).filter((device) => device.id === active?.id);
     expect(kept).toMatchObject({ revoked_reason: 'inactive', auth_user_id: null });
   });
 
-  it('a phone that never paired is an orphan only a day after it was created; a paired one never is', async () => {
+  it(`a phone that never paired is an orphan only ${orphanAnonymousHours} hours after it was created; a paired one never is`, async () => {
     const fresh = await signInAnonymously();
     const paired = await pairedPhone(caio.id);
     const orphansAt = async (asOf: Date) =>
@@ -396,8 +432,8 @@ describe('daily cleanup', () => {
 
     expect(await orphansAt(new Date())).not.toContain(fresh.userId);
     // Only listed, never deleted here: moving as_of forward would touch other files' phones.
-    const dayLater = new Date(Date.now() + 24 * 3_600_000 + 60_000);
-    expect(await orphansAt(dayLater)).toContain(fresh.userId);
+    const later = new Date(Date.now() + orphanAnonymousHours * 3_600_000 + 60_000);
+    expect(await orphansAt(later)).toContain(fresh.userId);
     expect(await orphansAt(new Date(Date.now() + 365 * 24 * 3_600_000))).not.toContain(paired.userId);
     await call(ana, 'revoke_device', { child_id: caio.id });
   });
@@ -462,7 +498,7 @@ describe('anonymous users', () => {
     const { data, error } = await call<{ result: string; error_code: string }[]>(anonymous.client, 'approve_occurrences', {
       occurrence_ids: [NO_ID],
     });
-    expect(error).toBeNull();
+    expectNoError(error);
     expect(data).toEqual([expect.objectContaining({ result: 'error', error_code: 'not_found' })]);
   });
 

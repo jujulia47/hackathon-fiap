@@ -77,10 +77,12 @@ export {
   type PairingStatus,
 } from './devices/device-repository';
 export {
+  APP_LINK_SCHEME,
   PAIRING_CODE_LENGTH,
   formatPairingCode,
   isPairingCodeFormat,
   normalizePairingCode,
+  pairingLink,
 } from './devices/pairing-code';
 export { fail, ok, type Result } from './errors/result';
 export {
