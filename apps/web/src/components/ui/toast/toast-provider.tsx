@@ -1,17 +1,21 @@
 'use client';
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ToastView, type ToastVariant } from './toast-view';
+import { ToastView, type ToastAction, type ToastVariant } from './toast-view';
 
 export interface ToastOptions {
+  /** success or info. Errors never go to a toast: use an AlertBanner or the ErrorSummary. */
   variant?: ToastVariant;
   message: string;
-  /** Milliseconds; defaults to TOAST_DURATION of the variant. */
+  /** One short action, such as Desfazer. */
+  action?: ToastAction;
+  /** Milliseconds; defaults to TOAST_DURATION (6s). */
   duration?: number;
 }
 
 interface ToastEntry extends Required<Pick<ToastOptions, 'variant' | 'message'>> {
   id: number;
+  action?: ToastAction;
   duration?: number;
 }
 
@@ -30,8 +34,8 @@ export function useToast(): ToastContextValue {
 }
 
 /**
- * Holds the notices and their two live regions, which exist from the start so screen readers
- * announce what is added: polite for success and info, assertive only for errors.
+ * Holds the notices and their live region (role="status", polite), which exists from the start so
+ * screen readers announce what is added. There is no assertive region: errors are not toasts.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
@@ -41,9 +45,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
-  const show = useCallback(({ variant = 'info', message, duration }: ToastOptions) => {
+  const show = useCallback(({ variant = 'info', message, action, duration }: ToastOptions) => {
     const id = nextId.current++;
-    setToasts((current) => [...current, { id, variant, message, duration }]);
+    setToasts((current) => [...current, { id, variant, message, action, duration }]);
     return id;
   }, []);
 
@@ -54,6 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         key={toast.id}
         variant={toast.variant}
         message={toast.message}
+        action={toast.action}
         duration={toast.duration}
         onDismiss={() => dismiss(toast.id)}
       />
@@ -65,10 +70,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {/* Bottom of the screen, above the content. Only the notices take clicks; empty regions take no room. */}
       <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2">
         <div role="status" aria-live="polite" className="flex w-full flex-col items-end gap-2">
-          {render(toasts.filter((toast) => toast.variant !== 'error'))}
-        </div>
-        <div role="alert" aria-live="assertive" className="flex w-full flex-col items-end gap-2">
-          {render(toasts.filter((toast) => toast.variant === 'error'))}
+          {render(toasts)}
         </div>
       </div>
     </ToastContext.Provider>

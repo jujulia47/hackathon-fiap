@@ -27,6 +27,13 @@ export const Hover = meta.story({ parameters: { pseudo: { hover: true } } });
 export const Focus = meta.story({ name: 'Foco', parameters: { pseudo: { focusVisible: true } } });
 export const Disabled = meta.story({ args: { disabled: true } });
 export const DisabledChecked = meta.story({ args: { disabled: true, defaultChecked: true } });
+export const Indeterminate = meta.story({
+  name: 'Indeterminado',
+  args: { label: 'Todas as etapas', indeterminate: true },
+  play: async ({ canvas }) => {
+    await expect((canvas.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(true);
+  },
+});
 
 export const AllStates = meta.story({
   name: 'Todos os estados',
@@ -37,6 +44,7 @@ export const AllStates = meta.story({
       <Checkbox label="Com descrição" description="Um responsável confirma antes dos cristais entrarem." />
       <Checkbox label="Desabilitado" disabled />
       <Checkbox label="Desabilitado e marcado" disabled defaultChecked />
+      <Checkbox label="Indeterminado" indeterminate />
     </ThemeMatrix>
   ),
 });

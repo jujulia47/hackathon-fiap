@@ -3,10 +3,10 @@
 import type { ChildMember } from '@hackathon/core';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ChildIcon } from '@/components/icons';
 import { focusRing } from '@/components/interactive-styles';
 import { PageTitle } from '@/components/page-title';
 import { ButtonLink } from '@/components/ui/button';
+import { cardHover, cardSurface } from '@/components/ui/card';
 import { cx } from '@/components/ui/class-names';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -106,7 +106,7 @@ export function NewTaskScreen() {
   } else if (family.children.length === 0) {
     content = (
       <EmptyState
-        icon={<ChildIcon />}
+        icon="child"
         title={messages.tasks.noChildrenTitle}
         description={messages.tasks.noChildrenDescription}
         action={<ButtonLink href={NEW_CHILD_PATH}>{messages.tasks.addChild}</ButtonLink>}
@@ -221,8 +221,9 @@ function StartStep({ familyChildren, childId, askChild, childError, focus, onChi
               type="button"
               onClick={() => onStart(choice.next)}
               className={cx(
-                'min-h-tap-target flex-1 rounded-md bg-surface-card p-6 text-left surface-edge',
-                'transition duration-fast reduced-motion:transition-none hover:bg-surface-sunken',
+                cardSurface,
+                cardHover,
+                'min-h-tap-target flex-1 text-left',
                 focusRing,
               )}
             >

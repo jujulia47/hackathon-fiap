@@ -21,7 +21,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Do not announce the framework in an X-Powered-By header.
   poweredByHeader: false,
-  transpilePackages: ['@hackathon/core', '@hackathon/infrastructure', '@hackathon/tokens'],
+  transpilePackages: ['@hackathon/core', '@hackathon/icons', '@hackathon/infrastructure', '@hackathon/tokens'],
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

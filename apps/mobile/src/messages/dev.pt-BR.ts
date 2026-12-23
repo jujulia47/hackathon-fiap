@@ -1,6 +1,7 @@
 // Texts of the development-only screens (the components catalog). Kept apart from pt-BR.ts so the
 // production bundle, which never loads those screens, does not carry them.
 export const devMessages = {
+  catalogLink: 'Catálogo de componentes',
   catalogTitle: 'Componentes',
   catalogDescription: 'Só em desenvolvimento: cada componente nos estados principais.',
   theme: 'Tema',

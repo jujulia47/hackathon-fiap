@@ -8,6 +8,7 @@ on:
     paths:
       - apps/web/**
       - packages/tokens/**
+      - packages/icons/**
       - .github/workflows/storybook-pages.yml
   workflow_dispatch:
 

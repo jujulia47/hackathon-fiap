@@ -161,7 +161,7 @@ export function AddChildForm({ timeZone, onAdded }: AddChildFormProps) {
         value={mode}
         onChange={setChosenMode}
       />
-      <Button type="submit" loading={isLoading} loadingLabel={text.submitting} className="self-start">
+      <Button type="submit" loading={isLoading} loadingText={text.submitting} className="self-start">
         {text.submit}
       </Button>
     </form>

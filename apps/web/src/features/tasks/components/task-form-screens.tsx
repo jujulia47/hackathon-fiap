@@ -3,9 +3,11 @@
 import type { ChildMember, TaskDetail } from '@hackathon/core';
 import { useParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ListIcon, SlashCircleIcon } from '@/components/icons';
 import { PageTitle } from '@/components/page-title';
 import { ButtonLink } from '@/components/ui/button';
+import { AlertBanner } from '@/components/ui/alert-banner';
+import { cardSurface } from '@/components/ui/card';
+import { cx } from '@/components/ui/class-names';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
@@ -79,7 +81,7 @@ export function EditTaskScreen() {
   if (notFound) {
     content = (
       <EmptyState
-        icon={<ListIcon />}
+        icon="list"
         headingLevel={1}
         title={text.notFoundTitle}
         description={text.notFoundDescription}
@@ -136,14 +138,8 @@ function CanceledTask({ task, timeZone }: { task: TaskDetail; timeZone: string }
   const list = messages.tasks;
   return (
     <div className="flex flex-col gap-6">
-      <div role="note" className="flex items-start gap-3 rounded-md bg-surface-sunken p-4 surface-edge">
-        <SlashCircleIcon className="size-icon-md shrink-0 text-ink-muted" />
-        <div className="flex flex-col gap-1">
-          <p className="text-label text-ink">{text.canceledTitle}</p>
-          <p className="text-body text-ink-muted">{text.canceledDescription}</p>
-        </div>
-      </div>
-      <dl className="grid gap-4 rounded-md bg-surface-card p-6 surface-edge sm:grid-cols-2">
+      <AlertBanner live={false} title={text.canceledTitle}>{text.canceledDescription}</AlertBanner>
+      <dl className={cx(cardSurface, 'grid gap-4 sm:grid-cols-2')}>
         <Detail term={text.category}>{list.categories[task.category]}</Detail>
         <Detail term={text.sections.when}>{describeSchedule(task, Number(today.slice(0, 4)))}</Detail>
         <Detail term={text.crystals}>{list.crystals(task.crystals)}</Detail>

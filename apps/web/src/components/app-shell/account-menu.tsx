@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDownIcon, SignOutIcon, UserIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { focusRing } from '@/components/interactive-styles';
 import { messages } from '@/messages/pt-BR';
 import { Avatar } from '@/components/ui/avatar';
@@ -73,7 +73,7 @@ export function AccountMenu({ name, avatarColor, signOutAction }: AccountMenuPro
         <span aria-hidden="true" className="hidden sm:inline">
           {name}
         </span>
-        <ChevronDownIcon className="size-icon-sm" />
+        <Icon name="chevron-down" className="size-icon-sm" />
       </button>
       <ul
         id={menuId}
@@ -82,14 +82,14 @@ export function AccountMenu({ name, avatarColor, signOutAction }: AccountMenuPro
       >
         <li>
           <Link href={ACCOUNT_HREF} className={itemClass} onClick={() => setOpen(false)}>
-            <UserIcon className="size-icon-md shrink-0" />
+            <Icon name="person" className="size-icon-md shrink-0" />
             {text.myAccount}
           </Link>
         </li>
         <li>
           <form action={signOutAction}>
             <button type="submit" className={itemClass}>
-              <SignOutIcon className="size-icon-md shrink-0" />
+              <Icon name="sign-out" className="size-icon-md shrink-0" />
               {text.signOut}
             </button>
           </form>

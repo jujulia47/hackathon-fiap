@@ -1,15 +1,18 @@
 import preview from '#.storybook/preview';
-import { AlertIcon, CheckCircleIcon, CircleIcon, HourglassIcon, InfoIcon } from '@/components/icons';
+import type { IconName } from '@/components/icons';
 import { ThemeMatrix } from '@/components/ui/story-support';
-import { Badge, BADGE_VARIANTS, type BadgeVariant } from './badge';
+import { Badge, BADGE_VARIANTS, CountBadge, type BadgeVariant } from '@/components/ui/badge';
 
 // Sample texts of the stories (not screens of the app).
-const SAMPLES: Record<BadgeVariant, { text: string; icon: React.ReactElement }> = {
-  neutral: { text: 'Rascunho', icon: <CircleIcon className="size-icon-sm" /> },
-  info: { text: 'Novo', icon: <InfoIcon className="size-icon-sm" /> },
-  success: { text: 'Pronto', icon: <CheckCircleIcon className="size-icon-sm" /> },
-  warning: { text: 'Aguardando', icon: <HourglassIcon className="size-icon-sm" /> },
-  error: { text: 'Falhou', icon: <AlertIcon className="size-icon-sm" /> },
+const SAMPLES: Record<BadgeVariant, { text: string; icon: IconName }> = {
+  neutral: { text: 'A fazer', icon: 'clock' },
+  muted: { text: 'Pausada', icon: 'pause' },
+  active: { text: 'Fazendo', icon: 'play' },
+  pending: { text: 'Aguardando', icon: 'clock' },
+  help: { text: 'Em revisão', icon: 'pencil' },
+  success: { text: 'Feita', icon: 'check' },
+  outline: { text: 'Cancelada', icon: 'close' },
+  error: { text: 'Falhou', icon: 'alert' },
 };
 
 const meta = preview.meta({
@@ -21,12 +24,11 @@ const meta = preview.meta({
 });
 
 export const Neutral = meta.story({});
-export const Info = meta.story({ args: { variant: 'info', icon: SAMPLES.info.icon, children: SAMPLES.info.text } });
 export const Success = meta.story({
   args: { variant: 'success', icon: SAMPLES.success.icon, children: SAMPLES.success.text },
 });
-export const Warning = meta.story({
-  args: { variant: 'warning', icon: SAMPLES.warning.icon, children: SAMPLES.warning.text },
+export const Pending = meta.story({
+  args: { variant: 'pending', icon: SAMPLES.pending.icon, children: SAMPLES.pending.text },
 });
 export const Error = meta.story({ args: { variant: 'error', icon: SAMPLES.error.icon, children: SAMPLES.error.text } });
 
@@ -41,6 +43,18 @@ export const AllStates = meta.story({
           </Badge>
         ))}
       </div>
+    </ThemeMatrix>
+  ),
+});
+
+/** The numeric counter of the side menu (Alertas): decorative, the link's name carries the count. */
+export const Count = meta.story({
+  name: 'Contador',
+  render: () => (
+    <ThemeMatrix>
+      <p className="flex items-center gap-2 text-body text-ink">
+        Alertas <CountBadge count={3} /> <CountBadge count={12} />
+      </p>
     </ThemeMatrix>
   ),
 });

@@ -1,5 +1,4 @@
 import preview from '#.storybook/preview';
-import { InboxIcon, ListIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ThemeMatrix } from '@/components/ui/story-support';
 import { EmptyState } from './empty-state';
@@ -10,7 +9,7 @@ const meta = preview.meta({
   component: EmptyState,
   tags: ['autodocs'],
   args: {
-    icon: <ListIcon className="size-icon-lg" />,
+    icon: 'list',
     title: 'Nenhuma tarefa ainda',
     description: 'Crie a primeira tarefa da rotina da família.',
     action: <Button>Criar tarefa</Button>,
@@ -19,7 +18,7 @@ const meta = preview.meta({
 
 export const WithAction = meta.story({});
 export const WithoutAction = meta.story({
-  args: { icon: <InboxIcon className="size-icon-lg" />, title: 'Nada para confirmar', action: undefined },
+  args: { icon: 'inbox', title: 'Nada para confirmar', action: undefined },
 });
 
 export const AllStates = meta.story({

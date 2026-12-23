@@ -22,7 +22,7 @@ const todayInSaoPaulo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Amer
 const taskCard = (page: Page, title: string) =>
   currentPage(page).getByRole('listitem').filter({ has: page.getByRole('heading', { level: 2, name: title, exact: true }) });
 
-/** Picks a tile (icon or category) by clicking it, as a person does: its radio is visually hidden. */
+/** Picks an option of a radio group (tiles or chips) by clicking it, as a person does: its radio is visually hidden. */
 async function pickTile(main: Locator, group: string, option: string) {
   const radios = main.getByRole('radiogroup', { name: group });
   await radios.locator('label').filter({ hasText: option }).click();
@@ -60,7 +60,7 @@ test('creates a recurring task with 3 steps and adjusted skills; the list descri
   await expect(main.getByText(text.skillsByCategory('Escola e estudos'))).toBeVisible();
   await main.getByRole('button', { name: text.skillsToggle }).click();
   await main.getByRole('checkbox', { name: 'Organização' }).check();
-  await main.getByRole('radiogroup', { name: text.primarySkill }).getByRole('radio', { name: 'Organização' }).check();
+  await pickTile(main, text.primarySkill, 'Organização');
 
   await main.getByRole('button', { name: text.submitCreate }).click();
   await expect(page).toHaveURL(new RegExp(`/tasks\\?child=${lia.id}$`));
@@ -84,7 +84,7 @@ test('creates a one-off task for 3 days from now', async ({ page }) => {
   await main.getByRole('textbox', { name: text.title, exact: true }).fill('Levar o livro da biblioteca');
   await pickTile(main, text.icon, text.iconNames.book);
   await pickTile(main, text.category, list.categories.school);
-  await main.getByRole('radio', { name: text.repeatOptions.once }).check();
+  await pickTile(main, text.repeat, text.repeatOptions.once);
   const due = addDays(todayInSaoPaulo(), 3);
   await main.getByLabel(text.dueDate, { exact: true }).fill(due);
   await main.getByLabel(text.timeOfDay, { exact: true }).fill('09:00');
@@ -109,7 +109,7 @@ test('errors: empty title, no day and a past date, with the focus on the first',
   await main.getByRole('textbox', { name: text.title, exact: true }).fill('Regar as plantas');
   await pickTile(main, text.icon, text.iconNames.plant);
   await pickTile(main, text.category, list.categories.home);
-  await main.getByRole('radio', { name: text.repeatOptions.once }).check();
+  await pickTile(main, text.repeat, text.repeatOptions.once);
   await main.getByLabel(text.dueDate, { exact: true }).fill(addDays(todayInSaoPaulo(), -1));
   await main.getByRole('button', { name: text.submitCreate }).click();
   await expect(summary).toContainText(text.errors.dueDateInPast);

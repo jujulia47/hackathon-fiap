@@ -1,6 +1,6 @@
 import preview from '#.storybook/preview';
 import { expect, fn } from 'storybook/test';
-import { EyeIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { ThemeMatrix } from '@/components/ui/story-support';
 import { Button } from './button';
 import { ButtonLink } from './button-link';
@@ -23,15 +23,19 @@ export const Secondary = meta.story({ args: { variant: 'secondary' } });
 export const Ghost = meta.story({ args: { variant: 'ghost' } });
 export const Danger = meta.story({ args: { variant: 'danger', children: 'Excluir tarefa' } });
 export const Small = meta.story({ args: { size: 'sm' } });
-export const WithIcon = meta.story({ args: { icon: <EyeIcon className="size-icon-sm" />, children: 'Ver detalhes' } });
+export const WithIcon = meta.story({ args: { icon: <Icon name="eye" className="size-icon-sm" />, children: 'Ver detalhes' } });
 
-/** Selectors of every style rule on the page, nested rules (media, layers) included. */
+/**
+ * Selectors of every style rule on the page, nested rules (media, layers, CSS nesting) included. A
+ * nested style rule ("&:hover") is joined to its parents' selectors, so a stacked variant reads whole.
+ */
 function cssSelectors(): string[] {
   const selectors: string[] = [];
-  const walk = (rules: CSSRuleList) => {
+  const walk = (rules: CSSRuleList, parent = '') => {
     for (const rule of Array.from(rules)) {
-      if (rule instanceof CSSStyleRule) selectors.push(rule.selectorText);
-      if ('cssRules' in rule) walk((rule as CSSGroupingRule).cssRules);
+      const path = rule instanceof CSSStyleRule ? `${parent} ${rule.selectorText}`.trim() : parent;
+      if (rule instanceof CSSStyleRule) selectors.push(path);
+      if ('cssRules' in rule) walk((rule as CSSGroupingRule).cssRules, path);
     }
   };
   for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules);
@@ -42,7 +46,7 @@ function cssSelectors(): string[] {
 export const Hover = meta.story({
   parameters: { pseudo: { hover: true } },
   play: async () => {
-    const hover = cssSelectors().filter((selector) => selector.includes('not-aria-busy\\:hover\\:bg-primary-hover'));
+    const hover = cssSelectors().filter((selector) => selector.includes('hover\\:bg-primary-hover'));
     await expect(hover.some((selector) => selector.includes(':hover'))).toBe(true);
   },
 });
@@ -78,7 +82,7 @@ function AllStatesGrid() {
       {BUTTON_VARIANTS.map((variant) => (
         <div key={variant} className="flex flex-wrap items-center gap-4">
           <Button variant={variant}>Salvar</Button>
-          <Button variant={variant} icon={<EyeIcon className="size-icon-sm" />}>
+          <Button variant={variant} icon={<Icon name="eye" className="size-icon-sm" />}>
             Ver
           </Button>
           <Button variant={variant} data-story-hover>

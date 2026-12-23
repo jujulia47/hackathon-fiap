@@ -1,58 +1,77 @@
 import { focusRing } from '@/components/interactive-styles';
 import { cx } from '@/components/ui/class-names';
 
-export const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'danger'] as const;
+export const BUTTON_VARIANTS = ['primary', 'forest', 'secondary', 'ghost', 'help', 'danger'] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
-export const BUTTON_SIZES = ['md', 'sm'] as const;
+export const BUTTON_SIZES = ['md', 'sm', 'lg'] as const;
 export type ButtonSize = (typeof BUTTON_SIZES)[number];
 
-// Hover and press only while the button can act: not disabled and not loading (aria-busy). Links
-// have no :enabled, so the check is "not disabled" for both elements. Class names are written out
-// in full: Tailwind only generates the classes it finds as whole words in the source.
+// Hover only while the button can act. "Inactive" is disabled, or aria-disabled without aria-busy
+// (a loading button keeps its colors: it is busy, not unavailable). Class names are written out in
+// full: Tailwind only generates the classes it finds as whole words in the source.
+
+// docs/design-system/components/Button (bundle.css, .ma-btn--*). Approved exceptions: primary and
+// danger hover use primary-hover and danger-hover (the colors that hold contrast in high contrast).
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-on-primary not-disabled:not-aria-busy:hover:bg-primary-hover',
-  secondary:
-    'border-thin border-line-strong bg-surface-card text-ink not-disabled:not-aria-busy:hover:bg-surface-sunken',
-  ghost: 'text-primary-ink not-disabled:not-aria-busy:hover:bg-surface-sunken',
-  danger: 'border-thin border-error bg-surface-card text-error not-disabled:not-aria-busy:hover:bg-danger-hover',
+  primary: 'border-transparent bg-primary text-on-primary not-disabled:not-aria-disabled:not-aria-busy:hover:bg-primary-hover',
+  forest: 'border-transparent bg-forest text-on-forest',
+  secondary: 'border-line-strong bg-surface-card text-ink not-disabled:not-aria-disabled:not-aria-busy:hover:bg-surface-sunken',
+  ghost: 'border-transparent text-primary-ink underline not-disabled:not-aria-disabled:not-aria-busy:hover:bg-surface-sunken',
+  help: 'border-dusk bg-dusk-surface text-dusk-ink',
+  danger: 'border-error bg-surface-card text-error not-disabled:not-aria-disabled:not-aria-busy:hover:bg-danger-hover',
 };
+
+// Disabled (or aria-disabled and not loading): surface-sunken, ink-muted and a line border, never
+// opacity; no underline and no press.
+const disabledClasses =
+  'disabled:border-line disabled:bg-surface-sunken disabled:text-ink-muted disabled:no-underline ' +
+  'aria-disabled:not-aria-busy:border-line aria-disabled:not-aria-busy:bg-surface-sunken ' +
+  'aria-disabled:not-aria-busy:text-ink-muted aria-disabled:not-aria-busy:no-underline';
 
 // In the high contrast themes the hover also draws an inner edge (hover-edge, border-thick there,
 // 0px in light and dark), since the background alone changes little against those themes' 7:1 text.
-const hoverEdge = 'not-disabled:not-aria-busy:hover:hover-edge';
+const hoverEdge = 'not-disabled:not-aria-disabled:not-aria-busy:hover:hover-edge';
 
-// md: tap-target tall. sm: control-sm visible, with an invisible area above and below (before:,
-// space-2 each side: control-sm + 2 × space-2 = tap-target) so the touch area still reaches tap-target.
+// md: tap-target (48). lg: tap-target-lg (56), the main action. sm (web only, dense lists): control-md
+// (40) visible, with an invisible area above and below (before:, space-1 each side) so the touch area
+// still reaches tap-target.
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   md: 'min-h-tap-target min-w-tap-target gap-2 px-4',
-  sm: 'min-h-control-sm min-w-tap-target gap-1 px-3 before:absolute before:inset-x-0 before:-inset-y-2',
+  lg: 'min-h-tap-target-lg min-w-tap-target gap-2 px-6',
+  sm: 'min-h-control-md min-w-control-md gap-2 px-3 before:absolute before:inset-x-0 before:-inset-y-1',
 };
 
-export const SPINNER_SIZE: Record<ButtonSize, string> = { md: 'size-icon-md', sm: 'size-icon-sm' };
+/** Icon size inside the button. */
+export const ICON_SIZE: Record<ButtonSize, string> = { md: 'size-icon-md', lg: 'size-icon-md', sm: 'size-icon-sm' };
 
-// Short color and scale transition. Under reduced motion the durations are already 0; the variant
-// also drops the transition and the press scale.
+// Pressed: moves down 1px (border-thin), so it never depends on color alone. Short color transition;
+// under reduced motion the durations are already 0 and the variant drops the transition too.
 const pressFeedback =
-  'transition duration-fast not-disabled:not-aria-busy:active:scale-98 ' +
-  'reduced-motion:transition-none reduced-motion:not-disabled:not-aria-busy:active:scale-none';
+  'transition duration-fast not-disabled:not-aria-disabled:not-aria-busy:active:translate-y-border-thin ' +
+  'reduced-motion:transition-none';
 
 export interface ButtonStyleOptions {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** Takes the whole width. */
+  block?: boolean;
   className?: string;
 }
 
 /** Classes of Button and ButtonLink, so a link looks exactly like a button. */
-export function buttonClass({ variant = 'primary', size = 'md', className }: ButtonStyleOptions = {}) {
+export function buttonClass({ variant = 'primary', size = 'md', block = false, className }: ButtonStyleOptions = {}) {
   return cx(
-    'relative inline-flex items-center justify-center rounded-md text-label no-underline',
+    'relative inline-flex items-center justify-center rounded-md border-thin text-label',
     VARIANT_CLASSES[variant],
+    variant === 'ghost' ? undefined : 'no-underline',
     SIZE_CLASSES[size],
+    block && 'w-full',
     hoverEdge,
     pressFeedback,
     focusRing,
-    'disabled:opacity-disabled aria-busy:cursor-progress',
+    disabledClasses,
+    'aria-busy:cursor-progress',
     className,
   );
 }

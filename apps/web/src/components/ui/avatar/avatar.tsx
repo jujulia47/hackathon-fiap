@@ -1,4 +1,4 @@
-import { isAvatarColor, type AvatarColor } from '@hackathon/core';
+import { initials, isAvatarColor, type AvatarColor } from '@hackathon/core';
 import type { ComponentProps } from 'react';
 import { cx } from '@/components/ui/class-names';
 
@@ -27,14 +27,6 @@ const SIZE_CLASSES: Record<AvatarSize, string> = {
   sm: 'size-control-sm text-caption',
   md: 'size-icon-lg text-label',
 };
-
-/** First letter of the first and of the last word, in capitals: "Ana Luiza Souza" -> "AS". */
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const first = words[0]?.[0] ?? '';
-  const last = words.length > 1 ? (words.at(-1)?.[0] ?? '') : '';
-  return `${first}${last}`.toLocaleUpperCase('pt-BR');
-}
 
 export interface AvatarProps extends Omit<ComponentProps<'span'>, 'children' | 'color'> {
   /** Full name: the accessible name of the avatar. */

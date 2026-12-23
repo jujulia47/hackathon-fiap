@@ -52,6 +52,9 @@ jobs:
       - name: Check generated design tokens are up to date
         run: npm run check --workspace @hackathon/tokens
 
+      - name: Check generated icon data is up to date
+        run: npm run check --workspace @hackathon/icons
+
       - name: Lint and typecheck
         run: npx turbo run lint typecheck
 

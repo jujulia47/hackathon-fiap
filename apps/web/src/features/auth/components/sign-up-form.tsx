@@ -64,7 +64,7 @@ export function SignUpForm() {
         autoComplete="new-password"
         error={fieldErrorMessages(state.fieldErrors.passwordConfirmation)}
       />
-      <Button type="submit" loading={isPending} loadingLabel={text.submitting}>
+      <Button type="submit" loading={isPending} loadingText={text.submitting}>
         {text.submit}
       </Button>
     </form>

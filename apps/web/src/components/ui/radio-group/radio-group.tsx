@@ -1,9 +1,10 @@
 'use client';
 
 import { useId, type ComponentProps, type ReactNode } from 'react';
-import { focusRing } from '@/components/interactive-styles';
+import { Icon } from '@/components/icons';
+import { choiceChip, choiceChipBorder, choiceTick } from '@/components/interactive-styles';
 import { cx } from '@/components/ui/class-names';
-import { FieldError, FieldHint, describedBy, errorList, fieldIds, type FieldErrorValue } from '@/components/ui/field';
+import { FieldError, FieldHint, describedBy, errorList, fieldIds, LabelText, type FieldErrorValue } from '@/components/ui/field';
 
 export interface RadioOption<Value extends string> {
   value: Value;
@@ -15,6 +16,8 @@ export interface RadioOption<Value extends string> {
 export interface RadioGroupProps<Value extends string>
   extends Omit<ComponentProps<'fieldset'>, 'children' | 'onChange' | 'defaultValue'> {
   legend: string;
+  /** Adds "(opcional)" to the label. A required field has no mark. */
+  optional?: boolean;
   name: string;
   options: readonly RadioOption<Value>[];
   /** The chosen option; null while none is chosen. */
@@ -26,11 +29,13 @@ export interface RadioGroupProps<Value extends string>
 
 /**
  * One choice among a few options, each with an optional description: native radios in a fieldset,
- * so the arrow keys move between options. The whole row is clickable and tap-target tall.
+ * so the arrow keys move between options, drawn as the Design System ChoiceChips (approved: the web
+ * keeps native radios with the chips' look). Each option is tap-target tall and clickable whole.
  */
 export function RadioGroup<Value extends string>({
   id: idProp,
   legend,
+  optional = false,
   name,
   options,
   value,
@@ -45,6 +50,7 @@ export function RadioGroup<Value extends string>({
   const ids = fieldIds(id);
   const errors = errorList(error);
   const invalid = errors.length > 0;
+  const hasDescriptions = options.some((option) => option.description !== undefined);
 
   return (
     <fieldset
@@ -55,47 +61,42 @@ export function RadioGroup<Value extends string>({
       aria-describedby={describedBy(hint ? ids.hint : undefined, invalid && ids.error, rest['aria-describedby'])}
       className={cx('flex min-w-0 flex-col gap-2', className)}
     >
-      <legend className="mb-2 text-label text-ink">{legend}</legend>
+      <legend className="mb-2 text-label text-ink">
+        <LabelText optional={optional}>{legend}</LabelText>
+      </legend>
       {hint ? <FieldHint id={ids.hint}>{hint}</FieldHint> : null}
       <FieldError id={ids.error} messages={errors} />
-      <div className="flex flex-col">
+      {/* Short options wrap as pills; options with a description stack as rounded tiles. */}
+      <div className={hasDescriptions ? 'flex flex-col gap-2' : 'flex flex-wrap gap-2'}>
         {options.map((option) => {
           const optionId = `${id}-${option.value}`;
           return (
             <label
               key={option.value}
               htmlFor={optionId}
-              className="flex min-h-tap-target cursor-pointer items-start gap-3 py-3 has-disabled:cursor-not-allowed has-disabled:opacity-disabled"
+              className={cx(
+                choiceChip,
+                choiceChipBorder(invalid),
+                'px-4',
+                hasDescriptions ? 'rounded-md py-3' : 'rounded-pill',
+              )}
             >
-              <span className="relative flex shrink-0">
-                <input
-                  id={optionId}
-                  type="radio"
-                  name={name}
-                  value={option.value}
-                  checked={value === option.value}
-                  onChange={() => onChange(option.value)}
-                  aria-labelledby={`${optionId}-label`}
-                  aria-describedby={option.description ? `${optionId}-description` : undefined}
-                  className={cx(
-                    'peer size-icon-md appearance-none rounded-pill border-thin bg-surface-card',
-                    'checked:border-primary checked:bg-primary',
-                    invalid ? 'border-error' : 'border-line-strong',
-                    focusRing,
-                  )}
-                />
-                {/* The dot: the state is shown by shape too, not only by the fill color. */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none invisible absolute inset-0 m-auto size-2 rounded-pill bg-on-primary peer-checked:visible"
-                />
-              </span>
+              <input
+                id={optionId}
+                type="radio"
+                name={name}
+                value={option.value}
+                checked={value === option.value}
+                onChange={() => onChange(option.value)}
+                aria-labelledby={`${optionId}-label`}
+                aria-describedby={option.description ? `${optionId}-description` : undefined}
+                className="sr-only"
+              />
+              <Icon name="check" className={choiceTick} />
               <span className="flex flex-col gap-1">
-                <span id={`${optionId}-label`} className="text-body text-ink">
-                  {option.label}
-                </span>
+                <span id={`${optionId}-label`}>{option.label}</span>
                 {option.description ? (
-                  <span id={`${optionId}-description`} className="text-caption text-ink-muted">
+                  <span id={`${optionId}-description`} className="text-caption font-normal text-ink-muted">
                     {option.description}
                   </span>
                 ) : null}

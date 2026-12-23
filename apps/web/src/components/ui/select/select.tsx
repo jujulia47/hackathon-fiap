@@ -1,5 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
-import { ChevronDownIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { cx } from '@/components/ui/class-names';
 import {
   FieldError,
@@ -9,11 +9,14 @@ import {
   errorList,
   fieldIds,
   labelClass,
+  LabelText,
   type FieldErrorValue,
 } from '@/components/ui/field';
 
 export interface SelectProps extends Omit<ComponentProps<'select'>, 'size' | 'multiple'> {
   label: string;
+  /** Adds "(opcional)" to the label. A required field has no mark. */
+  optional?: boolean;
   hint?: ReactNode;
   error?: FieldErrorValue;
   /** First option, with an empty value, shown until the user picks one. It cannot be picked back. */
@@ -28,6 +31,7 @@ export interface SelectProps extends Omit<ComponentProps<'select'>, 'size' | 'mu
 export function Select({
   id: idProp,
   label,
+  optional = false,
   hint,
   error,
   placeholder,
@@ -49,7 +53,7 @@ export function Select({
   return (
     <div className={cx('flex flex-col gap-2', className)}>
       <label htmlFor={id} className={labelClass}>
-        {label}
+        <LabelText optional={optional}>{label}</LabelText>
       </label>
       {hint ? <FieldHint id={ids.hint}>{hint}</FieldHint> : null}
       <div className="relative">
@@ -70,7 +74,7 @@ export function Select({
           ) : null}
           {children}
         </select>
-        <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-icon-md -translate-y-1/2 text-ink-muted" />
+        <Icon name="chevron-down" className="pointer-events-none absolute top-1/2 right-3 size-icon-md -translate-y-1/2 text-ink-muted" />
       </div>
       <FieldError id={ids.error} messages={errors} />
     </div>

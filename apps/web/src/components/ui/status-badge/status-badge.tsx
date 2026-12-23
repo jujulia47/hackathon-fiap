@@ -8,9 +8,9 @@ export interface StatusBadgeProps extends Omit<BadgeProps, 'variant' | 'icon' | 
 
 /** Badge of an occurrence status: label, icon and variant from STATUS_BADGES. */
 export function StatusBadge({ status, ...rest }: StatusBadgeProps) {
-  const { label, icon: Icon, variant } = STATUS_BADGES[status];
+  const { label, icon, variant } = STATUS_BADGES[status];
   return (
-    <Badge {...rest} variant={variant} icon={<Icon className="size-icon-sm" />}>
+    <Badge {...rest} variant={variant} icon={icon}>
       {label}
     </Badge>
   );

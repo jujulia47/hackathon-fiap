@@ -2,7 +2,7 @@
 
 import { DEFAULT_RULES_CONFIG, DEFAULT_SKILL_KEY_BY_CATEGORY, type Skill, type TaskCategory, type TaskSkill } from '@hackathon/core';
 import { useId } from 'react';
-import { ChevronDownIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { focusRing } from '@/components/interactive-styles';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cx } from '@/components/ui/class-names';
@@ -81,7 +81,7 @@ export function SkillsSection({ id, open, onOpenChange, available, loadFailed, c
         onClick={toggleOpen}
         className={cx('flex min-h-tap-target items-center gap-2 self-start rounded-sm text-label text-primary-ink', focusRing)}
       >
-        <ChevronDownIcon className={cx('size-icon-md transition duration-fast reduced-motion:transition-none', open && 'rotate-180')} />
+        <Icon name="chevron-down" className={cx('size-icon-md transition duration-fast reduced-motion:transition-none', open && 'rotate-180')} />
         {text.skillsToggle}
       </button>
       <div id={panelId} hidden={!open} className="flex flex-col gap-6">

@@ -113,26 +113,29 @@ describe('avatar colors', () => {
 });
 
 describe('elevation', () => {
-  it.each(['light', 'dark'] as const)('elevation-overlay is a shadow in %s', (id) => {
-    const value = elevation[id]['elevation-overlay'];
-    expect(value.kind).toBe('shadow');
-    expect(css).toMatch(new RegExp(`\\[data-theme="${id}"\\] \\{[^}]*--elevation-overlay: 0px [^;]*rgba\\(`));
-  });
-
-  // A shadow barely shows on white or black: there it is the same edge as surface-edge.
-  it.each(themeIds.filter(isHighContrast))('elevation-overlay is the surface edge in %s', (id) => {
-    expect(elevation[id]['elevation-overlay']).toEqual({
-      kind: 'edge',
-      width: themedBorderWidth[id]['surface-edge'],
-      color: 'line',
-    });
+  // Borders, not shadows: in every theme the overlay token is a 1px line edge (no box shadow).
+  it.each(themeIds)('elevation-overlay is a 1px line edge, never a shadow, in %s', (id) => {
+    expect(elevation[id]['elevation-overlay']).toEqual({ kind: 'edge', width: 1, color: 'line' });
     expect(css).toMatch(
       new RegExp(`\\[data-theme="${id}"\\] \\{[^}]*--elevation-overlay: inset 0 0 0 1px var\\(--line\\);`),
     );
   });
 
+  it('no box shadow other than the 1px edges', () => {
+    expect(css).not.toMatch(/--elevation-overlay: 0px/);
+  });
+
   it('has the elevation-overlay utility', () => {
     expect(css).toContain('@utility elevation-overlay {\n  box-shadow: var(--elevation-overlay);\n}');
+  });
+});
+
+describe('durations', () => {
+  it('the spinner turns in 800ms and the skeleton shimmers in 1.6s; both are 0 under reduced motion', () => {
+    expect(css).toMatch(/--duration-spinner: 800ms;/);
+    expect(css).toMatch(/--duration-shimmer: 1600ms;/);
+    expect(css).toMatch(/--duration-spinner: 0ms;/);
+    expect(css).toMatch(/--duration-shimmer: 0ms;/);
   });
 });
 
@@ -143,6 +146,8 @@ describe('border, opacity and size', () => {
     expect(size['control-sm']).toBe(32);
     expect(size['tap-target-lg']).toBe(56);
     expect(size['avatar-lg']).toBe(64);
+    expect(size['control-md']).toBe(40);
+    expect(size['state-art']).toBe(96);
     expect(size['content-narrow']).toBe(448);
     expect(size['content-wide']).toBe(1120);
     expect(size.sidebar).toBe(256);

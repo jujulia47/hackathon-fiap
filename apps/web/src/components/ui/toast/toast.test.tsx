@@ -24,26 +24,24 @@ describe('Toast', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('success and info go in the polite region, errors in the assertive one', () => {
+  it('success and info go in the polite region: no assertive one, errors never go to a toast', () => {
     showToast({ variant: 'success', message: 'Tarefa salva.' });
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar' }));
     const polite = screen.getByRole('status');
-    const assertive = screen.getByRole('alert');
     expect(polite).toHaveAttribute('aria-live', 'polite');
-    expect(assertive).toHaveAttribute('aria-live', 'assertive');
     expect(polite).toHaveTextContent('Sucesso: Tarefa salva.');
-    expect(assertive).toBeEmptyDOMElement();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('an error goes in the assertive region', () => {
-    showToast({ variant: 'error', message: 'Não deu para salvar.' });
-    expect(screen.getByRole('alert')).toHaveTextContent('Erro: Não deu para salvar.');
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  it('keeps an action next to the message', () => {
+    const onClick = vi.fn();
+    showToast({ variant: 'info', message: 'Tarefa pausada.', action: { label: 'Desfazer', onClick } });
+    fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
   it('goes away by itself after its duration', () => {
     showToast({ variant: 'info', message: 'Lembrete enviado.' });
-    act(() => vi.advanceTimersByTime(4999));
+    act(() => vi.advanceTimersByTime(5999));
     expect(screen.queryByText('Lembrete enviado.')).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByText('Lembrete enviado.')).not.toBeInTheDocument();
@@ -71,7 +69,7 @@ describe('Toast', () => {
     act(() => vi.advanceTimersByTime(20_000));
     expect(screen.getByText('Tarefa salva.')).toBeInTheDocument();
     fireEvent.pointerLeave(toast);
-    act(() => vi.advanceTimersByTime(5000));
+    act(() => vi.advanceTimersByTime(6000));
     expect(screen.queryByText('Tarefa salva.')).not.toBeInTheDocument();
   });
 

@@ -1,6 +1,7 @@
 import preview from '#.storybook/preview';
 import { expect, fn } from 'storybook/test';
 import { Button } from '@/components/ui/button';
+import { dividedItem } from '@/components/ui/divider';
 import { ThemeMatrix } from '@/components/ui/story-support';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Card } from './card';
@@ -26,7 +27,24 @@ export const Default = meta.story({
     ),
   },
 });
-export const Small = meta.story({ args: { size: 'sm' } });
+export const Sunken = meta.story({ args: { variant: 'sunken' } });
+/** A list inside a card: lines between the items (dividedItem), never a card for each item. */
+export const WithList = meta.story({
+  name: 'Com lista',
+  args: {
+    title: 'Hoje',
+    description: undefined,
+    children: (
+      <ul className="flex flex-col">
+        {['Escovar os dentes', 'Preparar a mochila', 'Regar as plantas'].map((item) => (
+          <li key={item} className={`py-3 text-body first:pt-0 last:pb-0 ${dividedItem}`}>
+            {item}
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+});
 export const WithoutTitle = meta.story({ args: { title: undefined, children: <p className="text-body">Só conteúdo.</p> } });
 export const InteractiveLink = meta.story({
   name: 'Interativo (link)',
@@ -63,7 +81,7 @@ export const AllStates = meta.story({
         >
           <StatusBadge status="in_progress" />
         </Card>
-        <Card size="sm" title="Escovar os dentes" headingLevel={3} description="Manhã e noite." />
+        <Card variant="sunken" title="Escovar os dentes" headingLevel={3} description="Manhã e noite." />
         <Card variant="interactive" href="/tasks/1" title="Regar as plantas" headingLevel={3} description="Sábado." />
       </div>
     </ThemeMatrix>

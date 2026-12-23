@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { MenuIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { messages } from '@/messages/pt-BR';
 import { buttonClass, Button } from '@/components/ui/button';
 import { cx } from '@/components/ui/class-names';
@@ -46,11 +46,11 @@ export function AppShell({ familyName, user, signOutAction, unreadAlerts, childr
       >
         {text.skipToContent}
       </a>
-      <header className="flex items-center gap-4 bg-surface-card px-4 py-2 surface-edge">
+      <header className="flex items-center gap-4 border-b-thin border-line bg-surface-card px-4 py-2">
         <Button
           variant="ghost"
           className="lg:hidden"
-          icon={<MenuIcon />}
+          icon={<Icon name="menu" />}
           aria-haspopup="dialog"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpenOn(pathname)}

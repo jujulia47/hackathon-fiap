@@ -1,10 +1,12 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '@/components/ui/class-names';
-import { FieldError, FieldHint, describedBy, errorList, fieldIds, type FieldErrorValue } from '@/components/ui/field';
+import { FieldError, FieldHint, describedBy, errorList, fieldIds, LabelText, type FieldErrorValue } from '@/components/ui/field';
 
 export interface FieldGroupProps extends Omit<ComponentProps<'fieldset'>, 'children'> {
   /** Name of the group, read before each option inside it. */
   legend: string;
+  /** Adds "(opcional)" to the label. A required field has no mark. */
+  optional?: boolean;
   hint?: ReactNode;
   /** Error of the group as a whole (for example, "Escolha pelo menos um dia"). */
   error?: FieldErrorValue;
@@ -17,6 +19,7 @@ export interface FieldGroupProps extends Omit<ComponentProps<'fieldset'>, 'child
 export function FieldGroup({
   id: idProp,
   legend,
+  optional = false,
   hint,
   error,
   orientation = 'vertical',
@@ -37,7 +40,9 @@ export function FieldGroup({
       aria-describedby={describedBy(hint ? ids.hint : undefined, errors.length > 0 && ids.error, rest['aria-describedby'])}
       className={cx('flex min-w-0 flex-col gap-2', className)}
     >
-      <legend className="mb-2 text-label text-ink">{legend}</legend>
+      <legend className="mb-2 text-label text-ink">
+        <LabelText optional={optional}>{legend}</LabelText>
+      </legend>
       {hint ? <FieldHint id={ids.hint}>{hint}</FieldHint> : null}
       <FieldError id={ids.error} messages={errors} />
       <div className={orientation === 'horizontal' ? 'flex flex-wrap gap-x-4' : 'flex flex-col'}>{children}</div>

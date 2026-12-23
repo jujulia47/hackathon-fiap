@@ -2,7 +2,7 @@ import type { ColorName } from '@hackathon/tokens';
 import { View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { ICONS, type IconName } from '@/components/icons/icon-data';
+import { ICONS, type IconName } from '@hackathon/icons';
 import { useTheme } from '@/theme/theme-provider';
 
 export type IconSize = 'icon-sm' | 'icon-md' | 'icon-lg';

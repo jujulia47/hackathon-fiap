@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react';
-import { CloseIcon } from '@/components/icons';
-import { focusRing } from '@/components/interactive-styles';
 import { messages } from '@/messages/pt-BR';
 import { Button } from '@/components/ui/button';
 import { cx } from '@/components/ui/class-names';
+import { IconButton } from '@/components/ui/icon-button';
 
 interface DialogBase {
   open: boolean;
@@ -119,19 +118,7 @@ export function Dialog(props: DialogProps) {
           <h2 id={titleId} className="flex-1 font-display text-title-md">
             {title}
           </h2>
-          <button
-            type="button"
-            aria-label={messages.ui.close}
-            title={messages.ui.close}
-            onClick={() => ref.current?.close()}
-            className={cx(
-              'flex size-tap-target shrink-0 items-center justify-center rounded-md text-ink-muted',
-              'hover:bg-surface-sunken hover:text-ink',
-              focusRing,
-            )}
-          >
-            <CloseIcon />
-          </button>
+          <IconButton icon="close" variant="ghost" label={messages.ui.close} onClick={() => ref.current?.close()} className="shrink-0" />
         </div>
         {description ? (
           <p id={descriptionId} className="text-body text-ink-muted">

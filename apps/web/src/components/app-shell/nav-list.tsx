@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Icon } from '@/components/icons';
+import { CountBadge } from '@/components/ui/badge';
 import { focusRing } from '@/components/interactive-styles';
 import { messages } from '@/messages/pt-BR';
 import { cx } from '@/components/ui/class-names';
@@ -24,7 +26,7 @@ export function NavList({ unreadAlerts = 0, onNavigate }: NavListProps) {
 
   return (
     <ul className="flex flex-col gap-1">
-      {NAV_ITEMS.map(({ key, href, icon: Icon }) => {
+      {NAV_ITEMS.map(({ key, href, icon }) => {
         const current = isCurrent(pathname, href);
         const count = key === 'alerts' && unreadAlerts > 0 ? unreadAlerts : null;
         return (
@@ -41,13 +43,11 @@ export function NavList({ unreadAlerts = 0, onNavigate }: NavListProps) {
                 focusRing,
               )}
             >
-              <Icon className="size-icon-md shrink-0" />
+              <Icon name={icon} className="size-icon-md shrink-0" />
               <span className="flex-1">{labels[key]}</span>
               {count !== null ? (
                 <>
-                  <span aria-hidden="true" className="rounded-pill bg-primary px-2 text-caption text-on-primary">
-                    {count}
-                  </span>
+                  <CountBadge count={count} />
                   <span className="sr-only">, {messages.appShell.unreadAlerts(count)}</span>
                 </>
               ) : null}

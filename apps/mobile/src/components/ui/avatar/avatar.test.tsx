@@ -3,7 +3,7 @@ import { colors, size } from '@hackathon/tokens';
 import { screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
-import { Avatar, initials } from '@/components/ui/avatar';
+import { Avatar } from '@/components/ui/avatar';
 import { renderWithTheme } from '@/testing/render-with-theme';
 
 afterEach(() => {
@@ -11,9 +11,9 @@ afterEach(() => {
 });
 
 describe('Avatar', () => {
-  it('initials of the first and last names', () => {
-    expect(initials('Luísa Souza')).toBe('LS');
-    expect(initials('  joão  ')).toBe('J');
+  it('shows 2 initials, the first and last names (initials of the core)', async () => {
+    await renderWithTheme(<Avatar name="Luísa Maria Souza" color="gold" />);
+    expect(screen.getByText('LS', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('is an image named by the full name, on the palette color', async () => {

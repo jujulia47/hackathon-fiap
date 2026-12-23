@@ -29,7 +29,7 @@ describe('Button', () => {
     const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
     render(
       <form onSubmit={(event) => onSubmit(event.nativeEvent as SubmitEvent)}>
-        <Button type="submit" loading loadingLabel="Entrando…">
+        <Button type="submit" loading loadingText="Entrando…">
           Entrar
         </Button>
       </form>,

@@ -20,6 +20,8 @@ const NO_MOTION: Record<keyof typeof durations, number> = {
   'duration-fast': 0,
   'duration-base': 0,
   'duration-ambient': 0,
+  'duration-spinner': 0,
+  'duration-shimmer': 0,
 };
 
 function buildTheme(preferences: ResolvedPreferences, reducedMotion: boolean) {

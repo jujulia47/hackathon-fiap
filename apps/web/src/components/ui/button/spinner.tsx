@@ -1,6 +1,10 @@
-// Animation exception: animate-spin is Tailwind's 1s turn. The Design System durations are for
-// transitions (fast, base) and ambient motion (3s), none for a continuous spinner. Under reduced
-// motion it stops, and the hidden "Carregando" text still tells the state.
+import { cx } from '@/components/ui/class-names';
+
+/**
+ * Turning ring for "working on it": three quarters of a circle in the 2px stroke of the icons, one
+ * turn per duration-spinner (800ms). Decorative: the text next to it says what is loading. Stops
+ * under reduced motion.
+ */
 export function Spinner({ className }: { className: string }) {
   return (
     <svg
@@ -9,14 +13,14 @@ export function Spinner({ className }: { className: string }) {
       height="24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={3}
+      strokeWidth={2}
       strokeLinecap="round"
       aria-hidden="true"
       focusable="false"
-      className={`${className} animate-spin reduced-motion:animate-none`}
+      data-testid="spinner"
+      className={cx(className, 'shrink-0 animate-spinner reduced-motion:animate-none')}
     >
-      <circle cx="12" cy="12" r="9" opacity={0.3} />
-      <path d="M21 12a9 9 0 0 0-9-9" />
+      <path d="M12 3a9 9 0 1 1-9 9" />
     </svg>
   );
 }

@@ -56,12 +56,13 @@ export function Tabs({ label, items, value, defaultValue, onValueChange, classNa
 
   return (
     <div className={cx('flex flex-col gap-4', className)}>
-      {/* Selected tab: surface-card on the surface-sunken list, plus a primary bar, not color alone. */}
+      {/* docs/design-system/components/SegmentedControl: the selected tab is surface-card with a
+          line-strong outline on the surface-sunken list (not color alone); every tab is bold. */}
       <div
         role="tablist"
         aria-label={label}
         onKeyDown={handleKeyDown}
-        className="flex flex-wrap gap-1 self-start rounded-md bg-surface-sunken p-1 surface-edge"
+        className="flex flex-wrap gap-1 self-start rounded-md border-thin border-line bg-surface-sunken p-1"
       >
         {items.map((item) => {
           const isSelected = item.id === selected;
@@ -80,10 +81,8 @@ export function Tabs({ label, items, value, defaultValue, onValueChange, classNa
               tabIndex={isSelected ? 0 : -1}
               onClick={() => select(item.id)}
               className={cx(
-                'relative min-h-tap-target rounded-sm px-4 text-label',
-                isSelected
-                  ? 'bg-surface-card text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-border-thick after:rounded-pill after:bg-primary'
-                  : 'text-ink-muted hover:text-ink',
+                'min-h-tap-target rounded-sm px-4 text-label',
+                isSelected ? 'bg-surface-card text-ink edge-line-strong' : 'text-ink-muted hover:text-ink',
                 focusRing,
               )}
             >

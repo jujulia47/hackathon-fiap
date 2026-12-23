@@ -20,6 +20,61 @@
   transition-duration: var(--duration-base);
 }
 
+/*
+ * Inner 1px edge in a color token (edge-primary, edge-line…), drawn as an inset shadow so it never
+ * changes the element's size: the outline of a status badge, of the selected tab, and the second
+ * pixel of a selected choice chip (border-thin + edge = the 2px of the spec).
+ */
+@utility edge-* {
+  box-shadow: inset 0 0 0 var(--border-thin) --value(--color-*);
+}
+
+/* Top border only, for the items of a list inside a card (dividedItem): a line between items. */
+@utility border-t-thin {
+  border-top-style: var(--tw-border-style, solid);
+  border-top-width: var(--border-thin);
+}
+
+@utility border-b-thin {
+  border-bottom-style: var(--tw-border-style, solid);
+  border-bottom-width: var(--border-thin);
+}
+
+/* Loading indicator: one turn per duration-spinner (800ms). It stops under reduced motion. */
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility animate-spinner {
+  animation: spinner-turn var(--duration-spinner) linear infinite;
+}
+
+/*
+ * Skeleton shimmer: a surface-card glow crossing the block once per duration-shimmer (1.6s).
+ * The element needs relative and overflow-hidden; under reduced motion the glow is not drawn.
+ */
+@keyframes shimmer-cross {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@utility skeleton-shimmer {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--surface-card), transparent);
+    transform: translateX(-100%);
+    animation: shimmer-cross var(--duration-shimmer) ease-in-out infinite;
+  }
+}
+
 @layer base {
   body {
     @apply bg-surface-page text-ink;

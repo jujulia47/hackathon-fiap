@@ -15,20 +15,12 @@ import {
   type WeekSummaryGroup,
 } from '@hackathon/core';
 import Link from 'next/link';
-import { createElement, useId, type ComponentType } from 'react';
-import {
-  CalendarIcon,
-  CheckCircleIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  CircleIcon,
-  ClockIcon,
-  HourglassIcon,
-  MinusCircleIcon,
-  type IconProps,
-} from '@/components/icons';
+import { useId } from 'react';
+import { Icon, type IconName } from '@/components/icons';
 import { linkClass } from '@/components/interactive-styles';
 import { Badge } from '@/components/ui/badge';
+import { cardSurface } from '@/components/ui/card';
+import { dividedItem } from '@/components/ui/divider';
 import { Button } from '@/components/ui/button';
 import { cx } from '@/components/ui/class-names';
 import { ErrorState } from '@/components/ui/error-state';
@@ -40,7 +32,7 @@ import { dayTitle, weekRangeLabel } from '@/features/dashboard/lib/week-labels';
 import { timeIn } from '@/lib/dates/today-in';
 import { CONFIRMATIONS_PATH } from '@/lib/paths';
 import { useListOccurrencesQuery, useListTasksQuery } from '@/lib/store';
-import { taskIcon } from '@/lib/task-icon';
+import { taskIconName } from '@/lib/task-icon';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.dashboard;
@@ -48,11 +40,11 @@ const NO_OCCURRENCES: OccurrenceListItem[] = [];
 const NO_TASKS: PlannableTask[] = [];
 
 /** Same icons and colors as the status badges of each group. */
-const SUMMARY_ICONS: Record<WeekSummaryGroup, { icon: ComponentType<IconProps>; color: string }> = {
-  done: { icon: CheckCircleIcon, color: 'text-forest' },
-  awaitingConfirmation: { icon: HourglassIcon, color: 'text-gold-ink' },
-  pending: { icon: CircleIcon, color: 'text-ink-muted' },
-  notDone: { icon: MinusCircleIcon, color: 'text-ink-muted' },
+const SUMMARY_ICONS: Record<WeekSummaryGroup, { icon: IconName; color: string }> = {
+  done: { icon: 'check', color: 'text-forest' },
+  awaitingConfirmation: { icon: 'clock', color: 'text-gold-ink' },
+  pending: { icon: 'clock', color: 'text-ink' },
+  notDone: { icon: 'minus', color: 'text-ink-muted' },
 };
 
 export interface WeekBoardProps {
@@ -131,13 +123,13 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
           {range}
         </Heading>
         <nav aria-label={text.weekNavigation} className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" icon={<ChevronLeftIcon className="size-icon-sm" />} onClick={() => onWeekChange(addDays(start, -7))}>
+          <Button variant="secondary" size="sm" icon={<Icon name="back" className="size-icon-sm" />} onClick={() => onWeekChange(addDays(start, -7))}>
             {text.previousWeek}
           </Button>
           <Button variant="secondary" size="sm" onClick={() => onWeekChange(null)}>
             {text.thisWeek}
           </Button>
-          <Button variant="secondary" size="sm" icon={<ChevronRightIcon className="size-icon-sm" />} onClick={() => onWeekChange(addDays(start, 7))}>
+          <Button variant="secondary" size="sm" icon={<Icon name="forward" className="size-icon-sm" />} onClick={() => onWeekChange(addDays(start, 7))}>
             {text.nextWeek}
           </Button>
         </nav>
@@ -164,9 +156,9 @@ function SummaryPanel({ recorded }: { recorded: readonly OccurrenceListItem[] })
         {WEEK_SUMMARY_GROUPS.map((group) => {
           const { icon, color } = SUMMARY_ICONS[group];
           return (
-            <div key={group} className="flex flex-col gap-1 rounded-md bg-surface-card p-4 surface-edge">
+            <div key={group} className={cx('flex flex-col gap-1', cardSurface)}>
               <dt className="flex items-center gap-2 text-label text-ink">
-                {createElement(icon, { className: cx('size-icon-md shrink-0', color) })}
+                <Icon name={icon} className={cx('size-icon-md shrink-0', color)} />
                 {text.summary[group]}
               </dt>
               <dd className="font-display text-title-lg text-ink">{summary[group]}</dd>
@@ -196,14 +188,14 @@ interface DayCardProps {
 function DayCard({ day, timeZone, childName }: DayCardProps) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="flex flex-1 flex-col gap-3 rounded-md bg-surface-card p-4 surface-edge">
+    <section aria-labelledby={titleId} className={cx('flex flex-1 flex-col gap-3', cardSurface)}>
       {/* "Hoje" is a word in the title, not only a color. */}
       <Heading level={3} id={titleId} className="text-label text-ink">
         {dayTitle(day.date)}
         {day.isToday ? (
           <>
             {' '}
-            <Badge variant="info" icon={<CalendarIcon className="size-icon-sm" />} className="ml-1 align-middle">
+            <Badge variant="help" icon="calendar" className="ml-1 align-middle">
               {text.today}
             </Badge>
           </>
@@ -212,7 +204,8 @@ function DayCard({ day, timeZone, childName }: DayCardProps) {
       {day.entries.length === 0 ? (
         <p className="text-body text-ink-muted">{text.emptyDay}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        // A line between entries, not a box around each one (never a box inside a box).
+        <ul className="flex flex-col">
           {day.entries.map((entry) => (
             <EntryRow key={entryKey(entry)} entry={entry} timeZone={timeZone} childName={childName} />
           ))}
@@ -231,8 +224,8 @@ function EntryRow({ entry, timeZone, childName }: { entry: WeekEntry<OccurrenceL
   // Recorded: the time it was scheduled for, in the family's timezone. Planned: the task's time.
   const time = entry.kind === 'recorded' ? timeIn(entry.occurrence.scheduledAt, timeZone) : entry.planned.timeOfDay;
   return (
-    <li className="flex items-start gap-3">
-      {createElement(taskIcon(item.task), { className: 'mt-1 size-icon-md shrink-0 text-primary-ink' })}
+    <li className={cx('flex items-start gap-3 py-3 first:pt-0 last:pb-0', dividedItem)}>
+      <Icon name={taskIconName(item.task)} className="mt-1 size-icon-md shrink-0 text-primary-ink" />
       <div className="flex min-w-0 flex-col items-start gap-1">
         <p className="break-words text-body text-ink">
           <span className="tabular-nums text-ink-muted">{time}</span> {item.task.title}
@@ -241,7 +234,7 @@ function EntryRow({ entry, timeZone, childName }: { entry: WeekEntry<OccurrenceL
         {recorded ? (
           <StatusBadge status={recorded.status} />
         ) : (
-          <Badge variant="neutral" icon={<ClockIcon className="size-icon-sm" />}>
+          <Badge variant="neutral" icon="clock">
             {text.planned}
           </Badge>
         )}

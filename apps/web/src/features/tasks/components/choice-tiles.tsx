@@ -1,5 +1,6 @@
-import { createElement, useId, type ComponentType, type ReactNode } from 'react';
-import { CheckIcon, type IconProps } from '@/components/icons';
+import { useId, type ReactNode } from 'react';
+import { Icon, type IconName } from '@/components/icons';
+import { choiceChip, choiceChipBorder, choiceTick } from '@/components/interactive-styles';
 import { cx } from '@/components/ui/class-names';
 import { FieldError, FieldHint, describedBy, errorList, fieldIds, type FieldErrorValue } from '@/components/ui/field';
 
@@ -7,7 +8,7 @@ export interface ChoiceTile<Value extends string> {
   value: Value;
   /** Visible name of the option, which is also its accessible name. */
   label: string;
-  icon: ComponentType<IconProps>;
+  icon: IconName;
 }
 
 export interface ChoiceTilesProps<Value extends string> {
@@ -23,8 +24,9 @@ export interface ChoiceTilesProps<Value extends string> {
 
 /**
  * One choice shown as tiles with an icon and a name (the task's icon, the category): native radios
- * in a fieldset, so Tab enters on the chosen tile and the arrow keys move and choose. The chosen
- * tile has a thick border and a check mark, not color alone.
+ * in a fieldset, so Tab enters on the chosen tile and the arrow keys move and choose. Drawn as the
+ * Design System ChoiceChips (approved: native radios with the chips' look): the chosen tile has a 2px
+ * primary border, surface-sunken and a check mark, not color alone.
  */
 export function ChoiceTiles<Value extends string>({ id, legend, name, options, value, onChange, hint, error }: ChoiceTilesProps<Value>) {
   const ids = fieldIds(id);
@@ -49,13 +51,7 @@ export function ChoiceTiles<Value extends string>({ id, legend, name, options, v
           return (
             <label
               key={option.value}
-              className={cx(
-                'flex min-h-tap-target cursor-pointer items-center gap-2 rounded-md border-thin bg-surface-card p-2',
-                'transition duration-fast reduced-motion:transition-none hover:bg-surface-sunken',
-                'has-checked:border-thick has-checked:border-primary',
-                'has-focus-visible:outline-thick has-focus-visible:outline-offset-thick has-focus-visible:outline-focus',
-                invalid ? 'border-error' : 'border-line-strong',
-              )}
+              className={cx(choiceChip, choiceChipBorder(invalid), 'rounded-md px-3')}
             >
               <input
                 type="radio"
@@ -64,13 +60,13 @@ export function ChoiceTiles<Value extends string>({ id, legend, name, options, v
                 checked={value === option.value}
                 onChange={() => onChange(option.value)}
                 aria-labelledby={labelId}
-                className="peer sr-only"
+                className="sr-only"
               />
-              {createElement(option.icon, { className: 'size-icon-md shrink-0 text-primary-ink' })}
-              <span id={labelId} className="flex-1 text-body text-ink">
+              <Icon name={option.icon} className="size-icon-md shrink-0 text-primary-ink" />
+              <span id={labelId} className="flex-1">
                 {option.label}
               </span>
-              <CheckIcon className="invisible size-icon-sm shrink-0 text-primary-ink peer-checked:visible" />
+              <Icon name="check" className={choiceTick} />
             </label>
           );
         })}

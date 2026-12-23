@@ -2,9 +2,9 @@
 
 import { DEFAULT_RULES_CONFIG, formatInviteCode, inviteLink, trimName, type CreatedInvite } from '@hackathon/core';
 import { useRef, useState, type FormEvent } from 'react';
-import { AlertIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { AlertBanner } from '@/components/ui/alert-banner';
 import { ErrorSummary } from '@/components/ui/error-summary';
 import { TextField } from '@/components/ui/text-field';
 import { useToast } from '@/components/ui/toast';
@@ -111,7 +111,7 @@ export function InviteDialog({ open, onClose }: InviteDialogProps) {
             showCount
             error={nameError}
           />
-          <Button type="submit" loading={isLoading} loadingLabel={text.submitting} className="self-start">
+          <Button type="submit" loading={isLoading} loadingText={text.submitting} className="self-start">
             {text.submit}
           </Button>
         </form>
@@ -190,10 +190,7 @@ export function CreatedInviteView({ invite }: { invite: Created }) {
       <p role="status" className="text-body text-ink">
         {status}
       </p>
-      <p className="flex items-start gap-2 rounded-md bg-gold-surface p-4 text-body text-ink">
-        <AlertIcon className="size-icon-md shrink-0" />
-        {text.onceWarning}
-      </p>
+      <AlertBanner tone="pending" live={false}>{text.onceWarning}</AlertBanner>
       <div className="flex flex-col gap-2">
         <h3 className="text-label text-ink">{text.stepsTitle}</h3>
         <ol className="flex list-decimal flex-col gap-1 pl-6 text-body">

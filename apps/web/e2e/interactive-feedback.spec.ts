@@ -4,12 +4,16 @@ import { messages } from '@/messages/pt-BR';
 const style = (locator: Locator, property: string) =>
   locator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
 
-async function pressAndRead(page: Page, button: Locator, settledScale?: string) {
+/** The press of the design system: the button moves down 1px (border-thin), with no scale. */
+const PRESSED = '0px 1px';
+
+async function pressAndRead(page: Page, button: Locator) {
   await button.hover();
   await page.mouse.down();
   // Computed styles report the in-between value while a transition runs.
-  if (settledScale) await expect.poll(() => style(button, 'scale')).toBe(settledScale);
+  await expect.poll(() => style(button, 'translate')).toBe(PRESSED);
   const pressed = {
+    translate: await style(button, 'translate'),
     scale: await style(button, 'scale'),
     transition: await style(button, 'transition-property'),
   };
@@ -42,7 +46,7 @@ test.describe('feedback on hover and press', () => {
     await toggle.hover();
     await expect.poll(() => style(toggle, 'background-color')).not.toBe(toggleBackground);
 
-    expect((await pressAndRead(page, submit, '0.98')).scale).toBe('0.98');
+    expect(await pressAndRead(page, submit)).toMatchObject({ translate: PRESSED, scale: 'none' });
   });
 
   test('a disabled button shows the not-allowed cursor', async ({ page }) => {
@@ -52,18 +56,19 @@ test.describe('feedback on hover and press', () => {
     expect(await style(submit, 'cursor')).toBe('not-allowed');
   });
 
-  test('reduced motion from the system drops the press scale and the transition', async ({ page }) => {
+  // The 1px step is a change of place, not an animation: it stays; only the transition goes.
+  test('reduced motion from the system drops the transition, the press still steps down', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/login');
     const submit = page.getByRole('main').getByRole('button', { name: messages.auth.signIn.submit });
-    expect(await pressAndRead(page, submit)).toEqual({ scale: 'none', transition: 'none' });
+    expect(await pressAndRead(page, submit)).toEqual({ translate: PRESSED, scale: 'none', transition: 'none' });
   });
 
-  test('reduced motion from data-motion drops the press scale and the transition', async ({ page }) => {
+  test('reduced motion from data-motion drops the transition, the press still steps down', async ({ page }) => {
     await page.goto('/login');
     await page.evaluate(() => document.documentElement.setAttribute('data-motion', 'reduced'));
     const submit = page.getByRole('main').getByRole('button', { name: messages.auth.signIn.submit });
-    expect(await pressAndRead(page, submit)).toEqual({ scale: 'none', transition: 'none' });
+    expect(await pressAndRead(page, submit)).toEqual({ translate: PRESSED, scale: 'none', transition: 'none' });
     expect(await style(submit, 'transition-duration')).toBe('0s');
   });
 });

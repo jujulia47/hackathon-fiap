@@ -9,7 +9,6 @@ import { TOAST_VARIANTS, ToastView } from './toast-view';
 const MESSAGES = {
   success: 'Tarefa salva.',
   info: 'Lembrete enviado para a Ana.',
-  error: 'Não deu para salvar. Tente de novo.',
 } as const;
 
 function Triggers() {
@@ -34,7 +33,10 @@ const meta = preview.meta({
 
 export const Success = meta.story({});
 export const Info = meta.story({ args: { variant: 'info', message: MESSAGES.info } });
-export const Error = meta.story({ args: { variant: 'error', message: MESSAGES.error } });
+export const WithAction = meta.story({
+  name: 'Com ação',
+  args: { variant: 'info', message: 'Tarefa pausada.', action: { label: 'Desfazer', onClick: () => undefined } },
+});
 
 export const WithProvider = meta.story({
   name: 'Com o provider',
@@ -44,9 +46,9 @@ export const WithProvider = meta.story({
     </ToastProvider>
   ),
   play: async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Mostrar error' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Mostrar success' }));
     const page = within(canvasElement.ownerDocument.body);
-    await expect(page.getByRole('alert')).toHaveTextContent(MESSAGES.error);
+    await expect(page.getByRole('status')).toHaveTextContent(MESSAGES.success);
   },
 });
 

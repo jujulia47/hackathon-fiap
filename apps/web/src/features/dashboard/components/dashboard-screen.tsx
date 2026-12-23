@@ -2,7 +2,6 @@
 
 import type { ChildMember, LocalDate } from '@hackathon/core';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ChildIcon } from '@/components/icons';
 import { PageTitle } from '@/components/page-title';
 import { Avatar } from '@/components/ui/avatar';
 import { ButtonLink } from '@/components/ui/button';
@@ -62,7 +61,7 @@ export function DashboardScreen() {
     // The same empty state as /tasks.
     content = (
       <EmptyState
-        icon={<ChildIcon />}
+        icon="child"
         title={messages.tasks.noChildrenTitle}
         description={messages.tasks.noChildrenDescription}
         action={<ButtonLink href={NEW_CHILD_PATH}>{messages.tasks.addChild}</ButtonLink>}

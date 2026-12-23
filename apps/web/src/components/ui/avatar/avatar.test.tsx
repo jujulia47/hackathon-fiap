@@ -1,15 +1,9 @@
 import { AVATAR_COLORS } from '@hackathon/core';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Avatar, initials } from './avatar';
+import { Avatar } from './avatar';
 
 describe('Avatar', () => {
-  it('initials: first and last word', () => {
-    expect(initials('Ana Luiza Souza')).toBe('AS');
-    expect(initials('  leo ')).toBe('L');
-    expect(initials('élida maria')).toBe('ÉM');
-  });
-
   it('is an image named by the full name; the initials are hidden', () => {
     render(<Avatar name="Ana Luiza Souza" color="forest" />);
     const avatar = screen.getByRole('img', { name: 'Ana Luiza Souza' });

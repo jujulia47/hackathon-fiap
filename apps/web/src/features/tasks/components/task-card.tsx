@@ -1,12 +1,12 @@
 import type { TaskListItem } from '@hackathon/core';
-import { createElement } from 'react';
-import { ConfirmIcon, CrystalIcon, MinusCircleIcon, PauseIcon, PlayIcon, SlashCircleIcon, SparkIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { CrystalChip } from '@/components/ui/crystal-chip';
 import { describeSchedule } from '@/features/tasks/lib/describe-schedule';
-import { CATEGORY_ICONS, taskIcon } from '@/lib/task-icon';
+import { CATEGORY_ICONS, taskIconName } from '@/lib/task-icon';
 import { taskPath } from '@/lib/paths';
 import { messages } from '@/messages/pt-BR';
 
@@ -27,19 +27,16 @@ export interface TaskCardProps {
 
 /** One task of /tasks: what, when, for whom, and its actions. Only the buttons act, not the card. */
 export function TaskCard({ task, currentYear, showChild, pending, onAction }: TaskCardProps) {
-  const CategoryIcon = CATEGORY_ICONS[task.category];
   const canceled = task.status === 'canceled';
   const paused = task.status === 'paused';
   const busy = pending !== null;
 
   return (
     <Card
-      size="sm"
       className="h-full"
       title={
         <span className="flex items-center gap-2">
-          {/* createElement: the icon is picked from a fixed table, not a component made here. */}
-          {createElement(taskIcon(task), { className: 'size-icon-md shrink-0 text-primary-ink' })}
+          <Icon name={taskIconName(task)} className="size-icon-md shrink-0 text-primary-ink" />
           {task.title}
         </span>
       }
@@ -54,9 +51,10 @@ export function TaskCard({ task, currentYear, showChild, pending, onAction }: Ta
               <Button
                 variant="secondary"
                 size="sm"
-                icon={<PlayIcon className="size-icon-sm" />}
-                aria-label={text.resumeTask(task.title)}
+                icon={<Icon name="play" className="size-icon-sm" />}
+                aria-label={pending === 'resume' ? text.resumingTask(task.title) : text.resumeTask(task.title)}
                 loading={pending === 'resume'}
+                loadingText={text.resuming}
                 disabled={busy && pending !== 'resume'}
                 onClick={() => onAction(task, 'resume')}
               >
@@ -66,9 +64,10 @@ export function TaskCard({ task, currentYear, showChild, pending, onAction }: Ta
               <Button
                 variant="secondary"
                 size="sm"
-                icon={<PauseIcon className="size-icon-sm" />}
-                aria-label={text.pauseTask(task.title)}
+                icon={<Icon name="pause" className="size-icon-sm" />}
+                aria-label={pending === 'pause' ? text.pausingTask(task.title) : text.pauseTask(task.title)}
                 loading={pending === 'pause'}
+                loadingText={text.pausing}
                 disabled={busy && pending !== 'pause'}
                 onClick={() => onAction(task, 'pause')}
               >
@@ -90,38 +89,35 @@ export function TaskCard({ task, currentYear, showChild, pending, onAction }: Ta
     >
       <div className="flex flex-wrap items-center gap-2">
         {paused ? (
-          <Badge variant="warning" icon={<PauseIcon className="size-icon-sm" />}>
+          <Badge variant="muted" icon="pause">
             {text.paused}
           </Badge>
         ) : null}
         {canceled ? (
-          <Badge variant="neutral" icon={<SlashCircleIcon className="size-icon-sm" />}>
+          <Badge variant="outline" icon="close">
             {text.canceled}
           </Badge>
         ) : null}
-        <Badge variant="info" icon={<CategoryIcon className="size-icon-sm" />}>
+        <Badge variant="help" icon={CATEGORY_ICONS[task.category]}>
           {text.categories[task.category]}
         </Badge>
         {task.primarySkill ? (
-          <Badge variant="neutral" icon={<SparkIcon className="size-icon-sm" />}>
+          <Badge variant="neutral" icon="sparkle">
             {task.primarySkill.name}
           </Badge>
         ) : null}
         {task.needsConfirmation ? (
-          <Badge variant="success" icon={<ConfirmIcon className="size-icon-sm" />}>
+          <Badge variant="success" icon="stamp">
             {text.withConfirmation}
           </Badge>
         ) : (
-          <Badge variant="neutral" icon={<MinusCircleIcon className="size-icon-sm" />}>
+          <Badge variant="neutral" icon="minus">
             {text.withoutConfirmation}
           </Badge>
         )}
       </div>
       <div className="flex flex-wrap items-center gap-4 text-caption text-ink-muted">
-        <span className="inline-flex items-center gap-1">
-          <CrystalIcon className="size-icon-sm text-dusk-ink" />
-          {text.crystals(task.crystals)}
-        </span>
+        <CrystalChip amount={task.crystals} />
         {showChild ? (
           <span className="inline-flex items-center gap-2 text-ink">
             <Avatar name={task.child.displayName} color={task.child.avatarColor} size="sm" decorative />

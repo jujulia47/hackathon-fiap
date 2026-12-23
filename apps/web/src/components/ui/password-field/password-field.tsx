@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { EyeIcon, EyeOffIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { focusRing } from '@/components/interactive-styles';
 import { messages } from '@/messages/pt-BR';
 import { TextField, type TextFieldProps } from '@/components/ui/text-field';
@@ -47,7 +47,7 @@ export function PasswordField({ id: idProp, disabled, ...rest }: PasswordFieldPr
           onClick={() => setVisible((current) => !current)}
           className={toggleClass}
         >
-          {visible ? <EyeOffIcon /> : <EyeIcon />}
+          {visible ? <Icon name="eye-off" /> : <Icon name="eye" />}
         </button>
       }
     />

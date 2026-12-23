@@ -5,12 +5,6 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { useReducedMotion, useTheme } from '@/theme/theme-provider';
 
-/**
- * One turn of the spinner. Exception to the duration tokens: they cover transitions (fast, base) and
- * the slow ambient motion (3s); the Design System's spinner turns in 800ms (bundle.css, .ma-spinner).
- */
-const TURN_MS = 800;
-
 // Ring on a 24×24 grid with the same 2px stroke as the icons; three quarters drawn, one open.
 const RADIUS = 9;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -20,7 +14,7 @@ type SpinnerProps = {
   color?: ColorName;
 };
 
-/** Turning ring for "working on it". Decorative: the text next to it says what is loading. Stops under reduced motion. */
+/** Turning ring for "working on it", one turn per duration-spinner (800ms). Decorative: the text next to it says what is loading. Stops under reduced motion. */
 export function Spinner({ size = 'icon-md', color = 'ink' }: SpinnerProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
@@ -32,11 +26,11 @@ export function Spinner({ size = 'icon-md', color = 'ink' }: SpinnerProps) {
       return;
     }
     const loop = Animated.loop(
-      Animated.timing(turn, { toValue: 1, duration: TURN_MS, easing: Easing.linear, useNativeDriver: true }),
+      Animated.timing(turn, { toValue: 1, duration: theme.durations['duration-spinner'], easing: Easing.linear, useNativeDriver: true }),
     );
     loop.start();
     return () => loop.stop();
-  }, [reducedMotion, turn]);
+  }, [reducedMotion, turn, theme.durations]);
 
   const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const side = theme.size[size];

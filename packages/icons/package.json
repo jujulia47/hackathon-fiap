@@ -1,0 +1,24 @@
+{
+  "name": "@hackathon/icons",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node scripts/generate.mjs",
+    "check": "node scripts/generate.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hackathon/core": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "eslint": "^9.39.5",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

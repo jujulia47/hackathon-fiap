@@ -1,7 +1,6 @@
 'use client';
 
 import type { ChildMember } from '@hackathon/core';
-import { ChildIcon } from '@/components/icons';
 import { PageTitle } from '@/components/page-title';
 import { ButtonLink } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -42,7 +41,7 @@ export function ChildrenList() {
   } else if (children.length === 0) {
     content = (
       <EmptyState
-        icon={<ChildIcon />}
+        icon="child"
         title={text.emptyTitle}
         description={text.emptyDescription}
         action={<ButtonLink href={NEW_CHILD_PATH}>{text.add}</ButtonLink>}

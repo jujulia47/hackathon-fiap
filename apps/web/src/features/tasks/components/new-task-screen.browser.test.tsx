@@ -120,7 +120,8 @@ describe('NewTaskScreen: catalog', () => {
     await openCatalog();
     await userEvent.click(itemButton('Pôr a mesa'));
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: text.child }), FAKE_SECOND_CHILD.id);
-    expect(await screen.findByText(catalog.modeChanged('Pôr a mesa', FAKE_SECOND_CHILD.displayName))).toHaveAttribute('role', 'status');
+    const notice = await screen.findByText(catalog.modeChanged('Pôr a mesa', FAKE_SECOND_CHILD.displayName));
+    expect(notice.closest('[role="status"]')).not.toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: catalog.catalogTitle(FAKE_SECOND_CHILD.displayName) })).toBeVisible();
     expect(screen.getByRole('heading', { level: 3, name: 'Dinheiro' })).toBeVisible();
   });

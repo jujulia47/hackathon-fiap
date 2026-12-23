@@ -29,8 +29,8 @@ export function LoadingState({ variant = 'skeleton', label = messages.ui.loading
       glow.setValue(1);
       return;
     }
-    // A slow glow: half the ambient duration down, half back up.
-    const half = theme.durations['duration-ambient'] / 2;
+    // The glow of the design system (1.6s, duration-shimmer): half the cycle down, half back up.
+    const half = theme.durations['duration-shimmer'] / 2;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(glow, { toValue: theme.opacity['opacity-disabled'], duration: half, useNativeDriver: true }),

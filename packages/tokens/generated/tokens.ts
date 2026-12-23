@@ -290,10 +290,12 @@ export const size = {
   'tap-target': 48,
   'tap-target-lg': 56,
   'control-sm': 32,
+  'control-md': 40,
   'icon-sm': 16,
   'icon-md': 24,
   'icon-lg': 40,
   'avatar-lg': 64,
+  'state-art': 96,
   'content-narrow': 448,
   'content-wide': 1120,
   'sidebar': 256,
@@ -327,10 +329,10 @@ export type Elevation =
 export type ElevationName = 'elevation-overlay';
 export const elevation: Record<ThemeId, Record<ElevationName, Elevation>> = {
   'light': {
-    'elevation-overlay': { kind: 'shadow', layers: [{ x: 0, y: 1, blur: 2, spread: 0, color: 'rgba(59, 42, 26, 0.12)' }, { x: 0, y: 8, blur: 24, spread: 0, color: 'rgba(59, 42, 26, 0.18)' }] },
+    'elevation-overlay': { kind: 'edge', width: 1, color: 'line' },
   },
   'dark': {
-    'elevation-overlay': { kind: 'shadow', layers: [{ x: 0, y: 1, blur: 2, spread: 0, color: 'rgba(5, 8, 20, 0.6)' }, { x: 0, y: 8, blur: 24, spread: 0, color: 'rgba(5, 8, 20, 0.55)' }] },
+    'elevation-overlay': { kind: 'edge', width: 1, color: 'line' },
   },
   'contrast-light': {
     'elevation-overlay': { kind: 'edge', width: 1, color: 'line' },
@@ -364,6 +366,8 @@ export const durations = {
   'duration-fast': 150,
   'duration-base': 300,
   'duration-ambient': 3000,
+  'duration-spinner': 800,
+  'duration-shimmer': 1600,
 } as const;
 export type DurationName = keyof typeof durations;
 

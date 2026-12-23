@@ -117,7 +117,13 @@ describe('ThemeProvider: reduced motion', () => {
       wrapper: wrapperWith(resolved()),
     });
     await waitFor(() => expect(result.current.reduced).toBe(true));
-    expect(result.current.theme.durations).toEqual({ 'duration-fast': 0, 'duration-base': 0, 'duration-ambient': 0 });
+    expect(result.current.theme.durations).toEqual({
+      'duration-fast': 0,
+      'duration-base': 0,
+      'duration-ambient': 0,
+      'duration-spinner': 0,
+      'duration-shimmer': 0,
+    });
 
     await act(() => system.change(false));
     expect(result.current.reduced).toBe(false);

@@ -43,7 +43,7 @@ export function SignInForm() {
         autoComplete="current-password"
         error={fieldErrorMessages(state.fieldErrors.password)}
       />
-      <Button type="submit" loading={isPending} loadingLabel={text.submitting}>
+      <Button type="submit" loading={isPending} loadingText={text.submitting}>
         {text.submit}
       </Button>
     </form>

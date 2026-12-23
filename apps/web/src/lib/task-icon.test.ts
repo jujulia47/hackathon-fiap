@@ -1,20 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { BackpackIcon, BallIcon, BookIcon, FamilyIcon } from '@/components/icons';
-import { CATEGORY_ICONS, taskIcon } from '@/lib/task-icon';
+import { TASK_ICON_KEYS, TASK_ICON_NAMES, taskIconName } from '@/lib/task-icon';
 
-describe('taskIcon', () => {
-  it('a key the web knows: the task icon', () => {
-    expect(taskIcon({ icon: 'backpack', category: 'home' })).toBe(BackpackIcon);
+describe('task icons on the web', () => {
+  it('every key of the picker has an accessible name in Portuguese', () => {
+    for (const key of TASK_ICON_KEYS) expect(TASK_ICON_NAMES[key]).toMatch(/\S/);
   });
 
-  it('an unknown key falls back to the category icon', () => {
-    expect(taskIcon({ icon: 'rocket', category: 'leisure' })).toBe(BallIcon);
-    expect(taskIcon({ icon: '', category: 'school' })).toBe(BookIcon);
-    expect(taskIcon({ icon: 'gift', category: 'family' })).toBe(FamilyIcon);
-  });
-
-  it('keys inherited from Object are not icons', () => {
-    expect(taskIcon({ icon: 'constructor', category: 'self_care' })).toBe(CATEGORY_ICONS.self_care);
-    expect(taskIcon({ icon: 'toString', category: 'home' })).toBe(CATEGORY_ICONS.home);
+  it('draws the shared icon of the key, or of the category for an unknown key', () => {
+    expect(taskIconName({ icon: 'backpack', category: 'home' })).toBe('backpack');
+    expect(taskIconName({ icon: 'rocket', category: 'leisure' })).toBe('ball');
+    expect(taskIconName({ icon: 'toString', category: 'home' })).toBe('house');
   });
 });

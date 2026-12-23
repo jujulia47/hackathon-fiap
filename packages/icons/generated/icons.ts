@@ -1,5 +1,5 @@
 // Generated file, do not edit by hand.
-// Source: design/ilustracoes/icones/*.svg. Regenerate with: npm run icons --workspace @hackathon/mobile
+// Source: design/ilustracoes/icones/*.svg. Regenerate with: npm run build --workspace @hackathon/icons
 
 export type IconShape =
   | { kind: 'path'; d: string }
@@ -7,20 +7,28 @@ export type IconShape =
 
 export const ICONS = {
   'alert': [{"kind":"circle","cx":12,"cy":12,"r":9},{"kind":"path","d":"M12 7.5v5.5M12 16.5v.01"}],
+  'arrow-down': [{"kind":"path","d":"M12 5v14M6 13l6 6 6-6"}],
+  'arrow-up': [{"kind":"path","d":"M12 19V5M6 11l6-6 6 6"}],
   'back': [{"kind":"path","d":"m15 5-7 7 7 7"}],
   'backpack': [{"kind":"path","d":"M7 8a5 5 0 0 1 10 0v11a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19ZM10 5V3.5h4V5M9.5 13h5v4h-5Z"}],
+  'ball': [{"kind":"circle","cx":12,"cy":12,"r":9},{"kind":"path","d":"M12 3v18M3 12h18M6 5.5c3 3.5 3 9.5 0 13M18 5.5c-3 3.5-3 9.5 0 13"}],
   'bed': [{"kind":"path","d":"M3 18V7M3 13h18v5M21 18v-3M6 13v-2.5A1.5 1.5 0 0 1 7.5 9H10a1.5 1.5 0 0 1 1.5 1.5V13"}],
   'bell': [{"kind":"path","d":"M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15Z"},{"kind":"path","d":"M10 20.5a2 2 0 0 0 4 0"}],
   'boat': [{"kind":"path","d":"M3 15h18l-2.5 4.5h-13ZM12 3v12M12 4l6 8h-6"}],
   'book': [{"kind":"path","d":"M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5ZM4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"}],
+  'broom': [{"kind":"path","d":"M12 2.5V10M8.5 10h7v3.5h-7ZM8.5 13.5 5.5 21h13l-3-7.5M10.5 17l-.5 4M13.5 17l.5 4"}],
   'calendar': [{"kind":"path","d":"M5.5 5h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3.5 10h17M8 3v4M16 3v4"}],
+  'cart': [{"kind":"path","d":"M3 4h2.5l2 11h11l2-8H6.5"},{"kind":"circle","cx":9,"cy":19.5,"r":1.5},{"kind":"circle","cx":17,"cy":19.5,"r":1.5}],
   'check': [{"kind":"path","d":"m5 12 5 5 9-10"}],
   'chevron-down': [{"kind":"path","d":"m5 9 7 7 7-7"}],
+  'child': [{"kind":"circle","cx":12,"cy":7,"r":3},{"kind":"path","d":"M7 21v-5a5 5 0 0 1 10 0v5"}],
   'clock': [{"kind":"circle","cx":12,"cy":12,"r":9},{"kind":"path","d":"M12 7v5l3 2"}],
   'close': [{"kind":"path","d":"M6 6l12 12M18 6 6 18"}],
+  'coin': [{"kind":"circle","cx":12,"cy":12,"r":9},{"kind":"path","d":"M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"}],
   'copy': [{"kind":"path","d":"M8 8h11v12H8ZM5 16V4h11"}],
   'crystal': [{"kind":"path","d":"M12 3 19 9 12 21 5 9Z"},{"kind":"path","d":"M5 9h14M9.5 9 12 21 14.5 9M9.5 9 12 3 14.5 9"}],
   'eye': [{"kind":"path","d":"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"},{"kind":"circle","cx":12,"cy":12,"r":3}],
+  'eye-off': [{"kind":"path","d":"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"},{"kind":"circle","cx":12,"cy":12,"r":3},{"kind":"path","d":"M4 4l16 16"}],
   'family': [{"kind":"circle","cx":9,"cy":8,"r":3},{"kind":"circle","cx":17,"cy":9.5,"r":2.3},{"kind":"path","d":"M3 20a6 6 0 0 1 12 0M14.5 15.5a5 5 0 0 1 6.5 4.5"}],
   'filter': [{"kind":"path","d":"M4 5h16l-6 7.5V19l-4 1.5v-8Z"}],
   'fish': [{"kind":"path","d":"M3 12c3-4.5 8-5.5 12-3l4-3v12l-4-3c-4 2.5-9 1.5-12-3Z"},{"kind":"path","d":"M7.5 11v.01"}],
@@ -29,7 +37,9 @@ export const ICONS = {
   'footprint': [{"kind":"path","d":"M11.8 22c-2.5 0-3.9-2-3.6-4.5.3-2.3 1.2-3.8 1.4-5.5.2-1.4 1.3-2.4 2.8-2.4 1.8 0 3 1.3 3 3.1 0 2-.9 3.4-.6 5.3.3 2.3-.8 4-3 4Z"},{"kind":"circle","cx":7.9,"cy":6.8,"r":0.35},{"kind":"circle","cx":10.4,"cy":4.7,"r":0.35},{"kind":"circle","cx":13.6,"cy":4.4,"r":0.35},{"kind":"circle","cx":16.3,"cy":6.2,"r":0.35}],
   'forward': [{"kind":"path","d":"m9 5 7 7-7 7"}],
   'hand': [{"kind":"path","d":"M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L7 14"}],
+  'heart': [{"kind":"path","d":"M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20Z"}],
   'house': [{"kind":"path","d":"M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5"}],
+  'inbox': [{"kind":"path","d":"M3.5 13 6 5h12l2.5 8v5.5A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5ZM3.5 13H8l1.5 2.5h5L16 13h4.5"}],
   'info': [{"kind":"circle","cx":12,"cy":12,"r":9},{"kind":"path","d":"M12 11v5.5M12 7.5v.01"}],
   'journal': [{"kind":"path","d":"M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5ZM12 6.5V20"}],
   'key': [{"kind":"circle","cx":8,"cy":15,"r":4},{"kind":"path","d":"M11 12l8.5-8.5M16 7l2.5 2.5M14 9l2 2"}],
@@ -42,9 +52,12 @@ export const ICONS = {
   'minus': [{"kind":"path","d":"M5 12h14"}],
   'moon': [{"kind":"path","d":"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"}],
   'mountain': [{"kind":"path","d":"M2.5 19.5 9 8l4 6.5 2.5-3.5 6 8.5Z"}],
+  'pan': [{"kind":"path","d":"M4 11h16v2.5a6.5 6.5 0 0 1-6.5 6.5h-3A6.5 6.5 0 0 1 4 13.5ZM2.5 11h1.5M20 11h1.5M9.5 3.5c-1 1.2 1 2.3 0 3.5M14.5 3.5c-1 1.2 1 2.3 0 3.5"}],
   'pause': [{"kind":"path","d":"M8 5v14M16 5v14"}],
+  'paw': [{"kind":"path","d":"M12 12.5c-3 0-5 3-5 5.5 0 1.5 1.5 2 2.5 2s1.5-.5 2.5-.5 1.5.5 2.5.5 2.5-.5 2.5-2c0-2.5-2-5.5-5-5.5Z"},{"kind":"circle","cx":5.5,"cy":10,"r":1.6},{"kind":"circle","cx":9.5,"cy":5.5,"r":1.6},{"kind":"circle","cx":14.5,"cy":5.5,"r":1.6},{"kind":"circle","cx":18.5,"cy":10,"r":1.6}],
   'pencil': [{"kind":"path","d":"M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5ZM13.5 7l3 3"}],
   'person': [{"kind":"circle","cx":12,"cy":8,"r":3.5},{"kind":"path","d":"M5 20a7 7 0 0 1 14 0"}],
+  'plant': [{"kind":"path","d":"M12 20.5V12M12 12C12 8.5 9.5 6 5.5 6c0 3.5 2.5 6 6.5 6ZM12 14.5c0-3.5 2.5-6 6.5-6 0 3.5-2.5 6-6.5 6ZM7.5 20.5h9"}],
   'plate': [{"kind":"circle","cx":12,"cy":12,"r":8},{"kind":"circle","cx":12,"cy":12,"r":4.5}],
   'play': [{"kind":"path","d":"M8 5.5v13L18.5 12Z"}],
   'plus': [{"kind":"path","d":"M12 5v14M5 12h14"}],
@@ -54,7 +67,9 @@ export const ICONS = {
   'settings': [{"kind":"path","d":"M4 7h10M18 7h2M4 17h4M12 17h8"},{"kind":"circle","cx":16,"cy":7,"r":2},{"kind":"circle","cx":10,"cy":17,"r":2}],
   'shirt': [{"kind":"path","d":"M8 4 4 6.5 5.5 10 7.5 9V20h9V9l2 1L20 6.5 16 4c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4Z"}],
   'shop': [{"kind":"path","d":"M5 8h14l-1 12.5H6ZM9 8V6.5a3 3 0 0 1 6 0V8"}],
+  'shower': [{"kind":"path","d":"M5 21V7a3 3 0 0 1 6 0M8 10h8l-1-3H9ZM10 14v1M13 14v2M16 14v1M11.5 18v1M14.5 18v1"}],
   'sign-out': [{"kind":"path","d":"M10 4H5.5v16H10M14 8l4 4-4 4M18 12H9"}],
+  'sparkle': [{"kind":"path","d":"M11 4.5 13 10l5.5 2-5.5 2-2 5.5L9 14l-5.5-2L9 10ZM19 3v3.5M17.25 4.75h3.5"}],
   'stamp': [{"kind":"circle","cx":12,"cy":9.5,"r":6},{"kind":"path","d":"M8.5 14.5 7 21l5-2.5 5 2.5-1.5-6.5"}],
   'star': [{"kind":"path","d":"m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"}],
   'sun': [{"kind":"circle","cx":12,"cy":12,"r":4},{"kind":"path","d":"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"}],

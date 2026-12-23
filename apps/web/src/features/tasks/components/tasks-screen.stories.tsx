@@ -100,7 +100,7 @@ export const Pausing = meta.story({
   parameters: { mutations: 'pending' },
   play: async (context) => {
     await context.userEvent.click(await context.canvas.findByRole('button', { name: text.pauseTask('Escovar os dentes') }));
-    await expect(context.canvas.getByRole('button', { name: text.pauseTask('Escovar os dentes') })).toHaveAttribute('aria-busy', 'true');
+    await expect(context.canvas.getByRole('button', { name: text.pausingTask('Escovar os dentes') })).toHaveAttribute('aria-busy', 'true');
   },
 });
 

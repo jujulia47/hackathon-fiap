@@ -1,24 +1,32 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Icon, type IconName } from '@/components/icons';
 import { cx } from '@/components/ui/class-names';
 import { Heading, type HeadingLevel } from '@/components/ui/heading';
 
 export interface EmptyStateProps {
-  /** Decorative icon (size-icon-lg). */
-  icon: ReactElement;
+  /** Simple drawing in the surface-sunken circle; decorative. */
+  icon: IconName;
   title: string;
   headingLevel?: HeadingLevel;
+  /** What will show up here. */
   description?: ReactNode;
-  /** One action, such as a Button or a ButtonLink. */
+  /** One action to start, such as a Button or a ButtonLink. */
   action?: ReactNode;
   className?: string;
 }
 
-/** What a screen shows when there is nothing yet: icon, title, text and an optional action. */
+/**
+ * An area with nothing yet, in a calm tone (docs/design-system/components/EmptyState): the icon in a
+ * state-art (96px) surface-sunken circle, the title in title-md and one sentence in ink-muted.
+ */
 export function EmptyState({ icon, title, headingLevel = 2, description, action, className }: EmptyStateProps) {
   return (
-    <div className={cx('flex flex-col items-center gap-4 px-4 py-12 text-center', className)}>
-      <span aria-hidden="true" className="flex rounded-pill bg-surface-sunken p-4 text-ink-muted">
-        {icon}
+    <div className={cx('flex flex-col items-center gap-3 px-6 py-8 text-center', className)}>
+      <span
+        aria-hidden="true"
+        className="flex size-state-art shrink-0 items-center justify-center rounded-pill bg-surface-sunken text-ink-muted"
+      >
+        <Icon name={icon} className="size-icon-lg" />
       </span>
       <Heading level={headingLevel} className="font-display text-title-md">
         {title}

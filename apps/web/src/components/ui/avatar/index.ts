@@ -1,1 +1,1 @@
-export { AVATAR_SIZES, Avatar, initials, type AvatarProps, type AvatarSize } from './avatar';
+export { AVATAR_SIZES, Avatar, type AvatarProps, type AvatarSize } from './avatar';

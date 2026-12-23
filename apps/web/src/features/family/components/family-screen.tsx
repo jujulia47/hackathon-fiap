@@ -2,12 +2,15 @@
 
 import { inviteStatus, type GuardianMember, type Invite } from '@hackathon/core';
 import { useRef, useState } from 'react';
-import { CheckCircleIcon, HourglassIcon, InboxIcon } from '@/components/icons';
 import { PageTitle } from '@/components/page-title';
+import { AlertBanner } from '@/components/ui/alert-banner';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { cardSurface } from '@/components/ui/card';
+import { cx } from '@/components/ui/class-names';
 import { Dialog } from '@/components/ui/dialog';
+import { dividedItem } from '@/components/ui/divider';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Heading } from '@/components/ui/heading';
@@ -66,9 +69,9 @@ export function FamilyScreen() {
           <Heading id="guardians-title" level={2} className="font-display text-title-md">
             {text.guardiansTitle}
           </Heading>
-          <ul className="flex flex-col gap-2">
+          <ul className={cx(cardSurface, 'flex flex-col')}>
             {guardians.map((guardian) => (
-              <li key={guardian.id} className="flex items-center gap-3 rounded-md bg-surface-card p-4 surface-edge">
+              <li key={guardian.id} className={cx('flex items-center gap-3 py-3 first:pt-0 last:pb-0', dividedItem)}>
                 <Avatar name={guardian.displayName} color={guardian.avatarColor} decorative />
                 <span className="text-body">
                   {guardian.displayName}
@@ -132,7 +135,7 @@ function InvitesSection({ invites, now, onInvite }: InvitesSectionProps) {
       </div>
       {invites.length === 0 ? (
         <EmptyState
-          icon={<InboxIcon />}
+          icon="inbox"
           headingLevel={3}
           title={text.invitesEmptyTitle}
           description={text.invitesEmptyDescription}
@@ -143,23 +146,23 @@ function InvitesSection({ invites, now, onInvite }: InvitesSectionProps) {
           }
         />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className={cx(cardSurface, 'flex flex-col')}>
           {invites.map((invite) => {
             const active = inviteStatus(invite, now) === 'active';
             return (
               <li
                 key={invite.id}
-                className="flex flex-wrap items-center gap-3 rounded-md bg-surface-card p-4 surface-edge"
+                className={cx('flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0', dividedItem)}
               >
                 <div className="flex flex-1 flex-col gap-1">
                   <span className="text-body">{invite.invitedName}</span>
                   <div className="flex flex-wrap items-center gap-2">
                     {active ? (
-                      <Badge variant="success" icon={<CheckCircleIcon />}>
+                      <Badge variant="success" icon="check">
                         {text.inviteStatus.active}
                       </Badge>
                     ) : (
-                      <Badge variant="neutral" icon={<HourglassIcon />}>
+                      <Badge variant="neutral" icon="clock">
                         {text.inviteStatus.expired}
                       </Badge>
                     )}
@@ -204,9 +207,7 @@ function InvitesSection({ invites, now, onInvite }: InvitesSectionProps) {
         }}
       >
         {cancelError ? (
-          <p role="alert" className="text-body text-error">
-            {cancelError}
-          </p>
+          <AlertBanner tone="error">{cancelError}</AlertBanner>
         ) : null}
       </Dialog>
     </section>

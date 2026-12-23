@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { Icon } from '@/components/icons';
 import { focusRing } from '@/components/interactive-styles';
 import { cx } from '@/components/ui/class-names';
 import { fieldIds } from '@/components/ui/field';
@@ -20,8 +21,10 @@ export interface SwitchProps
 }
 
 /**
- * On/off switch: a button with role="switch" and aria-checked. The thumb position shows the state,
- * not only the color. The label is a <label> for the button, so clicking it also toggles.
+ * On/off switch (docs/design-system/components/Toggle): a button with role="switch" and aria-checked.
+ * On: forest track and a check on the thumb, so the state shows by position and mark, not color
+ * alone. Disabled: line border and ink-muted text, never opacity. The label is a <label> for the
+ * button, so clicking it also toggles.
  */
 export function Switch({
   id: idProp,
@@ -45,8 +48,8 @@ export function Switch({
   const checked = checkedProp ?? ownChecked;
 
   return (
-    // has-disabled: also dims the row when a disabled FieldGroup (fieldset) disables the button.
-    <div className={cx('flex min-h-tap-target items-start gap-3 py-3 has-disabled:opacity-disabled has-disabled:**:cursor-not-allowed', className)}>
+    // has-disabled: also applies when a disabled FieldGroup (fieldset) disables the button.
+    <div className={cx('group/row flex min-h-tap-target items-start gap-3 py-3 has-disabled:**:cursor-not-allowed', className)}>
       <button
         {...rest}
         id={id}
@@ -62,11 +65,11 @@ export function Switch({
           setOwnChecked(!checked);
           onCheckedChange?.(!checked);
         }}
-        // Track: border-thin in line-strong (its 3:1 edge), primary when on, pill, space-1 padding.
-        // Inside: the thumb (icon-sm) and a space-6 spacer, so the thumb travels exactly space-6.
+        // Track: border-thick in line-strong on surface-sunken, forest when on, pill, border-thick
+        // padding. Inside: the thumb (icon-md) and a space-6 spacer, so the thumb travels space-6.
         className={cx(
-          'group inline-flex shrink-0 items-center rounded-pill border-thin border-line-strong p-1',
-          'bg-surface-sunken aria-checked:border-primary aria-checked:bg-primary',
+          'group inline-flex shrink-0 items-center rounded-pill border-thick border-line-strong bg-surface-sunken p-border-thick',
+          'aria-checked:border-forest aria-checked:bg-forest disabled:border-line',
           'transition duration-fast reduced-motion:transition-none',
           focusRing,
         )}
@@ -74,15 +77,18 @@ export function Switch({
         <span
           aria-hidden="true"
           className={cx(
-            'size-icon-sm rounded-pill bg-ink-muted transition duration-fast reduced-motion:transition-none',
-            'group-aria-checked:translate-x-6 group-aria-checked:bg-on-primary',
+            'flex size-icon-md items-center justify-center rounded-pill bg-line-strong text-transparent',
+            'transition duration-fast reduced-motion:transition-none',
+            'group-aria-checked:translate-x-6 group-aria-checked:bg-on-forest group-aria-checked:text-forest',
           )}
-        />
+        >
+          <Icon name="check" className="size-icon-sm" />
+        </span>
         <span aria-hidden="true" className="w-6 shrink-0" />
       </button>
       {name && checked ? <input type="hidden" name={name} value={value} /> : null}
       <span className="flex flex-col gap-1">
-        <label id={labelId} htmlFor={id} className="cursor-pointer text-body text-ink">
+        <label id={labelId} htmlFor={id} className="cursor-pointer text-body text-ink group-has-disabled/row:text-ink-muted">
           {label}
         </label>
         {description ? (

@@ -2,7 +2,8 @@
 
 import { AVATAR_COLORS, type AvatarColor } from '@hackathon/core';
 import { useId, type ComponentProps, type ReactNode } from 'react';
-import { CheckIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
+import { choiceChip, choiceChipBorder, choiceTick } from '@/components/interactive-styles';
 import { messages } from '@/messages/pt-BR';
 import { Avatar } from '@/components/ui/avatar';
 import { cx } from '@/components/ui/class-names';
@@ -64,14 +65,7 @@ export function AvatarColorPicker({
         {AVATAR_COLORS.map((color) => (
           <label
             key={color}
-            className={cx(
-              'flex min-h-tap-target cursor-pointer items-center gap-2 rounded-md border-thin bg-surface-card p-2',
-              'transition duration-fast reduced-motion:transition-none hover:bg-surface-sunken',
-              'has-checked:border-thick has-checked:border-primary',
-              'has-focus-visible:outline-thick has-focus-visible:outline-offset-thick has-focus-visible:outline-focus',
-              'has-disabled:cursor-not-allowed has-disabled:opacity-disabled',
-              invalid ? 'border-error' : 'border-line-strong',
-            )}
+            className={cx(choiceChip, choiceChipBorder(invalid), 'rounded-md px-2')}
           >
             <input
               type="radio"
@@ -79,11 +73,11 @@ export function AvatarColorPicker({
               value={color}
               checked={value === color}
               onChange={() => onChange(color)}
-              className="peer sr-only"
+              className="sr-only"
             />
             <Avatar name={previewName || colorNames[color]} color={color} size="sm" decorative />
-            <span className="flex-1 text-body text-ink">{colorNames[color]}</span>
-            <CheckIcon className="invisible size-icon-sm shrink-0 text-primary-ink peer-checked:visible" />
+            <span className="flex-1">{colorNames[color]}</span>
+            <Icon name="check" className={choiceTick} />
           </label>
         ))}
       </div>

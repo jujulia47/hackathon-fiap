@@ -96,6 +96,31 @@ export function tokensLayer({ files = [`src/${SOURCE_FILES}`, `scripts/${SOURCE_
   ];
 }
 
+/**
+ * packages/icons: the icon data (paths and circles) both apps draw. Data only, no UI framework:
+ * each app has its own Icon component (web <svg>, mobile react-native-svg).
+ */
+export function iconsLayer({ files = [`src/${SOURCE_FILES}`, `scripts/${SOURCE_FILES}`] } = {}) {
+  return [
+    {
+      name: 'layers/icons',
+      files,
+      rules: restrict([
+        climbingImports,
+        {
+          regex: '^(react|react-dom|react-native|react-native-svg|next|expo)(/|$)|^expo-',
+          message: 'The icons package is data only. Draw the icons in each app (web <svg>, mobile react-native-svg).',
+        },
+        {
+          // The core gives the task categories; its own name stays allowed for the tests.
+          regex: '^@hackathon/(?!(icons|core)(/|$))',
+          message: 'The icons package imports only the core (task categories) from the monorepo.',
+        },
+      ]),
+    },
+  ];
+}
+
 /** packages/infrastructure: Supabase adapters for the core ports. */
 export function infrastructureLayer({ files = [`src/${SOURCE_FILES}`] } = {}) {
   return [
@@ -114,6 +139,9 @@ export function infrastructureLayer({ files = [`src/${SOURCE_FILES}`] } = {}) {
     },
   ];
 }
+
+// The apps may import every package (@hackathon/core, infrastructure, tokens and icons); they only
+// may not import Supabase directly or each other.
 
 /** apps/web */
 export function webLayer({ files = [`src/${SOURCE_FILES}`] } = {}) {

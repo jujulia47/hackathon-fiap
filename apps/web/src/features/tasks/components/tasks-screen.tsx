@@ -3,10 +3,10 @@
 import { TASK_CATEGORIES, type ChildMember, type RepositoryError, type TaskListItem } from '@hackathon/core';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
-import { AlertIcon, ChildIcon, ListIcon } from '@/components/icons';
 import { PageTitle } from '@/components/page-title';
 import { Avatar } from '@/components/ui/avatar';
 import { ButtonLink } from '@/components/ui/button';
+import { AlertBanner } from '@/components/ui/alert-banner';
 import { Dialog } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -65,7 +65,7 @@ export function TasksScreen() {
   } else if (children.length === 0) {
     content = (
       <EmptyState
-        icon={<ChildIcon />}
+        icon="child"
         title={text.noChildrenTitle}
         description={text.noChildrenDescription}
         action={<ButtonLink href={NEW_CHILD_PATH}>{text.addChild}</ButtonLink>}
@@ -192,7 +192,7 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
   } else if (visible.length === 0) {
     list = (
       <EmptyState
-        icon={<ListIcon />}
+        icon="list"
         title={filters.situation === 'canceled' ? text.emptyCanceledTitle : text.emptyTitle}
         description={text.emptyDescription}
         action={<ButtonLink href={newTaskHref(filters.childId)}>{text.createTask}</ButtonLink>}
@@ -244,10 +244,7 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
         </Select>
       </div>
       {actionError ? (
-        <div role="alert" className="flex items-start gap-2 rounded-md bg-error-surface p-4 text-body text-error">
-          <AlertIcon className="size-icon-md shrink-0" />
-          <p>{actionError}</p>
-        </div>
+        <AlertBanner tone="error">{actionError}</AlertBanner>
       ) : null}
       {tasks.data ? (
         <p ref={countRef} tabIndex={-1} className="text-caption text-ink-muted outline-none">
@@ -275,9 +272,7 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
         }}
       >
         {cancelError ? (
-          <p role="alert" className="text-body text-error">
-            {cancelError}
-          </p>
+          <AlertBanner tone="error">{cancelError}</AlertBanner>
         ) : null}
       </Dialog>
     </div>

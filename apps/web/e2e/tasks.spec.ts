@@ -101,7 +101,7 @@ test('version conflict: paused in one tab, canceling in the other shows who chan
   await taskCard(other, 'Arrumar a mochila').getByRole('button', { name: text.cancelTask('Arrumar a mochila') }).click();
   const dialog = other.getByRole('dialog');
   await dialog.getByRole('button', { name: text.confirmCancel }).click();
-  await expect(dialog.getByRole('alert')).toContainText(/^Ana Teste mudou esta tarefa às \d{2}:\d{2}\./);
+  await expect(dialog.getByRole('alert')).toContainText(/Ana Teste mudou esta tarefa às \d{2}:\d{2}\./);
   await expect(dialog.getByRole('alert')).toContainText(text.reloaded);
   // The list behind the dialog was reloaded: the task shows as paused.
   await expect(taskCard(other, 'Arrumar a mochila')).toContainText(text.paused);

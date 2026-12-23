@@ -3,11 +3,7 @@ import type { ReactNode } from 'react';
 import { cx } from '@/components/ui/class-names';
 import { Heading, type HeadingLevel } from '@/components/ui/heading';
 
-export const CARD_SIZES = ['md', 'sm'] as const;
-export type CardSize = (typeof CARD_SIZES)[number];
-
 interface CardBase {
-  size?: CardSize;
   /** Heading level of the title, so the card fits the page outline. Defaults to 2. */
   headingLevel?: HeadingLevel;
   description?: ReactNode;
@@ -16,7 +12,8 @@ interface CardBase {
 }
 
 interface StaticCardProps extends CardBase {
-  variant?: 'default';
+  /** sunken: a recessed area (surface-sunken), such as a summary inside a page section. */
+  variant?: 'default' | 'sunken';
   title?: ReactNode;
   /** Buttons or links at the bottom of the card. */
   actions?: ReactNode;
@@ -34,22 +31,30 @@ type InteractiveCardProps = CardBase & {
 
 export type CardProps = StaticCardProps | InteractiveCardProps;
 
-// Areas are told apart by background: surface-card on surface-page, no border and no shadow.
-// surface-edge draws a line edge only in the high contrast themes, where the two surfaces match.
-const SIZE_CLASSES: Record<CardSize, { box: string; title: string }> = {
-  md: { box: 'gap-4 p-6', title: 'font-display text-title-md' },
-  sm: { box: 'gap-2 p-4', title: 'text-label' },
-};
+/**
+ * The card surface alone, for a piece that must be another element (a <section>, an <li>): the same
+ * border, radius, padding and background as Card.
+ */
+export const cardSurface = 'rounded-lg border-thin border-line bg-surface-card p-4 text-ink';
 
-/** Surface for a block of content: optional title, description, body and actions. */
+/** The sunken card surface (variant sunken): the same piece, recessed. */
+export const cardSunkenSurface = 'rounded-lg border-thin border-line bg-surface-sunken p-4 text-ink';
+
+/** The hover of an interactive card, for a <button> drawn with cardSurface: the border turns line-strong. */
+export const cardHover = 'transition duration-fast hover:border-line-strong reduced-motion:transition-none';
+
+/**
+ * The piece of a screen (docs/design-system/components/Card): surface-card, a 1px line border,
+ * radius-lg, padding space-4, title in title-md. Borders, not shadows. Never a box inside a box: a
+ * list inside a card is split by Dividers, not by more cards.
+ */
 export function Card(props: CardProps) {
-  const { size = 'md', headingLevel = 2, title, description, className, children } = props;
-  const sizeClasses = SIZE_CLASSES[size];
+  const { headingLevel = 2, title, description, className, children } = props;
   const interactive = props.variant === 'interactive';
 
   // Interactive: the title holds the only link or button, and its ::after covers the whole card
   // (stretched link), so the card is clickable while the heading keeps its meaning.
-  const stretched = 'after:absolute after:inset-0 after:rounded-md focus-visible:outline-none';
+  const stretched = 'after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none';
   let titleContent: ReactNode = title;
   if (props.variant === 'interactive') {
     titleContent =
@@ -67,16 +72,16 @@ export function Card(props: CardProps) {
   return (
     <div
       className={cx(
-        'flex flex-col rounded-md bg-surface-card text-ink surface-edge',
-        sizeClasses.box,
+        'flex flex-col gap-4',
+        props.variant === 'sunken' ? cardSunkenSurface : cardSurface,
         interactive &&
-          'group relative transition duration-fast hover:bg-surface-sunken reduced-motion:transition-none ' +
-            'has-focus-visible:outline-thick has-focus-visible:outline-offset-thick has-focus-visible:outline-focus',
+          cx('relative', cardHover) +
+            ' has-focus-visible:outline-thick has-focus-visible:outline-offset-thick has-focus-visible:outline-focus',
         className,
       )}
     >
       {title ? (
-        <Heading level={headingLevel} className={cx(sizeClasses.title, interactive && 'group-hover:underline')}>
+        <Heading level={headingLevel} className="font-display text-title-md">
           {titleContent}
         </Heading>
       ) : null}

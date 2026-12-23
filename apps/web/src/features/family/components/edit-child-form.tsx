@@ -2,7 +2,7 @@
 
 import { DEFAULT_RULES_CONFIG, trimName, type AvatarColor, type ChildMember } from '@hackathon/core';
 import { useState, type FormEvent } from 'react';
-import { CheckCircleIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { AvatarColorPicker } from '@/components/ui/avatar-color-picker';
 import { Button } from '@/components/ui/button';
 import { ErrorSummary } from '@/components/ui/error-summary';
@@ -138,14 +138,14 @@ export function EditChildForm({ child, timeZone }: EditChildFormProps) {
         onCheckedChange={setAutoRelease}
       />
       <div className="flex flex-col gap-4">
-        <Button type="submit" loading={isLoading} loadingLabel={text.submitting} className="self-start">
+        <Button type="submit" loading={isLoading} loadingText={text.submitting} className="self-start">
           {text.submit}
         </Button>
         {/* role="status" announces it; it also takes the focus after saving. */}
         <p id={SAVED_ID} role="status" tabIndex={-1} className="flex items-center gap-2 text-body text-ink outline-none">
           {saved ? (
             <>
-              <CheckCircleIcon className="size-icon-md shrink-0 text-primary-ink" />
+              <Icon name="check" className="size-icon-md shrink-0 text-primary-ink" />
               {text.saved}
             </>
           ) : null}

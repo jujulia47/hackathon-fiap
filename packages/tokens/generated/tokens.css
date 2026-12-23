@@ -57,7 +57,7 @@
   --on-avatar-slate: #ffffff;
   --hover-edge: 0px;
   --surface-edge: 0px;
-  --elevation-overlay: 0px 1px 2px 0px rgba(59, 42, 26, 0.12), 0px 8px 24px 0px rgba(59, 42, 26, 0.18);
+  --elevation-overlay: inset 0 0 0 1px var(--line);
 }
 
 [data-theme="dark"] {
@@ -113,7 +113,7 @@
   --on-avatar-slate: #151b30;
   --hover-edge: 0px;
   --surface-edge: 0px;
-  --elevation-overlay: 0px 1px 2px 0px rgba(5, 8, 20, 0.6), 0px 8px 24px 0px rgba(5, 8, 20, 0.55);
+  --elevation-overlay: inset 0 0 0 1px var(--line);
 }
 
 [data-theme="contrast-light"] {
@@ -257,6 +257,8 @@
   --duration-fast: 150ms;
   --duration-base: 300ms;
   --duration-ambient: 3000ms;
+  --duration-spinner: 800ms;
+  --duration-shimmer: 1600ms;
 }
 
 :root {
@@ -270,6 +272,8 @@
     --duration-fast: 0ms;
     --duration-base: 0ms;
     --duration-ambient: 0ms;
+    --duration-spinner: 0ms;
+    --duration-shimmer: 0ms;
   }
 }
 
@@ -277,6 +281,8 @@
   --duration-fast: 0ms;
   --duration-base: 0ms;
   --duration-ambient: 0ms;
+  --duration-spinner: 0ms;
+  --duration-shimmer: 0ms;
 }
 
 /* Static values. Utilities point to these variables, so [data-font] can override the fonts. */
@@ -298,10 +304,12 @@
   --spacing-tap-target: 48px;
   --spacing-tap-target-lg: 56px;
   --spacing-control-sm: 32px;
+  --spacing-control-md: 40px;
   --spacing-icon-sm: 16px;
   --spacing-icon-md: 24px;
   --spacing-icon-lg: 40px;
   --spacing-avatar-lg: 64px;
+  --spacing-state-art: 96px;
   --spacing-content-narrow: 448px;
   --spacing-content-wide: 1120px;
   --spacing-sidebar: 256px;

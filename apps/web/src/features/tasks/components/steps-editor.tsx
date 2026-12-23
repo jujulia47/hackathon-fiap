@@ -3,9 +3,10 @@
 import { DEFAULT_RULES_CONFIG } from '@hackathon/core';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { FieldError } from '@/components/ui/field';
 import { TextField } from '@/components/ui/text-field';
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { addStep, moveStep, removeStep, type StepFocus, type StepItem } from '@/features/tasks/lib/step-list';
 import { messages } from '@/messages/pt-BR';
 
@@ -76,40 +77,34 @@ export function StepsEditor({ steps, onChange, stepErrors, listError }: StepsEdi
                   className="min-w-0 flex-1 basis-full sm:basis-auto"
                 />
                 <div className="flex gap-1">
-                  <Button
+                  <IconButton
                     id={stepButtonId(step.key, 'up')}
-                    type="button"
+                    icon="arrow-up"
                     variant="secondary"
-                    aria-label={text.moveUp(position)}
+                    label={text.moveUp(position)}
                     disabled={index === 0}
                     onClick={() => {
                       const result = moveStep(steps, step.key, -1);
                       apply(result, text.stepMoved(result.position));
                     }}
-                  >
-                    <ArrowUpIcon />
-                  </Button>
-                  <Button
+                  />
+                  <IconButton
                     id={stepButtonId(step.key, 'down')}
-                    type="button"
+                    icon="arrow-down"
                     variant="secondary"
-                    aria-label={text.moveDown(position)}
+                    label={text.moveDown(position)}
                     disabled={index === steps.length - 1}
                     onClick={() => {
                       const result = moveStep(steps, step.key, 1);
                       apply(result, text.stepMoved(result.position));
                     }}
-                  >
-                    <ArrowDownIcon />
-                  </Button>
-                  <Button
-                    type="button"
+                  />
+                  <IconButton
+                    icon="trash"
                     variant="ghost"
-                    aria-label={text.removeStep(position)}
+                    label={text.removeStep(position)}
                     onClick={() => apply(removeStep(steps, step.key), text.stepRemoved)}
-                  >
-                    <TrashIcon />
-                  </Button>
+                  />
                 </div>
               </li>
             );
@@ -121,7 +116,7 @@ export function StepsEditor({ steps, onChange, stepErrors, listError }: StepsEdi
           id={STEP_ADD_ID}
           type="button"
           variant="secondary"
-          icon={<PlusIcon className="size-icon-md" />}
+          icon={<Icon name="plus" className="size-icon-md" />}
           disabled={full}
           onClick={() => apply(addStep(steps), '')}
         >

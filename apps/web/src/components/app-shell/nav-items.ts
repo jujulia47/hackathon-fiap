@@ -1,15 +1,4 @@
-import type { ComponentType } from 'react';
-import {
-  BellIcon,
-  CalendarIcon,
-  ChildIcon,
-  ConfirmIcon,
-  FamilyIcon,
-  HomeIcon,
-  ListIcon,
-  SparkIcon,
-  type IconProps,
-} from '@/components/icons';
+import type { IconName } from '@/components/icons';
 import { messages } from '@/messages/pt-BR';
 
 export type NavKey = keyof typeof messages.appShell.items;
@@ -17,19 +6,19 @@ export type NavKey = keyof typeof messages.appShell.items;
 export interface NavItem {
   key: NavKey;
   href: string;
-  icon: ComponentType<IconProps>;
+  icon: IconName;
 }
 
 // Routes of the guardians' area. Only /dashboard exists so far; the block creates the others.
 export const NAV_ITEMS: readonly NavItem[] = [
-  { key: 'dashboard', href: '/dashboard', icon: HomeIcon },
-  { key: 'confirmations', href: '/confirmations', icon: ConfirmIcon },
-  { key: 'tasks', href: '/tasks', icon: ListIcon },
-  { key: 'calendar', href: '/calendar', icon: CalendarIcon },
-  { key: 'children', href: '/children', icon: ChildIcon },
-  { key: 'experiences', href: '/experiences', icon: SparkIcon },
-  { key: 'alerts', href: '/alerts', icon: BellIcon },
-  { key: 'family', href: '/family', icon: FamilyIcon },
+  { key: 'dashboard', href: '/dashboard', icon: 'house' },
+  { key: 'confirmations', href: '/confirmations', icon: 'stamp' },
+  { key: 'tasks', href: '/tasks', icon: 'list' },
+  { key: 'calendar', href: '/calendar', icon: 'calendar' },
+  { key: 'children', href: '/children', icon: 'child' },
+  { key: 'experiences', href: '/experiences', icon: 'sparkle' },
+  { key: 'alerts', href: '/alerts', icon: 'bell' },
+  { key: 'family', href: '/family', icon: 'family' },
 ];
 
 export const ACCOUNT_HREF = '/account';

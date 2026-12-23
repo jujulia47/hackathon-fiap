@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { AlertIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { messages } from '@/messages/pt-BR';
 import { Button } from '@/components/ui/button';
 import { cx } from '@/components/ui/class-names';
@@ -21,7 +21,11 @@ export interface ErrorStateProps {
   className?: string;
 }
 
-/** A calm error message, a retry button and the optional error code. */
+/**
+ * A screen or area that did not load (docs/design-system/components/ErrorState): what happened, what
+ * to do and "Tentar de novo", centered. Error color only on the icon, in a state-art error-surface
+ * circle; the rest in the normal colors.
+ */
 export function ErrorState({
   title,
   description,
@@ -39,20 +43,27 @@ export function ErrorState({
   }, [focusOnMount]);
 
   return (
-    <div className={cx('flex flex-col gap-6', className)}>
-      <div className="flex flex-col gap-2">
-        <AlertIcon className="size-icon-lg text-error" />
-        <Heading
-          ref={headingRef}
-          level={headingLevel}
-          tabIndex={-1}
-          className="font-display text-title-lg focus-visible:outline-none"
-        >
-          {title}
-        </Heading>
-        {description ? <p className="text-body text-ink-muted">{description}</p> : null}
-      </div>
-      {onRetry ? <Button onClick={onRetry}>{retryLabel}</Button> : null}
+    <div className={cx('flex flex-col items-center gap-3 px-6 py-8 text-center', className)}>
+      <span
+        aria-hidden="true"
+        className="flex size-state-art shrink-0 items-center justify-center rounded-pill bg-error-surface text-error"
+      >
+        <Icon name="alert" className="size-icon-lg" />
+      </span>
+      <Heading
+        ref={headingRef}
+        level={headingLevel}
+        tabIndex={-1}
+        className="font-display text-title-md focus-visible:outline-none"
+      >
+        {title}
+      </Heading>
+      {description ? <p className="max-w-content-narrow text-body text-ink-muted">{description}</p> : null}
+      {onRetry ? (
+        <Button variant="secondary" onClick={onRetry}>
+          {retryLabel}
+        </Button>
+      ) : null}
       {code ? <p className="text-caption text-ink-muted">{messages.ui.errorCode(code)}</p> : null}
     </div>
   );

@@ -1,10 +1,12 @@
 'use client';
 
 import type { ChildMember, Skill } from '@hackathon/core';
-import { createElement, useEffect, useRef, useState } from 'react';
-import { CrystalIcon, InfoIcon, ListIcon } from '@/components/icons';
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from '@/components/icons';
 import { focusRing } from '@/components/interactive-styles';
 import { Button } from '@/components/ui/button';
+import { AlertBanner } from '@/components/ui/alert-banner';
+import { cardHover, cardSurface } from '@/components/ui/card';
 import { cx } from '@/components/ui/class-names';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Heading } from '@/components/ui/heading';
@@ -54,10 +56,7 @@ export function CatalogPicker({ child, skills, notice, focusOnShow, onPick, onSc
         <p className="text-body text-ink-muted">{text.catalogDescription(messages.childModes[child.mode].label.toLocaleLowerCase('pt-BR'))}</p>
       </div>
       {notice ? (
-        <p role="status" className="flex items-start gap-2 rounded-md bg-gold-surface p-4 text-body text-gold-ink">
-          <InfoIcon className="size-icon-md shrink-0" />
-          {notice}
-        </p>
+        <AlertBanner tone="pending">{notice}</AlertBanner>
       ) : null}
       <div className="flex flex-wrap items-end gap-4">
         <TextField
@@ -79,7 +78,7 @@ export function CatalogPicker({ child, skills, notice, focusOnShow, onPick, onSc
       </p>
       {groups.length === 0 ? (
         <EmptyState
-          icon={<ListIcon />}
+          icon="list"
           headingLevel={3}
           title={text.noResultsTitle}
           description={text.noResultsDescription}
@@ -116,18 +115,19 @@ function CatalogItemButton({ item, onPick }: { item: CatalogItem; onPick: (item:
       type="button"
       onClick={() => onPick(item)}
       className={cx(
-        'flex min-h-tap-target flex-1 items-start gap-3 rounded-md bg-surface-card p-4 text-left surface-edge',
-        'transition duration-fast reduced-motion:transition-none hover:bg-surface-sunken',
+        cardSurface,
+        cardHover,
+        'flex min-h-tap-target flex-1 items-start gap-3 text-left',
         focusRing,
       )}
     >
-      {createElement(TASK_ICONS[item.icon], { className: 'size-icon-md shrink-0 text-primary-ink' })}
+      <Icon name={TASK_ICONS[item.icon]} className="size-icon-md shrink-0 text-primary-ink" />
       {/* Plain blocks with a space between them: the name reads "Título 3 etapas, 10 cristais", never glued. */}
       <span className="block min-w-0">
         <span className="block text-label text-ink">{title}</span>{' '}
         <span className="mt-1 block text-caption text-ink-muted">
           {text.steps(catalogSteps(item).length)},{' '}
-          <CrystalIcon className="inline size-icon-sm align-text-bottom text-dusk-ink" /> {text.crystals(item.crystals)}
+          <Icon name="crystal" className="inline size-icon-sm align-text-bottom text-gold" /> {text.crystals(item.crystals)}
         </span>
       </span>
     </button>

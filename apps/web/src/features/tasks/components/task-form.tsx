@@ -12,9 +12,11 @@ import {
   type TaskRepeat,
 } from '@hackathon/core';
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { AlertIcon, InfoIcon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { Avatar } from '@/components/ui/avatar';
 import { Button, ButtonLink } from '@/components/ui/button';
+import { cardSunkenSurface, cardSurface } from '@/components/ui/card';
+import { cx } from '@/components/ui/class-names';
 import { Dialog } from '@/components/ui/dialog';
 import { ErrorSummary } from '@/components/ui/error-summary';
 import { Heading } from '@/components/ui/heading';
@@ -216,7 +218,7 @@ export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent
         ) : null}
         <ErrorSummary id={IDS.summary} items={summary} />
         {origin ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-sunken p-4 surface-edge">
+          <div className={cx(cardSunkenSurface, 'flex flex-wrap items-center justify-between gap-2')}>
             {/* Takes the focus when the form opens from the catalog (NewTaskScreen). */}
             <p id={TASK_ORIGIN_ID} tabIndex={-1} className="text-body text-ink outline-none">
               {catalogText.origin(origin.title)}
@@ -393,7 +395,7 @@ export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent
         </FormSection>
 
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" loading={isLoading} loadingLabel={text.submitting}>
+          <Button type="submit" loading={isLoading} loadingText={text.submitting}>
             {editing ? text.submitSave : text.submitCreate}
           </Button>
           <ButtonLink href={editing ? TASKS_PATH : tasksPathFor(draft.childId)} variant="ghost">
@@ -419,7 +421,7 @@ export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent
 function FormSection({ title, children }: { title: string; children: ReactNode }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4 rounded-md bg-surface-card p-6 surface-edge">
+    <section aria-labelledby={headingId} className={cx(cardSurface, 'flex flex-col gap-4')}>
       <Heading id={headingId} level={2} className="font-display text-title-md">
         {title}
       </Heading>
@@ -432,7 +434,7 @@ function FormSection({ title, children }: { title: string; children: ReactNode }
 function Note({ children }: { children: ReactNode }) {
   return (
     <p className="flex items-start gap-2 text-caption text-ink-muted">
-      <InfoIcon className="size-icon-sm shrink-0" />
+      <Icon name="info" className="size-icon-sm shrink-0" />
       {children}
     </p>
   );
@@ -451,7 +453,7 @@ function ConflictPanel({ conflict, busy, onUseCurrent, onKeepMine }: ConflictPan
   return (
     <div id={IDS.conflict} role="alert" tabIndex={-1} className="flex flex-col gap-4 rounded-md border-thin border-error bg-error-surface p-4 outline-none">
       <p className="flex items-start gap-2 text-label text-ink">
-        <AlertIcon className="size-icon-md shrink-0 text-error" />
+        <Icon name="alert" className="size-icon-md shrink-0 text-error" />
         {conflict.message}
       </p>
       <div className="flex flex-col gap-1">
@@ -468,7 +470,7 @@ function ConflictPanel({ conflict, busy, onUseCurrent, onKeepMine }: ConflictPan
         <Button type="button" variant="secondary" onClick={onUseCurrent} disabled={busy}>
           {text2.useCurrent}
         </Button>
-        <Button type="button" onClick={onKeepMine} loading={busy} loadingLabel={text.submitting}>
+        <Button type="button" onClick={onKeepMine} loading={busy} loadingText={text.submitting}>
           {text2.keepMine}
         </Button>
       </div>

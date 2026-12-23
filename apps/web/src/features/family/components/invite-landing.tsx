@@ -3,7 +3,6 @@
 import { readInviteCodeFromFragment } from '@hackathon/core';
 import { useRouter } from 'next/navigation';
 import { useEffect, useSyncExternalStore } from 'react';
-import { AlertIcon } from '@/components/icons';
 import { PageTitle } from '@/components/page-title';
 import { ButtonLink } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -69,7 +68,7 @@ export function InviteLanding({ visitor }: { visitor: VisitorState }) {
   if (!code) {
     return (
       <EmptyState
-        icon={<AlertIcon />}
+        icon="alert"
         headingLevel={1}
         title={text.noCodeTitle}
         description={text.noCodeDescription}

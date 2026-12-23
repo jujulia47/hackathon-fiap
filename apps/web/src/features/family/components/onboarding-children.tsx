@@ -82,7 +82,7 @@ export function OnboardingChildren() {
           <ul className="flex flex-col gap-4">
             {children.map((child) => (
               <li key={child.id}>
-                <Card size="sm" headingLevel={3} title={child.displayName}>
+                <Card headingLevel={3} title={child.displayName}>
                   <ChildSummary child={child} today={today} />
                 </Card>
               </li>

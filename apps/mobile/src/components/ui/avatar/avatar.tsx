@@ -1,4 +1,4 @@
-import { isAvatarColor, type AvatarColor } from '@hackathon/core';
+import { initials, isAvatarColor, type AvatarColor } from '@hackathon/core';
 import type { ColorName } from '@hackathon/tokens';
 import { View } from 'react-native';
 
@@ -11,14 +11,6 @@ export type AvatarSize = 'sm' | 'md' | 'lg';
 const SIDES = { sm: 'control-sm', md: 'icon-lg', lg: 'avatar-lg' } as const;
 // Initials in the body font, bold (bundle.css, .ma-avatar).
 const TEXT: Record<AvatarSize, TextVariant> = { sm: 'caption', md: 'label', lg: 'body-lg' };
-
-/** First letter of the first and of the last word, in capitals: "Ana Luiza Souza" -> "AS" (as on the web). */
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const first = words[0]?.[0] ?? '';
-  const last = words.length > 1 ? (words.at(-1)?.[0] ?? '') : '';
-  return `${first}${last}`.toLocaleUpperCase('pt-BR');
-}
 
 function colorsOf(color: string | undefined): { background: ColorName; text: ColorName } {
   if (!isAvatarColor(color)) return { background: 'surface-sunken', text: 'ink' };

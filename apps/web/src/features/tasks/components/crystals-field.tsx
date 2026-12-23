@@ -1,7 +1,6 @@
 import { DEFAULT_RULES_CONFIG } from '@hackathon/core';
-import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { TextField } from '@/components/ui/text-field';
-import { MinusIcon, PlusIcon } from '@/components/icons';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.taskForm;
@@ -39,12 +38,8 @@ export function CrystalsField({ id, value, onChange, error }: CrystalsFieldProps
       />
       {/* Aligned with the input: below the label and the hint. */}
       <div className="flex gap-1 self-end">
-        <Button type="button" variant="secondary" aria-label={text.fewerCrystals} disabled={base <= 0} onClick={() => onChange(String(clamp(base - 1)))}>
-          <MinusIcon />
-        </Button>
-        <Button type="button" variant="secondary" aria-label={text.moreCrystals} disabled={base >= MAX} onClick={() => onChange(String(clamp(base + 1)))}>
-          <PlusIcon />
-        </Button>
+        <IconButton icon="minus" label={text.fewerCrystals} disabled={base <= 0} onClick={() => onChange(String(clamp(base - 1)))} />
+        <IconButton icon="plus" label={text.moreCrystals} disabled={base >= MAX} onClick={() => onChange(String(clamp(base + 1)))} />
       </div>
     </div>
   );
