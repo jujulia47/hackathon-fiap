@@ -30,7 +30,7 @@ describe('opening the app', () => {
   it("with the child's session: the child's area, and the phone says it is in use", async () => {
     const fakes = fakeRepositories({ userId: 'anonymous-1' });
     await renderApp(ROUTES, fakes.all);
-    expect(await screen.findByText(messages.child.greeting('Luísa Souza'))).toBeOnTheScreen();
+    expect(await screen.findByTestId('my-day')).toBeOnTheScreen();
     expect(screen).toHavePathname('/home');
     expect(fakes.devices.touchDevice).toHaveBeenCalled();
     expect(fakes.session.signOut).not.toHaveBeenCalled();
@@ -68,7 +68,7 @@ describe('opening the app', () => {
 
     fakes.session.userId.mockResolvedValue({ ok: true, value: 'anonymous-1' });
     await fireEvent.press(screen.getByRole('button', { name: messages.ui.retry }));
-    expect(await screen.findByText(messages.child.greeting('Luísa Souza'))).toBeOnTheScreen();
+    expect(await screen.findByTestId('my-day')).toBeOnTheScreen();
   });
 
   it('a phone that lost access while in use goes to the notice', async () => {

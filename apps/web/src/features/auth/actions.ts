@@ -2,7 +2,8 @@
 
 import { redirect } from 'next/navigation';
 import { isAuthError, validatePassword, type AuthErrorCode } from '@hackathon/core';
-import { createServerAuthRepository } from '@/lib/auth/server';
+import { createServerAuthRepository, createServerRepositories } from '@/lib/auth/server';
+import { DASHBOARD_PATH, ONBOARDING_PATH } from '@/lib/paths';
 import type { FieldErrorCode, SignInState, SignUpField, SignUpState } from './form-state';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,7 +40,18 @@ export async function signUpAction(_previous: SignUpState, formData: FormData): 
   } catch (error) {
     return { fieldErrors: {}, formError: toErrorCode(error), values };
   }
-  redirect('/dashboard');
+  // A new account never has a family: straight to the onboarding. Going through /dashboard (which
+  // redirects to it) left the onboarding's page in the client router under the /dashboard address,
+  // and the push to /dashboard after accepting an invite could show it again (B3-6, item 0).
+  redirect(ONBOARDING_PATH);
+}
+
+/** Where a signed-in user starts: the dashboard, or the onboarding while there is no family. */
+async function homeOfSignedInUser(): Promise<string> {
+  const { family } = await createServerRepositories();
+  const context = await family.getMyContext();
+  // On an error, the dashboard: its own guard decides there.
+  return context.ok && context.value === null ? ONBOARDING_PATH : DASHBOARD_PATH;
 }
 
 export async function signInAction(_previous: SignInState, formData: FormData): Promise<SignInState> {
@@ -62,7 +74,8 @@ export async function signInAction(_previous: SignInState, formData: FormData): 
     const formError = code === 'rate_limited' || code === 'unknown' ? code : 'invalid_credentials';
     return { fieldErrors: {}, formError, values };
   }
-  redirect('/dashboard');
+  // Straight to the right place, never a redirect chain through /dashboard (see signUpAction).
+  redirect(await homeOfSignedInUser());
 }
 
 export async function signOutAction(): Promise<void> {

@@ -48,7 +48,7 @@ const occurrenceOfWeek = (from: string, childId = FAKE_CHILD.id): OccurrenceList
     childId,
     day: from,
     status: 'done',
-    task: { title: `Semana ${from} ${childId}`, icon: 'book', category: 'school' },
+    task: { title: `Semana ${from} ${childId}`, icon: 'book', category: 'school', stepCount: 0 },
   });
 
 const titleOf = (from: string, childId = FAKE_CHILD.id) => `Semana ${from} ${childId}`;

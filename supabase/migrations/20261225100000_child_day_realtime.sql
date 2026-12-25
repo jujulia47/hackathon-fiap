@@ -1,0 +1,12 @@
+-- Realtime for the child's "Meu dia" (ADR-009): changes to occurrences and tasks reach the phone
+-- through Supabase Realtime (postgres_changes), so a task created or changed on the web shows up
+-- without reloading.
+--
+-- Who receives what: Realtime checks each change against the subscriber's select policies, with the
+-- subscriber's own token. So a child receives only the rows "occurrences: children read their own"
+-- and "tasks: children read their own" let them read, and a guardian only those of the family.
+-- The phone filters by child_id too, but the filter is only to save traffic: the security is the RLS.
+--
+-- Deletes are not sent to anyone: with RLS on, Realtime cannot check an old row it no longer has.
+-- Nothing deletes occurrences or tasks in the app (they are canceled, an update), so nothing is lost.
+alter publication supabase_realtime add table public.occurrences, public.tasks;

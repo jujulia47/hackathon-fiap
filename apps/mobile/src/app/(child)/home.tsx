@@ -1,3 +1,3 @@
-import { ChildHome } from '@/features/child/components/child-home';
+import { MyDayScreen } from '@/features/child/components/my-day-screen';
 
-export default ChildHome;
+export default MyDayScreen;

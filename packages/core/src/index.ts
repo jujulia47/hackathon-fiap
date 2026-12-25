@@ -143,7 +143,25 @@ export {
   type TaskRepository,
   type TaskSkill,
 } from './tasks/task-repository';
-export type { Occurrence, OccurrenceListItem, OccurrenceRange, OccurrenceRepository } from './tasks/occurrence-repository';
+export type {
+  ChildDayChannelStatus,
+  ChildDayRepository,
+  ChildDaySubscription,
+  Occurrence,
+  OccurrenceListItem,
+  OccurrenceRange,
+  OccurrenceRepository,
+} from './tasks/occurrence-repository';
+export {
+  GREETINGS,
+  greetingFor,
+  groupByPeriod,
+  isPastTime,
+  pickNowOccurrence,
+  type DayOccurrence,
+  type Greeting,
+  type PeriodGroup,
+} from './tasks/my-day';
 export {
   plannedOccurrences,
   summaryGroupOf,

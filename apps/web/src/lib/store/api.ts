@@ -59,8 +59,14 @@ export const api = createApi({
       queryFn: (_arg, queryApi) => call(queryApi, (r) => r.family.getMyContext()),
       providesTags: ['Family'],
     }),
+    // Creating a family and accepting an invite change the user's context: the new one goes into
+    // the cache inside the mutation, so it is there before the form navigates (B3-6, item 0).
     createFamily: build.mutation<MyContext, CreateFamilyInput>({
-      queryFn: (input, queryApi) => call(queryApi, (r) => r.family.createFamily(input)),
+      queryFn: async (input, queryApi) => {
+        const result = await call(queryApi, (r) => r.family.createFamily(input));
+        if ('data' in result) queryApi.dispatch(api.util.upsertQueryData('getMyContext', undefined, result.data));
+        return result;
+      },
       invalidatesTags: ['Family', 'Members'],
     }),
     updateFamily: build.mutation<Family, UpdateFamilyInput>({
@@ -99,7 +105,11 @@ export const api = createApi({
       invalidatesTags: ['Invites'],
     }),
     acceptInvite: build.mutation<MyContext, AcceptInviteInput>({
-      queryFn: (input, queryApi) => call(queryApi, (r) => r.invites.acceptInvite(input)),
+      queryFn: async (input, queryApi) => {
+        const result = await call(queryApi, (r) => r.invites.acceptInvite(input));
+        if ('data' in result) queryApi.dispatch(api.util.upsertQueryData('getMyContext', undefined, result.data));
+        return result;
+      },
       invalidatesTags: ['Family', 'Members', 'Invites'],
     }),
 

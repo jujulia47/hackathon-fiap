@@ -39,7 +39,7 @@ function recordedWeek(): OccurrenceListItem[] {
         day,
         scheduledAt: `${day}T10:30:00Z`,
         status: statuses[index] ?? 'todo',
-        task: { title: 'Escovar os dentes', icon: 'tooth', category: 'self_care' },
+        task: { title: 'Escovar os dentes', icon: 'tooth', category: 'self_care', stepCount: 0 },
       }),
       fakeOccurrence({
         id: `room-${day}`,
@@ -47,7 +47,7 @@ function recordedWeek(): OccurrenceListItem[] {
         day,
         scheduledAt: `${day}T13:00:00Z`,
         status: day === today ? 'todo' : 'done',
-        task: { title: 'Arrumar o quarto', icon: 'broom', category: 'home' },
+        task: { title: 'Arrumar o quarto', icon: 'broom', category: 'home', stepCount: 0 },
       }),
     );
   }

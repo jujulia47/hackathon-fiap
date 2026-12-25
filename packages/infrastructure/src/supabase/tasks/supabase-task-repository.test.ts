@@ -181,8 +181,25 @@ describe('SupabaseOccurrenceRepository', () => {
       canceledReason: null,
       version: expect.any(Number),
       // The task, read in the same query.
-      task: { title: 'Ler um capítulo', icon: 'book', category: 'school' },
+      task: { title: 'Ler um capítulo', icon: 'book', category: 'school', stepCount: 0 },
     });
+  });
+
+  it('counts the steps of the task in the same query', async () => {
+    const saved = expectOk(
+      await tasks.saveTask({
+        childId: child.id,
+        title: 'Preparar a mochila',
+        icon: 'backpack',
+        category: 'school',
+        daysOfWeek: EVERY_DAY,
+        timeOfDay: '23:58',
+        steps: ['Separar os cadernos', 'Guardar o estojo', 'Fechar o zíper'],
+      }),
+    );
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date());
+    const list = expectOk(await occurrences.listOccurrences({ childIds: [child.id], from: today, to: today }));
+    expect(list.find((occurrence) => occurrence.taskId === saved.id)?.task.stepCount).toBe(3);
   });
 
   it('no children, no query: an empty list', async () => {

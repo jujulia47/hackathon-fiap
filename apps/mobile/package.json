@@ -64,6 +64,7 @@
       "<rootDir>/src/testing/load-animated.ts"
     ],
     "moduleNameMapper": {
+      "^@/assets/images/banners/(.*)\\.png$": "<rootDir>/assets/images/banners/$1@2x.png",
       "^@/assets/(.*)$": "<rootDir>/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1"
     },

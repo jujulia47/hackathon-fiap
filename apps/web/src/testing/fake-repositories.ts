@@ -149,7 +149,7 @@ export function fakeOccurrence(overrides: Partial<OccurrenceListItem> = {}): Occ
     reviewStartedOn: null,
     canceledReason: null,
     version: 1,
-    task: { title: 'Arrumar a mochila', icon: 'backpack', category: 'school' },
+    task: { title: 'Arrumar a mochila', icon: 'backpack', category: 'school', stepCount: 0 },
     ...overrides,
   };
 }

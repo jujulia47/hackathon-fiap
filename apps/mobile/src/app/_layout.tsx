@@ -8,8 +8,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useSessionAutoRefresh } from '@/lib/auth/use-session-auto-refresh';
 import { getSupabaseRepositories } from '@/lib/repositories/supabase-repositories';
 import { AppProviders } from '@/lib/store';
-import { AppThemeProvider } from '@/theme/app-theme-provider';
 import { FONT_ASSETS } from '@/theme/fonts';
+import { SessionThemeProvider } from '@/theme/session-theme-provider';
 import { useTheme } from '@/theme/theme-provider';
 
 // The splash stays until the fonts load, so no text shows in the wrong font first.
@@ -49,9 +49,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AppProviders getRepositories={getSupabaseRepositories}>
-        <AppThemeProvider>
+        <SessionThemeProvider>
           <ThemedStack />
-        </AppThemeProvider>
+        </SessionThemeProvider>
       </AppProviders>
     </SafeAreaProvider>
   );

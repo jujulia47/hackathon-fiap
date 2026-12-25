@@ -2,7 +2,7 @@ import { fail, ok, ruleError, type MyContext } from '@hackathon/core';
 import { describe, expect, it, vi } from 'vitest';
 import type { Repositories } from '@/lib/repositories/browser';
 import { api } from './api';
-import { makeStore } from './store';
+import { makeStore, type AppStore } from './store';
 
 const CONTEXT: MyContext = {
   profile: { id: 'p1', kind: 'guardian', displayName: 'Ana', avatarColor: 'teal' },
@@ -10,9 +10,9 @@ const CONTEXT: MyContext = {
   mode: null,
 };
 
-function fakeRepositories(overrides: Partial<Repositories['family']> = {}) {
+function fakeRepositories(overrides: Partial<Repositories['family']> = {}, invites: Partial<Repositories['invites']> = {}) {
   const family = { getMyContext: vi.fn(async () => ok(CONTEXT)), updateFamily: vi.fn(), ...overrides };
-  return { family } as unknown as Repositories;
+  return { family, invites } as unknown as Repositories;
 }
 
 describe('api', () => {
@@ -53,6 +53,42 @@ describe('api', () => {
     await subscription;
     await store.dispatch(api.endpoints.updateFamily.initiate({ name: 'Família Nova', timezone: 'America/Sao_Paulo' }));
     await vi.waitFor(() => expect(repositories.family.getMyContext).toHaveBeenCalledTimes(2));
+    subscription.unsubscribe();
+  });
+
+  // B3-6, item 0: whoever reads the context right after the form navigates sees the family, not the
+  // old "no family" answer still in the cache.
+  it.each([
+    [
+      'createFamily',
+      (store: AppStore) =>
+        store
+          .dispatch(
+            api.endpoints.createFamily.initiate({
+              familyName: 'Família',
+              displayName: 'Ana',
+              avatarColor: 'teal',
+              timezone: 'America/Sao_Paulo',
+            }),
+          )
+          .unwrap(),
+    ],
+    [
+      'acceptInvite',
+      (store: AppStore) =>
+        store.dispatch(api.endpoints.acceptInvite.initiate({ code: 'ABCD2345', displayName: 'Ana', avatarColor: 'teal' })).unwrap(),
+    ],
+  ] as const)('%s puts the new context in the cache before it resolves', async (_name, mutate) => {
+    const repositories = fakeRepositories(
+      { getMyContext: vi.fn(async () => ok(null)), createFamily: vi.fn(async () => ok(CONTEXT)) },
+      { acceptInvite: vi.fn(async () => ok(CONTEXT)) },
+    );
+    const store = makeStore(() => repositories);
+    const subscription = store.dispatch(api.endpoints.getMyContext.initiate());
+    expect((await subscription).data).toBeNull();
+
+    await mutate(store);
+    expect(api.endpoints.getMyContext.select()(store.getState()).data).toEqual(CONTEXT);
     subscription.unsubscribe();
   });
 });

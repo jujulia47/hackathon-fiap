@@ -1,6 +1,14 @@
 // The RTK Query api of the phone (ADR-009). Every endpoint calls a repository through queryFn: the
 // repositories come from the store's extra argument, so tests pass fakes. Same tags as the web.
-import { ok, type DevicePlatform, type MyContext, type RepositoryError, type RepositoryResult } from '@hackathon/core';
+import {
+  ok,
+  type DevicePlatform,
+  type LocalDate,
+  type MyContext,
+  type OccurrenceListItem,
+  type RepositoryError,
+  type RepositoryResult,
+} from '@hackathon/core';
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import type { GetRepositories, Repositories } from '@/lib/repositories/repositories';
@@ -24,6 +32,12 @@ export const TAG_TYPES = ['Family', 'Members', 'Invites', 'Tasks', 'Skills', 'Oc
  * phone took its place); the session is already erased. none: no session on this phone.
  */
 export type StartState = { status: 'child'; context: MyContext } | { status: 'disconnected' } | { status: 'none' };
+
+/** The child's day: whose and which local date (in the family's time zone). */
+export interface ChildDayArg {
+  childId: string;
+  day: LocalDate;
+}
 
 export interface PairInput {
   code: string;
@@ -86,6 +100,16 @@ export const api = createApi({
       invalidatesTags: (_result, error) => (error?.kind === 'rule' && error.code === 'not_found' ? ['Family'] : []),
     }),
 
+    /**
+     * The child's occurrences of the day, with the task's title, icon, category and step count. The
+     * RLS already limits the rows to the child's own. Realtime invalidates the Occurrences tag.
+     */
+    getChildDay: build.query<OccurrenceListItem[], ChildDayArg>({
+      queryFn: ({ childId, day }, queryApi) =>
+        call(queryApi, ({ occurrences }) => occurrences.listOccurrences({ childIds: [childId], from: day, to: day })),
+      providesTags: ['Occurrences'],
+    }),
+
     /** Forgets the session on this phone (development only, for now). */
     signOut: build.mutation<null, void>({
       queryFn: async (_arg, queryApi) => {
@@ -100,4 +124,10 @@ export const api = createApi({
   }),
 });
 
-export const { useGetStartStateQuery, usePairDeviceMutation, useTouchDeviceMutation, useSignOutMutation } = api;
+export const {
+  useGetStartStateQuery,
+  useGetChildDayQuery,
+  usePairDeviceMutation,
+  useTouchDeviceMutation,
+  useSignOutMutation,
+} = api;

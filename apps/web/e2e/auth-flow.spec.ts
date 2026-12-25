@@ -8,7 +8,7 @@ const NAME = 'Ana Teste';
 // still be in the DOM on /login. Queries start from the visible <main> (currentPage) to reach only
 // the current page.
 
-// A new account has no family yet: the dashboard sends it to the onboarding.
+// A new account has no family yet: it goes straight to the onboarding.
 async function expectOnboarding(page: Page) {
   await expect(page).toHaveURL(/\/onboarding$/);
   await expect(

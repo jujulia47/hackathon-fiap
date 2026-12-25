@@ -56,7 +56,7 @@ describe('/pair', () => {
     await renderApp(ROUTES, fakes.all, '/pair');
     await fireEvent.changeText(codeInput(), '123456');
     await connect();
-    expect(await screen.findByText(messages.child.greeting('Luísa Souza'))).toBeOnTheScreen();
+    expect(await screen.findByTestId('my-day')).toBeOnTheScreen();
     expect(fakes.session.signInAnonymously).toHaveBeenCalledTimes(1);
     expect(fakes.devices.pairDevice).toHaveBeenCalledWith({ code: '123456', platform: 'ios' });
     expect(screen).toHavePathname('/home');
@@ -67,7 +67,7 @@ describe('/pair', () => {
     await renderApp(ROUTES, fakes.all, '/pair');
     await fireEvent.changeText(codeInput(), '654321');
     await connect();
-    expect(await screen.findByText(messages.child.greeting('Luísa Souza'))).toBeOnTheScreen();
+    expect(await screen.findByTestId('my-day')).toBeOnTheScreen();
     expect(fakes.session.signInAnonymously).not.toHaveBeenCalled();
   });
 
@@ -170,7 +170,7 @@ describe('/pair: the QR code', () => {
     await renderApp(ROUTES, fakes.all, '/pair');
     await openCamera();
     await act(async () => mockCamera.onScanned?.({ data: pairingLink('246810'), type: 'qr' }));
-    expect(await screen.findByText(messages.child.greeting('Luísa Souza'))).toBeOnTheScreen();
+    expect(await screen.findByTestId('my-day')).toBeOnTheScreen();
     expect(fakes.devices.pairDevice).toHaveBeenCalledWith({ code: '246810', platform: 'ios' });
   });
 

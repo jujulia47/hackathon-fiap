@@ -1,4 +1,4 @@
-import type { RuleErrorCode } from '@hackathon/core';
+import type { DayPeriod, Greeting, RuleErrorCode } from '@hackathon/core';
 
 export const messages = {
   welcome: {
@@ -35,9 +35,58 @@ export const messages = {
     description: 'Peça um novo código para quem cuida de você.',
     haveCode: 'Tenho um novo código',
   },
-  child: {
-    greeting: (name: string) => `Oi, ${name}!`,
-    soon: 'O seu dia aparece aqui em breve.',
+  // "Meu dia", the child's home. Each tone sentence has the child's and the teen's version (more direct).
+  myDay: {
+    greetings: {
+      good_morning: (name: string) => `Bom dia, ${name}!`,
+      good_afternoon: (name: string) => `Boa tarde, ${name}!`,
+      good_night: (name: string) => `Boa noite, ${name}!`,
+    } satisfies Record<Greeting, (name: string) => string>,
+    /** "São 7h40", with "É" for 0h and 1h ("É 1h05"). */
+    clock: (hour: number, time: string) => `${hour <= 1 ? 'É' : 'São'} ${time}`,
+    loading: 'Carregando o seu dia…',
+    loadError: 'Não deu para carregar o seu dia',
+    now: 'Agora',
+    at: (time: string) => `às ${time}`,
+    postponedTo: (time: string) => `adiada para ${time}`,
+    steps: (count: number) => (count === 1 ? '1 etapa' : `${count} etapas`),
+    openTaskHint: 'Abre a tarefa',
+    // What the "Agora" card says, by case.
+    tone: {
+      child: {
+        pastTime: 'Ainda dá tempo. Quer escolher outro horário?',
+        inReview: 'Vamos ajustar?',
+        inProgress: 'Continue de onde parou.',
+        paused: 'Quer retomar?',
+        upcoming: 'É a próxima do dia.',
+      },
+      teen: {
+        pastTime: 'Ainda dá tempo. Quer mudar o horário?',
+        inReview: 'Ajuste pedido.',
+        inProgress: 'Em andamento.',
+        paused: 'Pausada. Retome quando quiser.',
+        upcoming: 'Próxima do dia.',
+      },
+    },
+    /** The guardians' note of a review, after the tone sentence. */
+    reviewNote: (note: string) => `Recado: ${note}`,
+    allDone: {
+      child: { title: 'Tudo feito por hoje', description: 'Você cuidou de tudo o que tinha para hoje. Aproveite!' },
+      teen: { title: 'Tudo feito por hoje', description: 'Nada pendente hoje.' },
+    },
+    nothingToday: {
+      child: { title: 'Nada para hoje', description: 'Hoje não tem tarefas. Aproveite o seu dia!' },
+      teen: { title: 'Nada para hoje', description: 'Nenhuma tarefa hoje.' },
+    },
+    restOfDay: 'O resto do dia',
+    seeRestOfDay: 'Ver o resto do dia',
+    hideRestOfDay: 'Esconder o resto do dia',
+    periods: { morning: 'Manhã', afternoon: 'Tarde', evening: 'Fim do dia', night: 'Noite' } satisfies Record<DayPeriod, string>,
+  },
+  // The task screen comes in B3-7; for now it shows the task and the way back.
+  task: {
+    back: 'Voltar para o Meu dia',
+    notFound: 'Não encontramos esta tarefa no seu dia.',
   },
   // Repository errors (src/lib/errors/error-message.ts picks the sentence and fills the detail).
   errors: {

@@ -35,14 +35,23 @@ export function toOccurrence(row: OccurrenceRow): Occurrence {
   };
 }
 
-// The task through occurrences_task_id_fkey, in the same query: what the lists show of it.
-export const OCCURRENCE_LIST_COLUMNS = '*, task:tasks!occurrences_task_id_fkey(title, icon, category)';
+// The task through occurrences_task_id_fkey, in the same query: what the lists show of it, with how
+// many steps it has (an aggregate of task_steps, read under its own RLS).
+export const OCCURRENCE_LIST_COLUMNS =
+  '*, task:tasks!occurrences_task_id_fkey(title, icon, category, steps:task_steps(count))';
 
-export type OccurrenceListRow = OccurrenceRow & { task: Pick<Tables<'tasks'>, 'title' | 'icon' | 'category'> };
+export type OccurrenceListRow = OccurrenceRow & {
+  task: Pick<Tables<'tasks'>, 'title' | 'icon' | 'category'> & { steps: { count: number }[] };
+};
 
 export function toOccurrenceListItem(row: OccurrenceListRow): OccurrenceListItem {
   return {
     ...toOccurrence(row),
-    task: { title: row.task.title, icon: row.task.icon, category: row.task.category },
+    task: {
+      title: row.task.title,
+      icon: row.task.icon,
+      category: row.task.category,
+      stepCount: row.task.steps[0]?.count ?? 0,
+    },
   };
 }

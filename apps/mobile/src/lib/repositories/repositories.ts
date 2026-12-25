@@ -1,4 +1,5 @@
 import type {
+  ChildDayRepository,
   DeviceRepository,
   FamilyRepository,
   OccurrenceRepository,
@@ -23,7 +24,8 @@ export interface Repositories {
   family: FamilyRepository;
   devices: DeviceRepository;
   tasks: TaskRepository;
-  occurrences: OccurrenceRepository;
+  /** The day's occurrences, and their changes in real time (ADR-009). */
+  occurrences: OccurrenceRepository & ChildDayRepository;
   session: PhoneSession;
 }
 
