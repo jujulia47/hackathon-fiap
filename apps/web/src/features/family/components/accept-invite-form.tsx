@@ -1,6 +1,6 @@
 'use client';
 
-import { DEFAULT_RULES_CONFIG, formatInviteCode, trimName, type AvatarColor } from '@hackathon/core';
+import { DEFAULT_RULES_CONFIG, firstFreeAvatarColor, formatInviteCode, trimName, type AvatarColor } from '@hackathon/core';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { requestTitleFocus } from '@/components/page-title';
@@ -49,7 +49,8 @@ export function AcceptInviteForm() {
   }, [storedCode]);
   const code = typedCode ?? '';
   const [displayName, setDisplayName] = useState('');
-  const [color, setColor] = useState<AvatarColor | null>(null);
+  // Already chosen: the first of the palette (no one in the family yet). The person can change it.
+  const [color, setColor] = useState<AvatarColor>(() => firstFreeAvatarColor());
   const [errors, setErrors] = useState<FieldErrors<Field>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [acceptInvite, { isLoading }] = useAcceptInviteMutation();

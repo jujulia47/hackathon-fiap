@@ -61,7 +61,7 @@ export function MonthYearField({
     >
       <legend className="mb-2 text-label text-ink">{legend}</legend>
       {hint ? <FieldHint id={ids.hint}>{hint}</FieldHint> : null}
-      <FieldError id={ids.error} messages={errors} />
+      {/* The selects get the error border; the message goes right below them, as in every group. */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Select
           id={controls.month}
@@ -92,6 +92,7 @@ export function MonthYearField({
           ))}
         </Select>
       </div>
+      <FieldError id={ids.error} messages={errors} />
     </fieldset>
   );
 }

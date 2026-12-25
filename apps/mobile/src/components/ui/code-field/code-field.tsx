@@ -8,6 +8,14 @@ import { useTheme } from '@/theme/theme-provider';
 
 export const CODE_LENGTH = 6;
 
+/**
+ * Fully transparent, but not the number 0. On Android (Fabric) a color of 0 means "no color": the
+ * plain 'transparent' (0x00000000) is read as unset and the input draws its digits in the default
+ * text color, on top of the first box. White with alpha 0 is 0x00FFFFFF, a real color that paints
+ * nothing. Exception to the token rule, documented here: no token can be "invisible ink".
+ */
+export const INVISIBLE_INK = 'rgba(255, 255, 255, 0)';
+
 /** Keeps only the digits, up to the code length: a pasted "123 456" or "123-456" becomes "123456". */
 export function normalizeCode(text: string, length = CODE_LENGTH): string {
   return text.replace(/\D/g, '').slice(0, length);
@@ -26,9 +34,11 @@ export type CodeFieldProps = {
 };
 
 /**
- * Pairing code: one real input (number pad, paste, one-time-code autofill) under the digit boxes.
- * Screen readers find a single field, named by the label, with the typed digits as its value; the
- * boxes are only a drawing.
+ * Pairing code: one real input (number pad, paste, one-time-code autofill) over the whole row of
+ * digit boxes, so a tap on any box opens the keyboard. Only the boxes show the digits: the input's
+ * text, caret, selection and handles are painted in INVISIBLE_INK (never opacity 0, which keeps some
+ * Android versions from focusing it). Screen readers find a single field, named by the label, with
+ * the typed digits as its value; the boxes are only a drawing.
  */
 export function CodeField({
   label,
@@ -98,11 +108,15 @@ export function CodeField({
           importantForAutofill="yes"
           // No maxLength: a pasted code with spaces or a dash is longer than 6 before it is cleaned.
           caretHidden
+          cursorColor={INVISIBLE_INK}
+          selectionColor={INVISIBLE_INK}
+          selectionHandleColor={INVISIBLE_INK}
+          underlineColorAndroid={INVISIBLE_INK}
           contextMenuHidden={false}
           allowFontScaling
           accessibilityLabel={label}
           accessibilityHint={fieldHint({ errors, hint: messages.ui.codeHint(length) })}
-          // Covers the boxes: a tap anywhere on them focuses the input. The text itself is transparent;
+          // Covers the row of boxes: a tap anywhere on them focuses the input. Its text is invisible;
           // the boxes draw the digits.
           style={{
             ...digitStyle,
@@ -111,7 +125,7 @@ export function CodeField({
             right: 0,
             bottom: 0,
             left: 0,
-            color: 'transparent',
+            color: INVISIBLE_INK,
             backgroundColor: 'transparent',
           }}
         />

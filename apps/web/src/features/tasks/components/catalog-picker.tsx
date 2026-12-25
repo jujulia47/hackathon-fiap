@@ -124,7 +124,7 @@ function CatalogItemButton({ item, onPick }: { item: CatalogItem; onPick: (item:
       <Icon name={TASK_ICONS[item.icon]} className="size-icon-md shrink-0 text-primary-ink" />
       {/* Plain blocks with a space between them: the name reads "Título 3 etapas, 10 cristais", never glued. */}
       <span className="block min-w-0">
-        <span className="block text-label text-ink">{title}</span>{' '}
+        <span className="block text-label text-ink wrap-break-word">{title}</span>{' '}
         <span className="mt-1 block text-caption text-ink-muted">
           {text.steps(catalogSteps(item).length)},{' '}
           <Icon name="crystal" className="inline size-icon-sm align-text-bottom text-gold" /> {text.crystals(item.crystals)}

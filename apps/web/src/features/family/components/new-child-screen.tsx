@@ -32,6 +32,11 @@ export function NewChildScreen() {
             requestTitleFocus();
             router.push(CHILDREN_PATH);
           }}
+          // "Cancelar" beside "Adicionar filho": back to the list, after a confirmation if something was filled in.
+          onCancel={() => {
+            requestTitleFocus();
+            router.push(CHILDREN_PATH);
+          }}
         />
       )}
     </>

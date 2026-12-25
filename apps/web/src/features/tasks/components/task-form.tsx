@@ -190,8 +190,17 @@ export function TaskForm({ familyChildren, initial, task, timeZone, onUseCurrent
     void submit(() => send(current.version));
   };
 
+  // An error of a field the guardian has since hidden (days after switching to "once", the minutes
+  // after turning the timer off) leaves the summary with it: a link must lead to a field on screen.
+  const shown = (error: TaskDraftError) => {
+    if (error.field === 'days') return state.repeat === 'recurring';
+    if (error.field === 'dueDate') return state.repeat === 'once';
+    if (error.field === 'timerMinutes') return state.timerOn;
+    return true;
+  };
+
   const summary = [
-    ...errors.map((error) => ({ message: draftErrorMessage(error), fieldId: targetOf(error) })),
+    ...errors.filter(shown).map((error) => ({ message: draftErrorMessage(error), fieldId: targetOf(error) })),
     ...(formError ? [{ message: formError }] : []),
   ];
 

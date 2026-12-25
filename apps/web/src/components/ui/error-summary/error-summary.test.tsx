@@ -24,4 +24,24 @@ describe('ErrorSummary', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Escreva o nome.' }));
     expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveFocus();
   });
+
+  it('focuses the chosen option of a group, or the first one when none is chosen', async () => {
+    render(
+      <>
+        <ErrorSummary items={[{ message: 'Escolha uma cor.', fieldId: 'color' }, { message: 'Escolha o modo.', fieldId: 'mode' }]} />
+        <fieldset id="color">
+          <input type="radio" name="c" aria-label="Terracota" />
+          <input type="radio" name="c" aria-label="Ouro" defaultChecked />
+        </fieldset>
+        <fieldset id="mode">
+          <input type="radio" name="m" aria-label="Criança" />
+          <input type="radio" name="m" aria-label="Adolescente" />
+        </fieldset>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Escolha uma cor.' }));
+    expect(screen.getByRole('radio', { name: 'Ouro' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('link', { name: 'Escolha o modo.' }));
+    expect(screen.getByRole('radio', { name: 'Criança' })).toHaveFocus();
+  });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { DEFAULT_RULES_CONFIG, trimName, type AvatarColor } from '@hackathon/core';
+import { DEFAULT_RULES_CONFIG, firstFreeAvatarColor, trimName, type AvatarColor } from '@hackathon/core';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { requestTitleFocus } from '@/components/page-title';
@@ -42,7 +42,8 @@ export function CreateFamilyForm() {
   const router = useRouter();
   const [familyName, setFamilyName] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [color, setColor] = useState<AvatarColor | null>(null);
+  // Already chosen: the first of the palette (no one in the family yet). The person can change it.
+  const [color, setColor] = useState<AvatarColor>(() => firstFreeAvatarColor());
   // The browser's timezone is chosen until the guardian picks another. The server has no browser:
   // it renders São Paulo, and the browser switches to its own after hydration.
   const detectedTimezone = useSyncExternalStore(noSubscription, browserTimezone, () => DEFAULT_TIMEZONE);

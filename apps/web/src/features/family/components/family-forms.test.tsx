@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '@/messages/pt-BR';
 import { FakeProviders } from '@/testing/fake-providers';
-import type { FakeOptions } from '@/testing/fake-repositories';
+import { FAKE_CHILD, type FakeOptions } from '@/testing/fake-repositories';
 import { AcceptInviteForm } from './accept-invite-form';
 import { AddChildForm } from './add-child-form';
 import { CreateFamilyForm } from './create-family-form';
@@ -69,11 +69,47 @@ describe('AddChildForm', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.childForm.submit }));
     expect(summary()).toHaveTextContent(messages.formErrors.nameRequired);
     expect(summary()).toHaveTextContent(messages.formErrors.birthMonthRequired);
-    expect(summary()).toHaveTextContent(messages.formErrors.colorRequired);
+    // The color is never missing: it starts chosen.
+    expect(summary()).not.toHaveTextContent(messages.formErrors.colorRequired);
     expect(screen.getByLabelText(messages.childForm.name)).toHaveAccessibleDescription(
       expect.stringContaining(messages.formErrors.nameRequired),
     );
     await waitFor(() => expect(screen.getByLabelText(messages.childForm.name)).toHaveFocus());
+    expect(calls).not.toHaveBeenCalled();
+  });
+
+  it('starts with the first color no member of the family uses', async () => {
+    renderWith(<AddChildForm timeZone="America/Sao_Paulo" onAdded={() => {}} />, {
+      members: [
+        { kind: 'guardian', id: 'g1', displayName: 'Ana Souza', avatarColor: 'terracotta' },
+        { kind: 'guardian', id: 'g2', displayName: 'Davi Souza', avatarColor: 'gold' },
+        { ...FAKE_CHILD, avatarColor: 'forest' },
+      ],
+    });
+    await waitFor(() => expect(screen.getByRole('radio', { name: messages.ui.avatarColors.dusk })).toBeChecked());
+    await userEvent.click(screen.getByRole('radio', { name: messages.ui.avatarColors.rose }));
+    expect(screen.getByRole('radio', { name: messages.ui.avatarColors.rose })).toBeChecked();
+  });
+
+  it('sends the color chosen by default when the guardian keeps it', async () => {
+    renderWith(<AddChildForm timeZone="America/Sao_Paulo" onAdded={() => {}} />);
+    await userEvent.type(screen.getByLabelText(messages.childForm.name), 'Luísa');
+    await userEvent.selectOptions(screen.getByLabelText(messages.ui.month), messages.ui.monthNames[0]);
+    await userEvent.selectOptions(screen.getByLabelText(messages.ui.year), String(thisYear - 8));
+    await userEvent.click(screen.getByRole('button', { name: messages.childForm.submit }));
+    // The fake family has one guardian, in teal: the first free color is terracotta.
+    await waitFor(() => expect(calls).toHaveBeenCalledWith('addChild', expect.objectContaining({ avatarColor: 'terracotta' })));
+  });
+
+  it('shows "Cancelar" only when the screen gives a way back, and closes at once when nothing was filled in', async () => {
+    const onCancel = vi.fn();
+    const { unmount } = renderWith(<AddChildForm timeZone="America/Sao_Paulo" onAdded={() => {}} />);
+    expect(screen.queryByRole('button', { name: messages.childForm.cancel })).not.toBeInTheDocument();
+    unmount();
+
+    renderWith(<AddChildForm timeZone="America/Sao_Paulo" onAdded={() => {}} onCancel={onCancel} />);
+    await userEvent.click(screen.getByRole('button', { name: messages.childForm.cancel }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
     expect(calls).not.toHaveBeenCalled();
   });
 
@@ -88,6 +124,15 @@ describe('AddChildForm', () => {
 });
 
 describe('CreateFamilyForm', () => {
+  it('starts with the first color of the palette chosen, and sends it when kept', async () => {
+    renderWith(<CreateFamilyForm />);
+    expect(screen.getByRole('radio', { name: messages.ui.avatarColors.terracotta })).toBeChecked();
+    await userEvent.type(screen.getByLabelText(messages.onboarding.family.familyName), 'Família Souza');
+    await userEvent.type(screen.getByLabelText(messages.onboarding.family.yourName), 'Ana');
+    await userEvent.click(screen.getByRole('button', { name: messages.onboarding.family.submit }));
+    await waitFor(() => expect(calls).toHaveBeenCalledWith('createFamily', expect.objectContaining({ avatarColor: 'terracotta' })));
+  });
+
   it('trims the family name and the guardian name before sending', async () => {
     renderWith(<CreateFamilyForm />);
     await userEvent.type(screen.getByLabelText(messages.onboarding.family.familyName), '  Família   Souza ');
@@ -111,6 +156,11 @@ describe('AcceptInviteForm', () => {
     await userEvent.click(screen.getByRole('radio', { name: messages.ui.avatarColors.forest }));
     await userEvent.click(screen.getByRole('button', { name: messages.onboarding.invite.submit }));
   };
+
+  it('starts with the first color of the palette chosen', () => {
+    renderWith(<AcceptInviteForm />);
+    expect(screen.getByRole('radio', { name: messages.ui.avatarColors.terracotta })).toBeChecked();
+  });
 
   it('a wrong code shows on the code field, without leaving the screen', async () => {
     renderWith(<AcceptInviteForm />, { mutations: { error: ruleError('invalid_code') } });

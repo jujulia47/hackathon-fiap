@@ -2,7 +2,7 @@
 
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
-import { choiceChip, choiceChipBorder, choiceTick } from '@/components/interactive-styles';
+import { choiceChip, choiceGroupFrame, choiceTick } from '@/components/interactive-styles';
 import { cx } from '@/components/ui/class-names';
 import { FieldError, FieldHint, describedBy, errorList, fieldIds, LabelText, type FieldErrorValue } from '@/components/ui/field';
 
@@ -65,46 +65,48 @@ export function RadioGroup<Value extends string>({
         <LabelText optional={optional}>{legend}</LabelText>
       </legend>
       {hint ? <FieldHint id={ids.hint}>{hint}</FieldHint> : null}
-      <FieldError id={ids.error} messages={errors} />
-      {/* Short options wrap as pills; options with a description stack as rounded tiles. */}
-      <div className={hasDescriptions ? 'flex flex-col gap-2' : 'flex flex-wrap gap-2'}>
-        {options.map((option) => {
-          const optionId = `${id}-${option.value}`;
-          return (
-            <label
-              key={option.value}
-              htmlFor={optionId}
-              className={cx(
-                choiceChip,
-                choiceChipBorder(invalid),
-                'px-4',
-                hasDescriptions ? 'rounded-md py-3' : 'rounded-pill',
-              )}
-            >
-              <input
-                id={optionId}
-                type="radio"
-                name={name}
-                value={option.value}
-                checked={value === option.value}
-                onChange={() => onChange(option.value)}
-                aria-labelledby={`${optionId}-label`}
-                aria-describedby={option.description ? `${optionId}-description` : undefined}
-                className="sr-only"
-              />
-              <Icon name="check" className={choiceTick} />
-              <span className="flex flex-col gap-1">
-                <span id={`${optionId}-label`}>{option.label}</span>
-                {option.description ? (
-                  <span id={`${optionId}-description`} className="text-caption font-normal text-ink-muted">
-                    {option.description}
-                  </span>
-                ) : null}
-              </span>
-            </label>
-          );
-        })}
+      {/* Short options wrap as pills; options with a description stack as rounded tiles. With an error,
+          they stay on screen inside the 2px error border of the group, with the message right below. */}
+      <div className={choiceGroupFrame(invalid)}>
+        <div className={hasDescriptions ? 'flex flex-col gap-2' : 'flex flex-wrap gap-2'}>
+          {options.map((option) => {
+            const optionId = `${id}-${option.value}`;
+            return (
+              <label
+                key={option.value}
+                htmlFor={optionId}
+                className={cx(
+                  choiceChip,
+                  'px-4',
+                  hasDescriptions ? 'rounded-md py-3' : 'rounded-pill',
+                )}
+              >
+                <input
+                  id={optionId}
+                  type="radio"
+                  name={name}
+                  value={option.value}
+                  checked={value === option.value}
+                  onChange={() => onChange(option.value)}
+                  aria-labelledby={`${optionId}-label`}
+                  aria-describedby={option.description ? `${optionId}-description` : undefined}
+                  className="sr-only"
+                />
+                <Icon name="check" className={choiceTick} />
+                <span className="flex flex-col gap-1">
+                  <span id={`${optionId}-label`}>{option.label}</span>
+                  {option.description ? (
+                    <span id={`${optionId}-description`} className="text-caption font-normal text-ink-muted">
+                      {option.description}
+                    </span>
+                  ) : null}
+                </span>
+              </label>
+            );
+          })}
+        </div>
       </div>
+      <FieldError id={ids.error} messages={errors} />
     </fieldset>
   );
 }

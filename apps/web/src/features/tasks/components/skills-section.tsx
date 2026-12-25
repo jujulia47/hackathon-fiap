@@ -64,9 +64,13 @@ export function SkillsSection({ id, open, onOpenChange, available, loadFailed, c
 
   // Opening starts from what the category picks, so nothing changes until the guardian does.
   const toggleOpen = () => {
+    if (error) return;
     if (!open && value === null && byCategory) onChange([{ skillId: byCategory.id, isPrimary: true }]);
     onOpenChange(!open);
   };
+
+  // With an error inside, the panel stays open: the checkboxes and the message never hide behind it.
+  const expanded = open || Boolean(error);
 
   const chosen = value ?? [];
   const primary = chosen.find((skill) => skill.isPrimary)?.skillId ?? null;
@@ -76,15 +80,17 @@ export function SkillsSection({ id, open, onOpenChange, available, loadFailed, c
       <p className="text-body text-ink">{loadFailed ? text.skillsLoadError : summary}</p>
       <button
         type="button"
-        aria-expanded={open}
+        aria-expanded={expanded}
+        // It cannot close over an error: aria-disabled keeps it focusable and says so.
+        aria-disabled={error ? true : undefined}
         aria-controls={panelId}
         onClick={toggleOpen}
         className={cx('flex min-h-tap-target items-center gap-2 self-start rounded-sm text-label text-primary-ink', focusRing)}
       >
-        <Icon name="chevron-down" className={cx('size-icon-md transition duration-fast reduced-motion:transition-none', open && 'rotate-180')} />
+        <Icon name="chevron-down" className={cx('size-icon-md transition duration-fast reduced-motion:transition-none', expanded && 'rotate-180')} />
         {text.skillsToggle}
       </button>
-      <div id={panelId} hidden={!open} className="flex flex-col gap-6">
+      <div id={panelId} hidden={!expanded} className="flex flex-col gap-6">
         {available ? (
           <>
             <FieldGroup id={id} legend={text.skillsLegend(MAX)} error={error}>

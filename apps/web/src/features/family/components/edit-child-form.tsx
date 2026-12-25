@@ -116,6 +116,7 @@ export function EditChildForm({ child, timeZone }: EditChildFormProps) {
       <MonthYearField
         id={FIELD_IDS.birthMonth}
         legend={fields.birthMonth}
+        hint={text.birthMonthHint}
         value={birth}
         onChange={setBirth}
         fromYear={thisYear - DEFAULT_RULES_CONFIG.childMinAge}

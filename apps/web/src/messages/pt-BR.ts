@@ -190,6 +190,14 @@ export const messages = {
     submit: 'Adicionar filho',
     submitting: 'Adicionando…',
     added: 'Filho adicionado',
+    cancel: 'Cancelar',
+    // Asked by Cancelar only when something was typed or chosen.
+    discard: {
+      title: 'Descartar este filho?',
+      description: 'O que você preencheu neste formulário vai ser perdido.',
+      confirm: 'Descartar',
+      stay: 'Continuar preenchendo',
+    },
   },
   onboarding: {
     metadataTitle: 'Primeiro acesso · Hackathon FIAP',
@@ -300,6 +308,7 @@ export const messages = {
       autoRelease: 'Liberar a conferência automaticamente',
       autoReleaseDescription:
         'Quando a criança faz uma tarefa sozinha de forma constante, o app tira a conferência dessa tarefa. Você pode pedir a conferência de novo quando quiser.',
+      birthMonthHint: 'Mudar a data não muda o modo. A troca para adolescente vem depois.',
       submit: 'Salvar alterações',
       submitting: 'Salvando…',
       saved: 'Alterações salvas',

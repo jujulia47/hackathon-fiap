@@ -11,6 +11,31 @@
   }
 }
 
+/*
+ * A group of choice chips (AvatarColorPicker) wide enough for 4 columns. A container query in em, so
+ * the breakpoint follows the font scale: the container has the chips' text size (text-label), and
+ * 48em holds 4 chips with the longest color name ("Crepúsculo") at every scale. Exception to the
+ * token rule, documented here: no spacing token measures text, and a viewport breakpoint (sm:) gave
+ * 4 columns inside the narrow onboarding column, cutting the names.
+ */
+@custom-variant choices-wide {
+  @container choices (min-width: 48em) {
+    @slot;
+  }
+}
+
+/* Wider still: 5 task tiles (icon, category) with the longest name ("Despertador"). */
+@custom-variant choices-wider {
+  @container choices (min-width: 64em) {
+    @slot;
+  }
+}
+
+/* The container of choices-wide: inline size only, named so nested containers do not answer. */
+@utility choices-container {
+  container: choices / inline-size;
+}
+
 /* Transition durations from the Design System (they become 0 under reduced motion). */
 @utility duration-fast {
   transition-duration: var(--duration-fast);

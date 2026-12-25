@@ -1,5 +1,5 @@
 import { ruleError, type FamilyMember } from '@hackathon/core';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { messages } from '@/messages/pt-BR';
@@ -134,6 +134,17 @@ describe('TaskForm: sending', () => {
     expect(await screen.findByText(text.created)).toBeVisible();
   });
 
+  it('an error of a field the guardian then hides leaves the summary (no link to nowhere)', async () => {
+    renderNew();
+    await userEvent.click(button(text.submitCreate));
+    const box = (await screen.findByText(messages.ui.errorSummaryTitle)).closest('[role="alert"]') as HTMLElement;
+    expect(within(box).getByRole('link', { name: text.errors.daysRequired })).toBeVisible();
+    // "Uma vez" hides the days: their error goes with them, the others stay.
+    await userEvent.click(screen.getByRole('radio', { name: text.repeatOptions.once }));
+    expect(within(box).queryByRole('link', { name: text.errors.daysRequired })).not.toBeInTheDocument();
+    expect(within(box).getByRole('link', { name: text.errors.titleRequired })).toBeVisible();
+  });
+
   it('a rule error from the database shows in the summary', async () => {
     renderNew({ mutations: { error: ruleError('invalid_input') } });
     await fillValidTask();
@@ -164,6 +175,25 @@ describe('TaskForm: skills', () => {
       { skillId: 'skill-school', isPrimary: false },
       { skillId: 'skill-time', isPrimary: false },
     ]);
+  });
+
+  it('with an error inside, the panel stays open: the checkboxes and the message stay on screen', async () => {
+    renderNew();
+    await fillValidTask();
+    await userEvent.click(await screen.findByRole('button', { name: text.skillsToggle }));
+    const group = screen.getByRole('group', { name: text.skillsLegend(3) });
+    await userEvent.click(within(group).getByRole('checkbox', { name: 'Escola e estudos' }));
+    await userEvent.click(button(text.submitCreate));
+    expect(await within(group).findByText(text.errors.skillsRequired)).toBeVisible();
+
+    const toggle = button(text.skillsToggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    // aria-disabled: Playwright will not click it, as a person would not; a click by script does nothing.
+    expect(toggle).toHaveAttribute('aria-disabled', 'true');
+    act(() => toggle.click());
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(group).toBeVisible();
+    expect(within(group).getByRole('checkbox', { name: 'Organização' })).toBeVisible();
   });
 });
 

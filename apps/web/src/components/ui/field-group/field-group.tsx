@@ -44,8 +44,16 @@ export function FieldGroup({
         <LabelText optional={optional}>{legend}</LabelText>
       </legend>
       {hint ? <FieldHint id={ids.hint}>{hint}</FieldHint> : null}
+      {/* With an error, the controls stay on screen inside a 2px error border, the message right below. */}
+      <div
+        className={cx(
+          orientation === 'horizontal' ? 'flex flex-wrap gap-x-4' : 'flex flex-col',
+          errors.length > 0 && 'rounded-md border-thick border-error p-2',
+        )}
+      >
+        {children}
+      </div>
       <FieldError id={ids.error} messages={errors} />
-      <div className={orientation === 'horizontal' ? 'flex flex-wrap gap-x-4' : 'flex flex-col'}>{children}</div>
     </fieldset>
   );
 }

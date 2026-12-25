@@ -21,15 +21,32 @@ export interface ErrorSummaryProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-/** Moves focus to the field (a fieldset: its first control), so the link works like a label. */
+/**
+ * The element with this id that is on screen. Cache Components keeps visited routes mounted but
+ * hidden, so the same form (and its ids) can be in the document twice: the hidden copy cannot take
+ * the focus. Without checkVisibility (jsdom), the first one.
+ */
+function visibleElementById(id: string): HTMLElement | null {
+  const quoted = id.replace(/["\\]/g, '\\$&');
+  const all = [...document.querySelectorAll<HTMLElement>(`[id="${quoted}"]`)];
+  return all.find((element) => element.checkVisibility?.() ?? true) ?? all[0] ?? null;
+}
+
+/**
+ * Moves focus to the field, so the link works like a label. In a group (fieldset) the chosen option
+ * takes the focus, or the first one when none is chosen: the same option Tab would reach. The focus
+ * ring shows even after a mouse click on the link (focusVisible), so the person sees where it went.
+ */
 export function focusField(fieldId: string): boolean {
-  const target = document.getElementById(fieldId);
+  const target = visibleElementById(fieldId);
   if (!target) return false;
   const control =
     target instanceof HTMLFieldSetElement
-      ? (target.querySelector<HTMLElement>('input:checked, input, select, textarea, button') ?? target)
+      ? (target.querySelector<HTMLElement>('input:checked') ??
+        target.querySelector<HTMLElement>('input, select, textarea, button') ??
+        target)
       : target;
-  control.focus();
+  control.focus({ focusVisible: true });
   control.scrollIntoView?.({ block: 'center' });
   return true;
 }

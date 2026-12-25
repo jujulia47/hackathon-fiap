@@ -56,6 +56,18 @@ export function OnboardingChildren() {
 
   const showForm = adding ?? children.length === 0;
 
+  // Back to the list of added children, which takes the focus (as after adding one).
+  const handleCancel = () => {
+    setAdding(false);
+    pendingFocus.current = ADDED_ID;
+  };
+
+  const finishLink = (
+    <ButtonLink href={DASHBOARD_PATH} variant={children.length > 0 ? 'primary' : 'ghost'} onClick={requestTitleFocus}>
+      {children.length > 0 ? text.finish : text.later}
+    </ButtonLink>
+  );
+
   const handleAdded = () => {
     setAdding(false);
     // The list of added children (refetched with the new one) takes the focus: it shows it worked.
@@ -96,27 +108,32 @@ export function OnboardingChildren() {
           <Heading id="add-child-title" level={2} className="font-display text-title-md">
             {messages.childForm.submit}
           </Heading>
-          <AddChildForm timeZone={timeZone} onAdded={handleAdded} />
+          {/* Open form: only its own actions. With children already added, "Cancelar" goes back to
+              them; with none, the way out is "Adicionar depois". Never "Concluir" beside it. */}
+          <AddChildForm
+            timeZone={timeZone}
+            onAdded={handleAdded}
+            onCancel={children.length > 0 ? handleCancel : undefined}
+            secondaryAction={children.length > 0 ? undefined : finishLink}
+          />
         </section>
       ) : null}
 
-      <div className="flex flex-wrap gap-4">
-        {!showForm ? (
-          <Button variant="secondary" onClick={() => {
+      {showForm ? null : (
+        // Closed form, after adding: one more child (secondary) or finish (primary).
+        <div className="flex flex-wrap gap-4">
+          <Button
+            variant="secondary"
+            onClick={() => {
               pendingFocus.current = CHILD_NAME_ID;
               setAdding(true);
-            }}>
+            }}
+          >
             {text.addAnother}
           </Button>
-        ) : null}
-        <ButtonLink
-          href={DASHBOARD_PATH}
-          variant={children.length > 0 ? 'primary' : 'ghost'}
-          onClick={requestTitleFocus}
-        >
-          {children.length > 0 ? text.finish : text.later}
-        </ButtonLink>
-      </div>
+          {finishLink}
+        </div>
+      )}
     </>
   );
 }
