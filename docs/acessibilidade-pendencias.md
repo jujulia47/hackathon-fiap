@@ -33,4 +33,14 @@ Uma quarta violação (`color-contrast` no botão "Concluir" do onboarding) não
 
 - **Leitores de tela reais** (NVDA, VoiceOver, TalkBack): não testados nesta fase. O axe e os testes confirmam nomes, papéis e foco, mas não como cada leitor anuncia.
 - **Zoom de 400% e texto ampliado** (WCAG 1.4.4 e 1.4.10): o E2E confere 360 px sem rolagem lateral no onboarding e no painel; as outras telas ainda não.
-- **O app do celular** (Expo): fora desta varredura, que é só da web.
+- **O app do celular** (Expo): fora desta varredura, que é só da web. Os testes do jest conferem rótulos, papéis e estados; o TalkBack num celular de verdade segue a lista de conferência em [acessibilidade-talkback-bloco-3.md](acessibilidade-talkback-bloco-3.md).
+
+## O que o bloco 3 deixou para depois (app do celular)
+
+| O quê | Onde | Por que ficou | Como fica até lá |
+|---|---|---|---|
+| Leitura em voz alta e o botão "Ouvir" | Tarefa guiada (etapas) e Meu dia | Pedido para o bloco seguinte; precisa do expo-speech e de uma regra para não falar por cima do TalkBack | Quem precisa de leitura usa o TalkBack: cada etapa é lida inteira ("Etapa 2 de 3: …") |
+| Sons (concluir, ajuda chegou, fim do tempo sugerido) | Tarefa guiada | Precisa da preferência de som (preferencias.md) e de arquivos de áudio curtos; nada de som sem a preferência ligada | Tudo é visual e anunciado pelo leitor de tela; o tempo sugerido não toca alarme por decisão de produto |
+| Carimbo da Celebration | Tela da tarefa depois de concluir | A ilustração do carimbo ainda não existe no design | Variação simples: o círculo do cristal, o texto e o botão de voltar, anunciados como uma região |
+| Ícone do app | Tela inicial do Android e o APK | O ícone final ainda não foi desenhado; o app usa o ícone e o splash provisórios | Nome "Hackathon FIAP" lido pelo TalkBack na tela inicial do celular |
+

@@ -10,6 +10,10 @@ export const messages = {
   start: {
     checking: 'Abrindo…',
     error: 'Não deu para abrir o app',
+    // A build without the two public settings (EAS profile or .env.local): it opens on this, without crashing.
+    configError: 'Esta versão do app está sem configuração',
+    configErrorDescription:
+      'Faltam EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Gere o app de novo com o perfil do eas.json ou preencha o .env.local.',
   },
   pair: {
     title: 'Conectar este celular',
@@ -83,7 +87,7 @@ export const messages = {
     hideRestOfDay: 'Esconder o resto do dia',
     periods: { morning: 'Manhã', afternoon: 'Tarde', evening: 'Fim do dia', night: 'Noite' } satisfies Record<DayPeriod, string>,
   },
-  // The task screen comes in B3-7; for now it shows the task and the way back.
+  // The guided task (/task/[id]): steps, suggested time, help, focus mode and the read-only states.
   task: {
     back: 'Voltar para o Meu dia',
     notFound: 'Não encontramos esta tarefa no seu dia.',

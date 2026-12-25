@@ -18,3 +18,13 @@ export function supabaseSettings(): SupabaseSettings {
   }
   return { url, key };
 }
+
+/** True when both values are there. Without them the root shows the configuration error instead of the app. */
+export function hasSupabaseSettings(): boolean {
+  try {
+    supabaseSettings();
+    return true;
+  } catch {
+    return false;
+  }
+}

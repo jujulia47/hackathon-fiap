@@ -39,7 +39,9 @@ export function StepList({ steps, currentIndex, onToggle, busyIndex = null, disa
       {steps.map((step, index) => {
         const current = index === currentIndex;
         const busy = index === busyIndex;
-        const label = messages.task.stepLabel(index + 1, steps.length, step.text);
+        // The current step says so out loud too: the border and the bold are not seen by a screen reader.
+        const stepLabel = messages.task.stepLabel(index + 1, steps.length, step.text);
+        const label = current ? `${stepLabel}. ${messages.task.currentStep}` : stepLabel;
         const content = (
           <>
             <View

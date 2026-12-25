@@ -25,8 +25,9 @@ const ROUTES = {
 };
 
 const STEP_TEXTS = ['Separar os cadernos', 'Guardar o estojo', 'Fechar o zíper'];
+/** The checkbox of a step; the current one ends with ". Etapa de agora". */
 const stepBox = (index: number) =>
-  screen.getByRole('checkbox', { name: text.stepLabel(index + 1, 3, STEP_TEXTS[index] ?? '') });
+  screen.getByRole('checkbox', { name: new RegExp(`^${text.stepLabel(index + 1, 3, STEP_TEXTS[index] ?? '')}(\\. ${text.currentStep})?$`) });
 const button = (name: string) => screen.getByRole('button', { name });
 
 /** Opens /task/occ-1 with Luísa's "Preparar a mochila" as given; returns the fakes. */
@@ -93,8 +94,10 @@ describe('the guided task, by status', () => {
     await fireEvent.press(stepBox(0));
     expect(fakes.occurrences.markStep).toHaveBeenCalledWith({ occurrenceId: 'occ-1', position: 0, done: true });
     expect(stepBox(0)).toBeChecked();
-    // The next step is now the current one.
+    // The next step is now the current one, also for the screen reader (its label says so).
     expect(within(stepBox(1)).getByText(text.currentStep)).toBeOnTheScreen();
+    expect(stepBox(1)).toHaveAccessibleName(`${text.stepLabel(2, 3, STEP_TEXTS[1] ?? '')}. ${text.currentStep}`);
+    expect(stepBox(0)).toHaveAccessibleName(text.stepLabel(1, 3, STEP_TEXTS[0] ?? ''));
 
     await fireEvent.press(stepBox(0));
     expect(fakes.occurrences.markStep).toHaveBeenLastCalledWith({ occurrenceId: 'occ-1', position: 0, done: false });

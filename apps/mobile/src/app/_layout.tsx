@@ -5,10 +5,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ConfigErrorScreen } from '@/features/entry/components/config-error-screen';
 import { useSessionAutoRefresh } from '@/lib/auth/use-session-auto-refresh';
+import { hasSupabaseSettings } from '@/lib/env';
 import { getSupabaseRepositories } from '@/lib/repositories/supabase-repositories';
 import { AppProviders } from '@/lib/store';
 import { FONT_ASSETS } from '@/theme/fonts';
+import { AppThemeProvider } from '@/theme/app-theme-provider';
 import { SessionThemeProvider } from '@/theme/session-theme-provider';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -45,6 +48,18 @@ export default function RootLayout() {
 
   // A font that fails to load falls back to the system font instead of keeping the splash forever.
   if (!ready) return null;
+
+  // A build without the Supabase settings: a clear message instead of a crash. The repositories (and
+  // the session's auto refresh, which would throw in an effect) are never created.
+  if (!hasSupabaseSettings()) {
+    return (
+      <SafeAreaProvider>
+        <AppThemeProvider>
+          <ConfigErrorScreen />
+        </AppThemeProvider>
+      </SafeAreaProvider>
+    );
+  }
 
   return (
     <SafeAreaProvider>

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
 
-import { supabaseSettings } from '@/lib/env';
+import { hasSupabaseSettings, supabaseSettings } from '@/lib/env';
 
 const NAMES = ['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY'] as const;
 const original = NAMES.map((name) => process.env[name]);
@@ -31,5 +31,12 @@ describe('supabaseSettings', () => {
     expect(() => supabaseSettings()).toThrow(/EXPO_PUBLIC_SUPABASE_URL/);
     setEnv('https://example.supabase.co', 'PREENCHER_PUBLISHABLE_KEY');
     expect(() => supabaseSettings()).toThrow();
+  });
+
+  it('hasSupabaseSettings says whether the root can open the app, without throwing', () => {
+    setEnv('https://example.supabase.co', 'sb_publishable_example');
+    expect(hasSupabaseSettings()).toBe(true);
+    setEnv('', '');
+    expect(hasSupabaseSettings()).toBe(false);
   });
 });
