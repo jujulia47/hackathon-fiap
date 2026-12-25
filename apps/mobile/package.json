@@ -27,6 +27,7 @@
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
     "expo-image": "~58.0.19",
+    "expo-keep-awake": "~58.0.4",
     "expo-linking": "~58.0.18",
     "expo-router": "~58.1.2",
     "expo-secure-store": "~58.0.4",
@@ -61,7 +62,8 @@
   "jest": {
     "preset": "jest-expo",
     "setupFiles": [
-      "<rootDir>/src/testing/load-animated.ts"
+      "<rootDir>/src/testing/load-animated.ts",
+      "<rootDir>/src/testing/mock-async-storage.ts"
     ],
     "moduleNameMapper": {
       "^@/assets/images/banners/(.*)\\.png$": "<rootDir>/assets/images/banners/$1@2x.png",

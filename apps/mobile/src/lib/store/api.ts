@@ -3,11 +3,16 @@
 import {
   ok,
   type DevicePlatform,
+  type HelpRequest,
   type LocalDate,
+  type MarkStepInput,
   type MyContext,
+  type Occurrence,
+  type OccurrenceDetail,
   type OccurrenceListItem,
   type RepositoryError,
   type RepositoryResult,
+  type RequestHelpInput,
 } from '@hackathon/core';
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 
@@ -38,6 +43,23 @@ export interface ChildDayArg {
   childId: string;
   day: LocalDate;
 }
+
+/** The child's actions that only move the occurrence (ADR-004: one database function each). */
+export const OCCURRENCE_ACTIONS = ['start', 'pause', 'resume', 'complete', 'adjust'] as const;
+export type OccurrenceActionName = (typeof OCCURRENCE_ACTIONS)[number];
+
+export interface OccurrenceActionArg {
+  occurrenceId: string;
+  action: OccurrenceActionName;
+}
+
+const RUN_ACTION: Record<OccurrenceActionName, (repositories: Repositories, id: string) => RepositoryResult<Occurrence>> = {
+  start: ({ occurrences }, id) => occurrences.startOccurrence(id),
+  pause: ({ occurrences }, id) => occurrences.pauseOccurrence(id),
+  resume: ({ occurrences }, id) => occurrences.resumeOccurrence(id),
+  complete: ({ occurrences }, id) => occurrences.completeOccurrence(id),
+  adjust: ({ occurrences }, id) => occurrences.adjustOccurrence(id),
+};
 
 export interface PairInput {
   code: string;
@@ -110,6 +132,51 @@ export const api = createApi({
       providesTags: ['Occurrences'],
     }),
 
+    /** One occurrence for the guided task: steps, suggested time and help requests. */
+    getOccurrence: build.query<OccurrenceDetail, string>({
+      queryFn: (occurrenceId, queryApi) => call(queryApi, ({ occurrences }) => occurrences.getOccurrence(occurrenceId)),
+      providesTags: (_detail, _error, occurrenceId) => [{ type: 'Occurrences', id: occurrenceId }],
+    }),
+
+    /**
+     * Start, pause, resume, complete or adjust. The occurrence the database returns goes into the
+     * open task at once; then the day and the task are read again (a completion moves crystals, a
+     * rule error means the occurrence changed elsewhere, as when the guardians canceled it).
+     */
+    occurrenceAction: build.mutation<Occurrence, OccurrenceActionArg>({
+      queryFn: ({ occurrenceId, action }, queryApi) => call(queryApi, (repositories) => RUN_ACTION[action](repositories, occurrenceId)),
+      async onQueryStarted({ occurrenceId }, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled.catch(() => ({ data: null }));
+        if (data) dispatch(api.util.updateQueryData('getOccurrence', occurrenceId, (draft) => ({ ...draft, ...data })));
+      },
+      invalidatesTags: ['Occurrences'],
+    }),
+
+    markStep: build.mutation<Occurrence, MarkStepInput>({
+      queryFn: (input, queryApi) => call(queryApi, ({ occurrences }) => occurrences.markStep(input)),
+      async onQueryStarted({ occurrenceId }, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled.catch(() => ({ data: null }));
+        if (data) dispatch(api.util.updateQueryData('getOccurrence', occurrenceId, (draft) => ({ ...draft, ...data })));
+      },
+      invalidatesTags: (_result, _error, { occurrenceId }) => [{ type: 'Occurrences', id: occurrenceId }],
+    }),
+
+    /** Help is an event: the occurrence keeps its status; the new request joins the open task. */
+    requestHelp: build.mutation<HelpRequest, RequestHelpInput>({
+      queryFn: (input, queryApi) => call(queryApi, ({ occurrences }) => occurrences.requestHelp(input)),
+      async onQueryStarted({ occurrenceId }, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled.catch(() => ({ data: null }));
+        if (data) {
+          dispatch(
+            api.util.updateQueryData('getOccurrence', occurrenceId, (draft) => {
+              if (!draft.helpRequests.some((request) => request.id === data.id)) draft.helpRequests.push(data);
+            }),
+          );
+        }
+      },
+      invalidatesTags: (_result, _error, { occurrenceId }) => [{ type: 'Occurrences', id: occurrenceId }],
+    }),
+
     /** Forgets the session on this phone (development only, for now). */
     signOut: build.mutation<null, void>({
       queryFn: async (_arg, queryApi) => {
@@ -127,6 +194,10 @@ export const api = createApi({
 export const {
   useGetStartStateQuery,
   useGetChildDayQuery,
+  useGetOccurrenceQuery,
+  useOccurrenceActionMutation,
+  useMarkStepMutation,
+  useRequestHelpMutation,
   usePairDeviceMutation,
   useTouchDeviceMutation,
   useSignOutMutation,

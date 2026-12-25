@@ -8,7 +8,13 @@ import ChildLayout from '@/app/(child)/_layout';
 import ChildHomeRoute from '@/app/(child)/home';
 import TaskRoute from '@/app/(child)/task/[id]';
 import { messages } from '@/messages/pt-BR';
-import { FAKE_CHILD_CONTEXT, fakeOccurrence, fakeRepositories, type FakeOptions } from '@/testing/fake-repositories';
+import {
+  FAKE_CHILD_CONTEXT,
+  fakeOccurrence,
+  fakeOccurrenceDetail,
+  fakeRepositories,
+  type FakeOptions,
+} from '@/testing/fake-repositories';
 import { freezeClock } from '@/testing/freeze-clock';
 import { renderApp } from '@/testing/render-app';
 import { testPreferences } from '@/testing/render-with-theme';
@@ -103,7 +109,7 @@ describe('Meu dia', () => {
   });
 
   it("the day's line: the periods as headers, each occurrence a card that opens the task", async () => {
-    await openMyDay({ day: [BED, BACKPACK] });
+    await openMyDay({ day: [BED, BACKPACK], details: [fakeOccurrenceDetail({ id: 'backpack' })] });
     const line = await screen.findByTestId('day-line');
     expect(within(line).getByRole('header', { name: text.periods.morning })).toBeOnTheScreen();
     expect(within(line).getByRole('header', { name: text.periods.night })).toBeOnTheScreen();

@@ -1,4 +1,4 @@
-import type { DayPeriod, Greeting, RuleErrorCode } from '@hackathon/core';
+import type { CompletionMessageKey, DayPeriod, Greeting, RuleErrorCode } from '@hackathon/core';
 
 export const messages = {
   welcome: {
@@ -87,6 +87,74 @@ export const messages = {
   task: {
     back: 'Voltar para o Meu dia',
     notFound: 'Não encontramos esta tarefa no seu dia.',
+    loading: 'Carregando a tarefa…',
+    loadError: 'Não deu para abrir a tarefa',
+    start: 'Começar',
+    starting: 'Começando…',
+    pause: 'Pausar',
+    pausing: 'Pausando…',
+    resume: 'Retomar',
+    resuming: 'Retomando…',
+    complete: 'Concluir',
+    completing: 'Concluindo…',
+    adjust: 'Ajustar',
+    adjusting: 'Ajustando…',
+    askHelp: 'Pedir ajuda',
+    askingHelp: 'Pedindo ajuda…',
+    focus: 'Modo foco',
+    stop: 'Parar',
+    stopping: 'Parando…',
+    steps: 'Etapas',
+    /** The checkbox of a step, read as one: "Etapa 2 de 3: Guardar o estojo". */
+    stepLabel: (number: number, total: number, text: string) => `Etapa ${number} de ${total}: ${text}`,
+    currentStep: 'Etapa de agora',
+    allStepsDone: 'Todas as etapas feitas.',
+    /** Completing with steps left: asked kindly, never blocked. */
+    stepsLeft: (count: number) =>
+      count === 1 ? 'Falta 1 etapa. Quer concluir assim mesmo?' : `Faltam ${count} etapas. Quer concluir assim mesmo?`,
+    completeAnyway: 'Concluir assim mesmo',
+    keepGoing: 'Continuar as etapas',
+    helpRequested: 'Pedi ajuda para quem cuida de você. Enquanto a ajuda não vem, que tal tentar o próximo passo?',
+    helpArrived: 'A ajuda chegou!',
+    pastTime: 'Ainda dá tempo.',
+    pausedNote: 'As etapas feitas ficam guardadas.',
+    // What each read-only status says (docs/design-system README, tom de voz).
+    readOnly: {
+      child: {
+        awaiting_confirmation: 'Você terminou! Agora quem cuida de você vai conferir.',
+        done: 'Tarefa feita. Os cristais já estão no seu saldo.',
+        not_done: 'Esta ficou para outro dia. Amanhã tem mais.',
+        canceled: 'Quem cuida de você cancelou esta tarefa. Não precisa fazer.',
+      },
+      teen: {
+        awaiting_confirmation: 'Concluída. Falta a conferência.',
+        done: 'Concluída. Cristais no saldo.',
+        not_done: 'Não realizada.',
+        canceled: 'Cancelada pelos responsáveis.',
+      },
+    },
+    review: {
+      child: 'Vamos ajustar?',
+      teen: 'Ajuste pedido.',
+    },
+    /** After completing: the crystals (the key comes from completionMessage in the core). */
+    completion: {
+      crystals_earned: (crystals: number) => (crystals === 1 ? '+1 cristal!' : `+${crystals} cristais!`),
+      crystals_on_the_way: (crystals: number) => (crystals === 1 ? '+1 cristal a caminho' : `+${crystals} cristais a caminho`),
+    } satisfies Record<CompletionMessageKey, (crystals: number) => string>,
+    completionNote: {
+      crystals_earned: 'Os cristais já estão no seu saldo.',
+      crystals_on_the_way: 'Um responsável vai conferir a tarefa. Depois, os cristais entram no seu saldo.',
+    } satisfies Record<CompletionMessageKey, string>,
+    timer: {
+      label: 'Tempo sugerido',
+      /** Read by screen readers, once a minute: "Faltam 5 minutos". */
+      remaining: (minutes: number) => (minutes === 1 ? 'Falta 1 minuto' : `Faltam ${minutes} minutos`),
+      finished: 'Continue no seu ritmo.',
+      paused: 'Pausado',
+      pause: 'Pausar o tempo',
+      resume: 'Retomar o tempo',
+    },
   },
   // Repository errors (src/lib/errors/error-message.ts picks the sentence and fills the detail).
   errors: {

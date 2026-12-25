@@ -1,0 +1,12 @@
+-- Realtime for the guided task (ADR-009): when a guardian attends a help request, the child's phone
+-- shows "A ajuda chegou!" without reloading. The phone listens to the help requests of the
+-- occurrence it has open (filter occurrence_id=eq.<id>).
+--
+-- Who receives what: Realtime checks each change against the subscriber's select policy, with the
+-- subscriber's own token. "help_requests: users read the requests of the occurrences they can read"
+-- goes through the occurrences' own policies, so a child receives only the requests of their own
+-- occurrences, and a guardian those of the family. The filter only saves traffic.
+--
+-- Deletes are not sent (RLS cannot check a row that is gone); requests are never deleted in the
+-- app, only attended (an update).
+alter publication supabase_realtime add table public.help_requests;

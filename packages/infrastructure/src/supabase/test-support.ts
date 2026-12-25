@@ -81,3 +81,32 @@ export function birthMonthYearsAgo(years: number): string {
   const now = new Date();
   return `${now.getUTCFullYear() - years}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`;
 }
+
+/**
+ * Waits until Realtime delivers changes. Right after npx supabase db reset the Realtime container
+ * answers "subscribed" before it reads the database's changes, and the first changes are lost, not
+ * late. This listens to the tasks the client can read and repeats change() until one arrives, so
+ * the tests that follow measure who receives a change, not how long the container takes to start.
+ */
+export async function warmUpRealtime(client: DatabaseClient, change: () => Promise<unknown>, timeoutMs = 60_000): Promise<void> {
+  let heard = false;
+  const channel = client.channel(`warm-up:${runId}`).on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, () => {
+    heard = true;
+  });
+  await new Promise<void>((resolve, reject) =>
+    channel.subscribe((status) => {
+      if (status === 'SUBSCRIBED') resolve();
+      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(new Error(`warm-up channel ${status}`));
+    }),
+  );
+  const deadline = Date.now() + timeoutMs;
+  try {
+    while (!heard) {
+      if (Date.now() > deadline) throw new Error(`Realtime delivered nothing in ${timeoutMs}ms`);
+      await change();
+      for (let waited = 0; waited < 2_000 && !heard; waited += 100) await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  } finally {
+    await client.removeChannel(channel);
+  }
+}

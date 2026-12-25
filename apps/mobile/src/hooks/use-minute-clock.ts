@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { msUntilNextMinute } from '@/features/child/lib/family-time';
+import { msUntilNextMinute } from '@/lib/time/family-time';
 
 /**
  * The current time, changing when the minute changes (not 60 seconds after the screen opened), and

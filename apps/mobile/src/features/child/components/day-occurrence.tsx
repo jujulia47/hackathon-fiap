@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { taskIconName } from '@/components/icons';
 import { TaskCard } from '@/components/ui/task-card';
 import { Text } from '@/components/ui/text';
-import { formatHour } from '@/features/child/lib/family-time';
+import { formatHour } from '@/lib/time/family-time';
 import { messages } from '@/messages/pt-BR';
 import { useTheme } from '@/theme/theme-provider';
 

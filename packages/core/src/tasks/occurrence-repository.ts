@@ -1,4 +1,4 @@
-// Ports for occurrences. Read only for now: the actions come in blocks 3 and 4.
+// Ports for occurrences: the lists, the child's actions on one (block 3) and their Realtime.
 import type { RepositoryResult } from '../errors/repository-errors';
 import type { LocalDate } from './local-date';
 import type { Mark } from './mark';
@@ -74,3 +74,74 @@ export interface ChildDayRepository {
 }
 
 export type ChildDayChannelStatus = 'subscribed' | 'error';
+
+/** A step of the task, as the guided task shows it. Positions start at 0. */
+export interface OccurrenceStep {
+  position: number;
+  text: string;
+}
+
+/** A child's help request: an event, not a status (the occurrence stays in progress). */
+export interface HelpRequest {
+  id: string;
+  occurrenceId: string;
+  /** The step the child was on, if any. */
+  stepPosition: number | null;
+  createdAt: string;
+  /** Set when a guardian attends it. */
+  attendedAt: string | null;
+}
+
+/** One occurrence with what the guided task needs: the steps, the suggested time and the help requests. */
+export interface OccurrenceDetail extends Occurrence {
+  task: {
+    title: string;
+    icon: string;
+    category: TaskCategory;
+    steps: OccurrenceStep[];
+    /** Suggested time; null when the guardians chose no timer. */
+    timerMinutes: number | null;
+  };
+  /** Oldest first. */
+  helpRequests: HelpRequest[];
+}
+
+export interface MarkStepInput {
+  occurrenceId: string;
+  position: number;
+  done: boolean;
+}
+
+export interface RequestHelpInput {
+  occurrenceId: string;
+  /** The step the child is on; null when the task has no steps or all are done. */
+  stepPosition: number | null;
+}
+
+/**
+ * The child's actions on an occurrence (ADR-004: each one a function in the database, which checks
+ * the transition and the actor). Each returns the occurrence as it is after the action.
+ */
+export interface OccurrenceActionsRepository {
+  getOccurrence(occurrenceId: string): RepositoryResult<OccurrenceDetail>;
+  startOccurrence(occurrenceId: string): RepositoryResult<Occurrence>;
+  pauseOccurrence(occurrenceId: string): RepositoryResult<Occurrence>;
+  resumeOccurrence(occurrenceId: string): RepositoryResult<Occurrence>;
+  completeOccurrence(occurrenceId: string): RepositoryResult<Occurrence>;
+  adjustOccurrence(occurrenceId: string): RepositoryResult<Occurrence>;
+  markStep(input: MarkStepInput): RepositoryResult<Occurrence>;
+  requestHelp(input: RequestHelpInput): RepositoryResult<HelpRequest>;
+}
+
+/**
+ * Realtime for one occurrence (ADR-009): its own changes (approval, revision, cancel by the
+ * guardians) and those of its help requests (attended). Like the child's day, it only says that
+ * something changed.
+ */
+export interface OccurrenceLiveRepository {
+  subscribeToOccurrence(
+    occurrenceId: string,
+    onChange: () => void,
+    onStatus?: (status: ChildDayChannelStatus) => void,
+  ): ChildDaySubscription;
+}

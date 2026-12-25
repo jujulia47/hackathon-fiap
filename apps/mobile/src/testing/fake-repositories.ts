@@ -4,11 +4,18 @@ import { jest } from '@jest/globals';
 import {
   fail,
   ok,
+  ruleError,
   type ChildDayChannelStatus,
+  type HelpRequest,
+  type MarkStepInput,
   type MyContext,
+  type Occurrence,
+  type OccurrenceDetail,
   type OccurrenceListItem,
   type OccurrenceRange,
+  type OccurrenceStatus,
   type RepositoryError,
+  type RequestHelpInput,
 } from '@hackathon/core';
 
 import type { Repositories } from '@/lib/repositories/repositories';
@@ -28,6 +35,32 @@ export interface FakeOptions {
   pair?: MyContext | RepositoryError;
   /** What listOccurrences answers: the child's day. */
   day?: OccurrenceListItem[] | RepositoryError;
+  /** The occurrences getOccurrence knows; the actions change them in memory, as the database would. */
+  details?: OccurrenceDetail[];
+}
+
+/**
+ * Luísa's "Preparar a mochila" for the guided task: 3 steps, 2 minutes of suggested time, 15
+ * crystals, with confirmation, at 19h in São Paulo.
+ */
+export function fakeOccurrenceDetail(overrides: Partial<OccurrenceDetail> = {}): OccurrenceDetail {
+  const { task: _task, ...rest } = fakeOccurrence({ id: 'occ-1', scheduledAt: '2026-12-22T22:00:00Z', crystals: 15, needsConfirmation: true });
+  return {
+    ...rest,
+    task: {
+      title: 'Preparar a mochila',
+      icon: 'backpack',
+      category: 'school',
+      steps: [
+        { position: 0, text: 'Separar os cadernos' },
+        { position: 1, text: 'Guardar o estojo' },
+        { position: 2, text: 'Fechar o zíper' },
+      ],
+      timerMinutes: 2,
+    },
+    helpRequests: [],
+    ...overrides,
+  };
 }
 
 /** An occurrence of Luísa's day, 22/12, at 7h in São Paulo unless told otherwise. */
@@ -69,6 +102,76 @@ const answer = <T,>(value: T | RepositoryError) => Promise.resolve(isError(value
  * The Realtime channel of the child's day, in memory: change() delivers a change to the open
  * subscriptions, as Supabase would; open counts the subscriptions not closed yet.
  */
+/**
+ * The child's actions on occurrences, in memory, with the transitions of the database (ADR-004): a
+ * wrong one answers invalid_transition. update() and attendHelp() are what a guardian does elsewhere.
+ */
+function fakeOccurrenceActions(initial: OccurrenceDetail[]) {
+  const details = new Map(initial.map((detail) => [detail.id, JSON.parse(JSON.stringify(detail)) as OccurrenceDetail]));
+  let helpCount = 0;
+
+  // Answers are copies: the store freezes what it receives, and the fake keeps changing its own rows.
+  const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+  const occurrenceOf = (detail: OccurrenceDetail): Occurrence => {
+    const { task: _task, helpRequests: _help, ...occurrence } = copy(detail);
+    return occurrence;
+  };
+  const move = (id: string, from: OccurrenceStatus[], change: (detail: OccurrenceDetail) => void) => {
+    const detail = details.get(id);
+    if (!detail) return answer<Occurrence>(ruleError('not_found'));
+    if (!from.includes(detail.status)) return answer<Occurrence>(ruleError('invalid_transition'));
+    change(detail);
+    detail.version += 1;
+    return answer<Occurrence>(occurrenceOf(detail));
+  };
+
+  return {
+    getOccurrence: jest.fn((id: string) => {
+      const detail = details.get(id);
+      return answer<OccurrenceDetail>(detail ? copy(detail) : ruleError('not_found'));
+    }),
+    startOccurrence: jest.fn((id: string) => move(id, ['todo'], (d) => (d.status = 'in_progress'))),
+    pauseOccurrence: jest.fn((id: string) => move(id, ['in_progress'], (d) => (d.status = 'paused'))),
+    resumeOccurrence: jest.fn((id: string) => move(id, ['paused'], (d) => (d.status = 'in_progress'))),
+    completeOccurrence: jest.fn((id: string) =>
+      move(id, ['in_progress'], (d) => (d.status = d.needsConfirmation ? 'awaiting_confirmation' : 'done')),
+    ),
+    adjustOccurrence: jest.fn((id: string) => move(id, ['in_review'], (d) => (d.status = 'in_progress'))),
+    markStep: jest.fn(({ occurrenceId, position, done }: MarkStepInput) =>
+      move(occurrenceId, ['in_progress', 'paused'], (d) => {
+        const others = d.completedStepPositions.filter((p) => p !== position);
+        d.completedStepPositions = (done ? [...others, position] : others).sort((a, b) => a - b);
+      }),
+    ),
+    requestHelp: jest.fn(({ occurrenceId, stepPosition }: RequestHelpInput) => {
+      const detail = details.get(occurrenceId);
+      if (!detail) return answer<HelpRequest>(ruleError('not_found'));
+      if (detail.status !== 'in_progress') return answer<HelpRequest>(ruleError('invalid_transition'));
+      helpCount += 1;
+      const request: HelpRequest = {
+        id: `help-${helpCount}`,
+        occurrenceId,
+        stepPosition,
+        createdAt: '2026-12-22T13:00:00Z',
+        attendedAt: null,
+      };
+      detail.helpRequests.push(request);
+      return answer<HelpRequest>(copy(request));
+    }),
+    /** A change made elsewhere (a guardian approves, asks a review or cancels). */
+    update: (id: string, change: Partial<OccurrenceDetail>) => {
+      const detail = details.get(id);
+      if (detail) Object.assign(detail, change);
+    },
+    /** A guardian attends the latest help request. */
+    attendHelp: (id: string) => {
+      const request = details.get(id)?.helpRequests.at(-1);
+      if (request) request.attendedAt = '2026-12-22T13:05:00Z';
+    },
+    current: (id: string) => details.get(id),
+  };
+}
+
 function fakeChildDayChannel() {
   type Listener = { onChange: () => void; onStatus?: (status: ChildDayChannelStatus) => void; open: boolean };
   const listeners: Listener[] = [];
@@ -100,6 +203,7 @@ export function fakeRepositories({
   context = FAKE_CHILD_CONTEXT,
   pair = FAKE_CHILD_CONTEXT,
   day = [],
+  details = [],
 }: FakeOptions = {}) {
   const session = {
     userId: jest.fn(() => answer<string | null>(userId)),
@@ -113,10 +217,22 @@ export function fakeRepositories({
     touchDevice: jest.fn(() => answer<void>(undefined)),
   };
   const channel = fakeChildDayChannel();
+  // The open task's channel: the same in-memory channel, by occurrence instead of by child.
+  const occurrenceChannel = fakeChildDayChannel();
+  const { update, attendHelp, current, ...actions } = fakeOccurrenceActions(details);
   const occurrences = {
     listOccurrences: jest.fn((_range: OccurrenceRange) => answer<OccurrenceListItem[]>(day)),
     subscribeToChildDay: channel.subscribeToChildDay,
+    subscribeToOccurrence: occurrenceChannel.subscribeToChildDay,
+    ...actions,
   };
   const repositories = { session, family, devices, tasks: {}, occurrences };
-  return { ...repositories, channel, all: repositories as unknown as Repositories };
+  return {
+    ...repositories,
+    channel,
+    occurrenceChannel,
+    guardian: { update, attendHelp },
+    current,
+    all: repositories as unknown as Repositories,
+  };
 }

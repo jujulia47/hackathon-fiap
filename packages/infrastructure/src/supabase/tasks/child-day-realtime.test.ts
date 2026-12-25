@@ -6,7 +6,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signInAnonymously } from '@hackathon/infrastructure';
 import { SupabaseDeviceRepository } from '../devices/supabase-device-repository';
 import { SupabaseFamilyRepository } from '../family/supabase-family-repository';
-import { birthMonthYearsAgo, cleanup, expectOk, newPhoneClient, signedInClient, trackFamily, trackUser } from '../test-support';
+import {
+  birthMonthYearsAgo,
+  cleanup,
+  expectOk,
+  newPhoneClient,
+  signedInClient,
+  trackFamily,
+  trackUser,
+  warmUpRealtime,
+} from '../test-support';
 import { SupabaseOccurrenceRepository } from './supabase-occurrence-repository';
 import { SupabaseTaskRepository } from './supabase-task-repository';
 
@@ -15,7 +24,7 @@ const WAIT_MS = 10_000;
 // Right after npx supabase db reset the Realtime container is still starting: the first channels
 // take longer to join.
 const JOIN_MS = 30_000;
-const TEST_MS = 60_000;
+const TEST_MS = 90_000;
 // After Luísa hears a change, how long João gets to (wrongly) hear it too.
 const QUIET_MS = 2_000;
 
@@ -67,7 +76,12 @@ beforeAll(async () => {
   joao = expectOk(await family.addChild({ displayName: 'João', birthMonth: birthMonthYearsAgo(10), mode: 'child', avatarColor: 'gold' }));
   tasks = new SupabaseTaskRepository(client);
   guardian = new SupabaseDeviceRepository(client);
-});
+  let warmUps = 0;
+  await warmUpRealtime(client, () =>
+    // Luísa's: a late warm-up change could only add to what she hears, never to João's count.
+    tasks.saveTask({ childId: luisa.id, title: `Aquecer ${++warmUps}`, icon: 'star', category: 'home', daysOfWeek: EVERY_DAY, timeOfDay: '23:00' }),
+  );
+}, 90_000);
 
 afterAll(async () => {
   await Promise.all(subscriptions.map((subscription) => subscription.unsubscribe()));

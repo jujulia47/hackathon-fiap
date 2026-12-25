@@ -147,11 +147,28 @@ export type {
   ChildDayChannelStatus,
   ChildDayRepository,
   ChildDaySubscription,
+  HelpRequest,
+  MarkStepInput,
   Occurrence,
+  OccurrenceActionsRepository,
+  OccurrenceDetail,
   OccurrenceListItem,
+  OccurrenceLiveRepository,
   OccurrenceRange,
   OccurrenceRepository,
+  OccurrenceStep,
+  RequestHelpInput,
 } from './tasks/occurrence-repository';
+export {
+  COMPLETION_MESSAGES,
+  completionMessage,
+  nextStepIndex,
+  pendingStepCount,
+  remainingMinutesToAnnounce,
+  remainingSeconds,
+  type CompletionMessage,
+  type CompletionMessageKey,
+} from './tasks/guided-task';
 export {
   GREETINGS,
   greetingFor,
