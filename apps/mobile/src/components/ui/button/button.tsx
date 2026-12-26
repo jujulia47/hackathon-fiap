@@ -18,16 +18,16 @@ type VariantColors = {
   pressedBackground?: ColorName;
   text: ColorName;
   border?: ColorName;
-  underline?: boolean;
 };
 
 // docs/design-system/components/bundle.css (.ma-btn--*). The pressed background is the spec's hover;
-// variants without a hover color only move down when pressed.
+// variants without a hover color only move down when pressed. Ghost is the loose link ("Ver a semana",
+// "Sair (teste)"): never underlined, as "link solto, sem sublinhado" (docs/design-system/README.md).
 export const BUTTON_COLORS: Record<ButtonVariant, VariantColors> = {
   primary: { background: 'primary', pressedBackground: 'primary-ink', text: 'on-primary' },
   forest: { background: 'forest', text: 'on-forest' },
   secondary: { background: 'surface-card', pressedBackground: 'surface-sunken', text: 'ink', border: 'line-strong' },
-  ghost: { background: 'transparent', pressedBackground: 'surface-sunken', text: 'primary-ink', underline: true },
+  ghost: { background: 'transparent', pressedBackground: 'surface-sunken', text: 'primary-ink' },
   help: { background: 'dusk-surface', text: 'dusk-ink', border: 'dusk' },
   danger: { background: 'surface-card', pressedBackground: 'error-surface', text: 'error', border: 'error' },
 };
@@ -122,7 +122,7 @@ export function Button({
       <View testID="button-content">
         <View style={[row, loading && hidden]}>
           {icon ? <Icon name={icon} size="icon-md" color={colors.text} /> : null}
-          <Text variant="label" color={colors.text} decoration={colors.underline ? 'underline' : undefined}>
+          <Text variant="label" color={colors.text}>
             {children}
           </Text>
         </View>

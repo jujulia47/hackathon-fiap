@@ -24,6 +24,7 @@ export const devMessages = {
   clockOptions: { real: 'Agora de verdade', 8: 'Manhã (8h)', 14: 'Tarde (14h)', 18: 'Fim do dia (18h)', 20: 'Noite (20h)' },
   sections: {
     buttons: 'Button',
+    links: 'TextLink: solto e dentro de frase',
     iconButtons: 'IconButton',
     cards: 'Card',
     badges: 'StatusBadge',
@@ -43,6 +44,9 @@ export const devMessages = {
     approve: 'Aprovar',
     askReview: 'Pedir revisão',
     seeWeek: 'Ver a semana',
+    // A link inside a sentence: the sentence before it, then the link.
+    inlineSentence: 'Quer mudar a cor do app?',
+    inlineLink: 'Abrir as preferências',
     askHelp: 'Pedir ajuda',
     deleteTask: 'Excluir tarefa',
     saving: 'Salvando…',

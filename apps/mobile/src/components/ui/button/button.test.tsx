@@ -96,14 +96,23 @@ describe('Button', () => {
     expect(pressed.backgroundColor).toBe(colors.light['primary-ink']);
   });
 
-  it('ghost is underlined; help never uses the error color', async () => {
+  it('ghost, the loose link, is never underlined, released or pressed; help never uses the error color', async () => {
     await renderWithTheme(
       <>
         <Button variant="ghost">Ver a semana</Button>
+        <Button variant="ghost" testOnly_pressed>
+          Sair (teste)
+        </Button>
         <Button variant="help">Pedir ajuda</Button>
       </>,
     );
-    expect(StyleSheet.flatten(screen.getByText('Ver a semana').props.style).textDecorationLine).toBe('underline');
+    expect(StyleSheet.flatten(screen.getByText('Ver a semana').props.style).textDecorationLine).toBeUndefined();
+    const ghost = screen.getByRole('button', { name: 'Ver a semana' });
+    expect(styleOf(ghost).backgroundColor).toBe('transparent');
+    expect(styleOf(ghost).minHeight).toBe(size['tap-target']);
+    // Pressed: only the background changes (and the 1px move); the text stays without underline.
+    expect(styleOf(screen.getByRole('button', { name: 'Sair (teste)' })).backgroundColor).toBe(colors.light['surface-sunken']);
+    expect(StyleSheet.flatten(screen.getByText('Sair (teste)').props.style).textDecorationLine).toBeUndefined();
     const help = styleOf(screen.getByRole('button', { name: 'Pedir ajuda' }));
     expect(help.backgroundColor).toBe(colors.light['dusk-surface']);
     expect(help.borderColor).not.toBe(colors.light.error);

@@ -34,6 +34,7 @@ import { StatusMark } from '@/components/ui/status-mark';
 import { TabBar } from '@/components/ui/tab-bar';
 import { TaskCard } from '@/components/ui/task-card';
 import { Text } from '@/components/ui/text';
+import { TextLink } from '@/components/ui/text-link';
 import { TextField } from '@/components/ui/text-field';
 import { Toggle } from '@/components/ui/toggle';
 import { devHour, setDevHour } from '@/dev/dev-clock';
@@ -280,6 +281,14 @@ function Catalog({ saved, onChange }: { saved: SavedPreferences; onChange: (save
           <Button size="lg" block>
             {sample.start}
           </Button>
+        </Section>
+
+        <Section title={text.sections.links}>
+          <TextLink>{sample.seeWeek}</TextLink>
+          <TextLink testOnly_pressed>{sample.seeWeek}</TextLink>
+          <Text>
+            {sample.inlineSentence} <TextLink inline>{sample.inlineLink}</TextLink>
+          </Text>
         </Section>
 
         <Section title={text.sections.iconButtons}>

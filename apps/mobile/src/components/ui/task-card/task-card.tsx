@@ -114,7 +114,9 @@ export function TaskCard({
               borderColor: theme.colors[pressed ? 'line-strong' : theme.ambient.line],
             }
           : { backgroundColor: pressed ? theme.colors['surface-sunken'] : 'transparent' }),
-        transform: pressed && framed ? [{ translateY: theme.borderWidth['border-thin'] }] : undefined,
+        // Only when pressed: the key is left out otherwise. Fabric turns an explicit undefined into
+        // null and processTransform(null) throws ("Cannot read property 'forEach' of null").
+        ...(pressed && framed ? { transform: [{ translateY: theme.borderWidth['border-thin'] }] } : {}),
       })}
     >
       <CategorySquare category={category} icon={icon} />

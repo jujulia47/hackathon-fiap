@@ -15,6 +15,7 @@ import {
   fakeRepositories,
   type FakeOptions,
 } from '@/testing/fake-repositories';
+import { fabricStyleProblems } from '@/testing/fabric-styles';
 import { freezeClock } from '@/testing/freeze-clock';
 import { renderApp } from '@/testing/render-app';
 import { testPreferences } from '@/testing/render-with-theme';
@@ -225,6 +226,29 @@ describe('Meu dia', () => {
     await fireEvent.press(screen.getByRole('button', { name: text.seeRestOfDay }));
     expect(screen.getByTestId('day-line')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: text.hideRestOfDay })).toBeOnTheScreen();
+  });
+
+  // B3-9b: a transform (or another processed style key) left as undefined crashes Fabric on Android.
+  it('no style Fabric refuses: the "Agora" card, the ring and the list in every status, released and pressed', async () => {
+    const day = [
+      fakeOccurrence({ id: 'a', status: 'done' }),
+      fakeOccurrence({ id: 'b', status: 'awaiting_confirmation', needsConfirmation: true }),
+      fakeOccurrence({ id: 'c', status: 'canceled' }),
+      fakeOccurrence({ id: 'd', status: 'not_done' }),
+      fakeOccurrence({ id: 'e', status: 'in_progress', scheduledAt: '2026-12-22T15:30:00Z' }),
+      fakeOccurrence({ id: 'f', status: 'in_review', scheduledAt: '2026-12-22T19:00:00Z' }),
+      BACKPACK,
+    ];
+    await openMyDay({ day });
+    await screen.findByTestId('now-card');
+    expect(fabricStyleProblems(screen.container)).toEqual([]);
+  });
+
+  it('no style Fabric refuses in simple mode, with the rest of the day open', async () => {
+    await openMyDay({ day: [BED, BACKPACK] }, { simpleMode: true });
+    await screen.findByTestId('now-card');
+    await fireEvent.press(screen.getByRole('button', { name: text.seeRestOfDay }));
+    expect(fabricStyleProblems(screen.container)).toEqual([]);
   });
 
   it('high contrast: the neutral page, the cards with the line', async () => {

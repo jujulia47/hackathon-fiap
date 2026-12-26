@@ -11,6 +11,7 @@ import TaskRoute from '@/app/(child)/task/[id]';
 import { errorMessage } from '@/lib/errors/error-message';
 import { messages } from '@/messages/pt-BR';
 import { FAKE_CHILD_CONTEXT, fakeOccurrenceDetail, fakeRepositories } from '@/testing/fake-repositories';
+import { fabricStyleProblems } from '@/testing/fabric-styles';
 import { freezeClock } from '@/testing/freeze-clock';
 import { renderApp } from '@/testing/render-app';
 
@@ -321,6 +322,15 @@ describe('focus mode', () => {
     expect(screen.queryByText(text.helpRequested)).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(useKeepAwake).toHaveBeenCalled();
+  });
+
+  // B3-9b: a transform (or another processed style key) left as undefined crashes Fabric on Android.
+  it('no style Fabric refuses: the guided task in progress, then the focus mode, released and pressed', async () => {
+    await openTask({ status: 'in_progress', completedStepPositions: [0] });
+    expect(fabricStyleProblems(screen.container)).toEqual([]);
+    await fireEvent.press(button(text.focus));
+    expect(screen.getByTestId('focus-mode')).toBeOnTheScreen();
+    expect(fabricStyleProblems(screen.container)).toEqual([]);
   });
 
   it('"Parar" pauses the task and leaves the focus mode', async () => {

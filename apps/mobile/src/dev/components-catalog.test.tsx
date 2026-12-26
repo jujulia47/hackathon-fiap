@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ComponentsCatalog } from '@/dev/components-catalog';
 import { devMessages } from '@/messages/dev.pt-BR';
+import { fabricStyleProblems } from '@/testing/fabric-styles';
 
 /** Explicit time zone and "now", so the auto theme never depends on the machine's zone or clock. */
 const SAO_PAULO = 'America/Sao_Paulo';
@@ -15,14 +16,18 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+async function renderCatalog() {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  await render(
+    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+      <ComponentsCatalog timeZone={SAO_PAULO} now={AFTERNOON_IN_SAO_PAULO} />
+    </SafeAreaProvider>,
+  );
+}
+
 describe('ComponentsCatalog', () => {
   it('shows every section and switches theme and text size', async () => {
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
-    await render(
-      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
-        <ComponentsCatalog timeZone={SAO_PAULO} now={AFTERNOON_IN_SAO_PAULO} />
-      </SafeAreaProvider>,
-    );
+    await renderCatalog();
     for (const title of Object.values(devMessages.sections)) {
       expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
     }
@@ -33,5 +38,14 @@ describe('ComponentsCatalog', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: devMessages.fontScaleLevel(4) }));
     expect(StyleSheet.flatten(screen.getByRole('header', { name: devMessages.catalogTitle }).props.style).fontSize).toBe(60);
+  });
+
+  // B3-9b: the TaskCard had transform: undefined when released; Fabric (Android, new architecture)
+  // turned it into null and processTransform threw. Every Pressable is read released and pressed.
+  it('renders no style Fabric refuses: every TaskCard state, StatusMark, ProgressRing, TabBar, CategorySquare, Button', async () => {
+    await renderCatalog();
+    expect(screen.getAllByTestId('status-mark', { includeHiddenElements: true }).length).toBeGreaterThanOrEqual(6);
+    expect(screen.getAllByTestId('progress-ring', { includeHiddenElements: true }).length).toBeGreaterThanOrEqual(3);
+    expect(fabricStyleProblems(screen.container)).toEqual([]);
   });
 });
