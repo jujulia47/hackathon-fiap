@@ -494,15 +494,9 @@ describe('anonymous users', () => {
   });
 
   // The guardian actions on an occurrence find it first: without a profile there is none to find.
-  it('approve_occurrences: each id comes back as an error, nothing found', async () => {
-    const { data, error } = await call<{ result: string; error_code: string }[]>(anonymous.client, 'approve_occurrences', {
-      occurrence_ids: [NO_ID],
-    });
-    expectNoError(error);
-    expect(data).toEqual([expect.objectContaining({ result: 'error', error_code: 'not_found' })]);
-  });
-
+  // approve_occurrences refuses the whole call, as the others (require_guardian, since B4-1).
   it.each([
+    ['approve_occurrences', { occurrence_ids: [NO_ID] }],
     ['approve_occurrence', { occurrence_id: NO_ID }],
     ['request_revision', { occurrence_id: NO_ID, note: 'x' }],
     ['correct_occurrence', { occurrence_id: NO_ID, reason: 'x' }],

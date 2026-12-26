@@ -1,8 +1,11 @@
 import {
   ok,
+  type BatchApprovalItem,
   type ChildDayChannelStatus,
   type ChildDayRepository,
   type ChildDaySubscription,
+  type ConfirmationItem,
+  type ConfirmationRepository,
   type HelpRequest,
   type MarkStepInput,
   type Occurrence,
@@ -14,16 +17,22 @@ import {
   type OccurrenceRepository,
   type RepositoryResult,
   type RequestHelpInput,
+  type RequestRevisionInput,
 } from '@hackathon/core';
 import type { DatabaseClient } from '../client';
 import { requireFound, runQuery } from '../errors';
 import {
+  CONFIRMATION_COLUMNS,
   OCCURRENCE_DETAIL_COLUMNS,
   OCCURRENCE_LIST_COLUMNS,
+  toBatchApprovalItem,
+  toConfirmationItem,
   toHelpRequest,
   toOccurrence,
   toOccurrenceDetail,
   toOccurrenceListItem,
+  type BatchApprovalRow,
+  type ConfirmationRow,
   type OccurrenceDetailRow,
   type OccurrenceListRow,
   type OccurrenceRow,
@@ -43,7 +52,12 @@ function reportStatus(onStatus: ChannelStatusListener) {
 }
 
 export class SupabaseOccurrenceRepository
-  implements OccurrenceRepository, ChildDayRepository, OccurrenceActionsRepository, OccurrenceLiveRepository
+  implements
+    OccurrenceRepository,
+    ChildDayRepository,
+    OccurrenceActionsRepository,
+    OccurrenceLiveRepository,
+    ConfirmationRepository
 {
   constructor(private readonly client: DatabaseClient) {}
 
@@ -156,6 +170,37 @@ export class SupabaseOccurrenceRepository
       )
       .subscribe(reportStatus(onStatus));
     return this.closer(channel);
+  }
+
+  // The confirmation queue (B4-1) -------------------------------------------------------------
+
+  /** The RLS gives a guardian the family's occurrences; only those awaiting confirmation, oldest first. */
+  listAwaitingConfirmation(): RepositoryResult<ConfirmationItem[]> {
+    return runQuery(
+      () =>
+        this.client
+          .from('occurrences')
+          .select(CONFIRMATION_COLUMNS)
+          .eq('status', 'awaiting_confirmation')
+          .order('awaiting_confirmation_since')
+          .overrideTypes<ConfirmationRow[], { merge: false }>(),
+      (rows) => rows.map(toConfirmationItem),
+    );
+  }
+
+  approveOccurrence(occurrenceId: string): RepositoryResult<Occurrence> {
+    return this.act(() => this.client.rpc('approve_occurrence', { occurrence_id: occurrenceId }));
+  }
+
+  approveOccurrences(occurrenceIds: string[]): RepositoryResult<BatchApprovalItem[]> {
+    return runQuery(
+      () => this.client.rpc('approve_occurrences', { occurrence_ids: occurrenceIds }),
+      (rows: BatchApprovalRow[]) => rows.map(toBatchApprovalItem),
+    );
+  }
+
+  requestRevision({ occurrenceId, note }: RequestRevisionInput): RepositoryResult<Occurrence> {
+    return this.act(() => this.client.rpc('request_revision', { occurrence_id: occurrenceId, note }));
   }
 
   /** An action's function returns the occurrence's row (without the computed mark). */

@@ -371,6 +371,75 @@ describe('batch approval', () => {
   });
 });
 
+describe('batch approval, for the confirmation queue (B4-1)', () => {
+  type Row = {
+    occurrence_id: string;
+    result: string;
+    error_code: string | null;
+    detail: { approved_by: string | null; approved_by_name: string | null; approved_at: string } | null;
+  };
+
+  it('one already approved by another guardian comes back with who approved it and when', async () => {
+    const mine = await occurrenceFor(family.marina, { needsConfirmation: true, crystals: 5 });
+    const brunos = await occurrenceFor(family.marina, { needsConfirmation: true, crystals: 5 });
+    for (const id of [mine, brunos]) await startAndComplete(clients.marina, id);
+    const approvedByBruno = await act(clients.bruno, 'approve_occurrence', { occurrence_id: brunos });
+
+    const rows = await act<Row[]>(clients.ana, 'approve_occurrences', { occurrence_ids: [mine, brunos] });
+    expect(rows.map(({ occurrence_id, result }) => ({ occurrence_id, result }))).toEqual([
+      { occurrence_id: mine, result: 'approved' },
+      { occurrence_id: brunos, result: 'already_approved' },
+    ]);
+    expect(rows[1]?.detail).toMatchObject({
+      approved_by: family.bruno.profileId,
+      approved_by_name: names.get(family.bruno.profileId),
+    });
+    expect(Date.parse(rows[1]?.detail?.approved_at ?? '')).toBe(Date.parse(approvedByBruno.approved_at ?? ''));
+
+    // Each approval in the batch is in the audit log, by the guardian who did it.
+    const audit = await admin.from('audit_log').select('actor_id').eq('entity_id', mine).eq('action', 'approve');
+    expect(audit.data).toEqual([{ actor_id: family.ana.profileId }]);
+  });
+
+  it('a repeated batch (and an id twice in one) never credits twice', async () => {
+    const id = await occurrenceFor(family.joao, { needsConfirmation: true, crystals: 7 });
+    await startAndComplete(clients.joao, id);
+    const before = await balanceOf(family.joao.profileId);
+
+    const first = await act<Row[]>(clients.ana, 'approve_occurrences', { occurrence_ids: [id, id] });
+    expect(first.map((row) => row.result)).toEqual(['approved']);
+    const again = await act<Row[]>(clients.bruno, 'approve_occurrences', { occurrence_ids: [id] });
+    expect(again.map((row) => row.result)).toEqual(['already_approved']);
+    expect(again[0]?.detail?.approved_by).toBe(family.ana.profileId);
+
+    expect((await ledgerOf(id)).filter((entry) => entry.kind === 'credit')).toEqual([
+      { amount: 7, kind: 'credit', occurrence_cycle: 0 },
+    ]);
+    expect(await balanceOf(family.joao.profileId)).toBe(before + 7);
+  });
+
+  it('a child cannot call it: not_allowed_for_actor for the whole call, nothing approved', async () => {
+    const id = await occurrenceFor(family.bia, { needsConfirmation: true });
+    await startAndComplete(clients.bia, id);
+    expectRuleError((await call(clients.bia, 'approve_occurrences', { occurrence_ids: [id] })).error, 'not_allowed_for_actor');
+    const stored = await admin.from('occurrences').select('status').eq('id', id).single();
+    expect(stored.data?.status).toBe('awaiting_confirmation');
+  });
+
+  it('a family neither sees nor approves the queue of another', async () => {
+    const id = await occurrenceFor(family.pedro, { needsConfirmation: true });
+    await startAndComplete(clients.pedro, id);
+    const otherGuardian = await signIn(other.guardian.email);
+
+    const seen = await otherGuardian.from('occurrences').select('id').eq('status', 'awaiting_confirmation').eq('id', id);
+    expect(seen.data).toEqual([]);
+    const rows = await act<Row[]>(otherGuardian, 'approve_occurrences', { occurrence_ids: [id] });
+    expect(rows).toEqual([{ occurrence_id: id, result: 'error', error_code: 'not_found', detail: null }]);
+    const stored = await admin.from('occurrences').select('status').eq('id', id).single();
+    expect(stored.data?.status).toBe('awaiting_confirmation');
+  });
+});
+
 describe('system_approve_due', () => {
   it('approves only what waited 24h or more, as the system, with the auto_approved alert', async () => {
     const awaiting = (hours: number) => ({

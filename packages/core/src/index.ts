@@ -159,6 +159,21 @@ export type {
   OccurrenceStep,
   RequestHelpInput,
 } from './tasks/occurrence-repository';
+export type {
+  BatchApprovalItem,
+  ConfirmationItem,
+  ConfirmationRepository,
+  RequestRevisionInput,
+} from './tasks/confirmation-repository';
+export {
+  approveConfirmation,
+  approveConfirmations,
+  groupConfirmationsByChild,
+  requestConfirmationRevision,
+  summarizeBatchApproval,
+  type BatchApprovalSummary,
+  type ConfirmationGroup,
+} from './tasks/confirmations';
 export {
   COMPLETION_MESSAGES,
   completionMessage,
