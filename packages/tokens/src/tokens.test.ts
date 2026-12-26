@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { AVATAR_COLORS, DAY_PERIODS, FONT_SCALE_LEVELS, THEMES } from '@hackathon/core';
+import { AVATAR_COLORS, DAY_PERIODS, FONT_SCALE_LEVELS, TASK_CATEGORIES, THEMES } from '@hackathon/core';
 import {
   borderWidth,
   colors,
@@ -202,13 +202,75 @@ describe('parity with the preferences of the core', () => {
     expect(Object.keys(fontScale).map(Number)).toEqual([...FONT_SCALE_LEVELS]);
   });
 
-  it('has a period-<period> and period-<period>-ink color per period of the core, in every theme', () => {
-    for (const theme of themeIds) {
-      for (const period of DAY_PERIODS) {
-        expect(colors[theme]).toHaveProperty(`period-${period}`);
-        expect(colors[theme]).toHaveProperty(`period-${period}-ink`);
-      }
+});
+
+const PERIOD_PARTS = ['page', 'line', 'accent', 'band', 'band-ink'] as const;
+
+describe('period ambient (colored layer, 26/12/2026)', () => {
+  it('has page, line, accent, band and band-ink per period of the core, and none of the old period-* tokens', () => {
+    const periodNames = Object.keys(colors.light).filter((name) => name.startsWith('period-')).sort();
+    expect(periodNames).toEqual(DAY_PERIODS.flatMap((period) => PERIOD_PARTS.map((part) => `period-${period}-${part}`)).sort());
+  });
+
+  // AA (4.5:1) in light and dark, AAA (7:1) in the high contrast themes.
+  it.each(themeIds)('band-ink on band, accent on page (3:1) and ink, ink-muted on page in %s', (id) => {
+    const minimum = isHighContrast(id) ? 7 : 4.5;
+    const theme = colors[id] as Record<string, string>;
+    for (const period of DAY_PERIODS) {
+      const token = (part: string) => theme[`period-${period}-${part}`] ?? '';
+      expect(contrast(token('band-ink'), token('band')), `${id}/${period} band`).toBeGreaterThanOrEqual(minimum);
+      // The accent is the 2px border of the "Agora" card: a component edge (WCAG 1.4.11).
+      expect(contrast(token('accent'), token('page')), `${id}/${period} accent`).toBeGreaterThanOrEqual(3);
+      expect(contrast(theme.ink ?? '', token('page')), `${id}/${period} ink`).toBeGreaterThanOrEqual(minimum);
+      expect(contrast(theme['ink-muted'] ?? '', token('page')), `${id}/${period} ink-muted`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('the dark theme has one ambient for the four periods', () => {
+    for (const part of PERIOD_PARTS) {
+      const values = new Set(DAY_PERIODS.map((period) => (colors.dark as Record<string, string>)[`period-${period}-${part}`]));
+      expect(values.size, part).toBe(1);
+    }
+  });
+
+  it.each(themeIds.filter(isHighContrast))('in %s the period has no tone: the neutral tokens', (id) => {
+    const theme = colors[id] as Record<string, string>;
+    for (const period of DAY_PERIODS) {
+      expect(theme[`period-${period}-page`]).toBe(theme['surface-page']);
+      expect(theme[`period-${period}-line`]).toBe(theme.line);
+      expect(theme[`period-${period}-accent`]).toBe(theme.focus);
+      expect(theme[`period-${period}-band`]).toBe(theme['surface-sunken']);
+      expect(theme[`period-${period}-band-ink`]).toBe(theme.ink);
+    }
+  });
+});
+
+describe('category colors', () => {
+  it('has category-<key>-surface and -ink per category of the core', () => {
+    const names = Object.keys(colors.light).filter((name) => name.startsWith('category-')).sort();
+    expect(names).toEqual(TASK_CATEGORIES.flatMap((key) => [`category-${key}-ink`, `category-${key}-surface`]).sort());
+  });
+
+  it.each(themeIds)('the ink on the surface meets the target contrast in %s', (id) => {
+    const minimum = isHighContrast(id) ? 7 : 4.5;
+    const theme = colors[id] as Record<string, string>;
+    for (const key of TASK_CATEGORIES) {
+      const ratio = contrast(theme[`category-${key}-ink`] ?? '', theme[`category-${key}-surface`] ?? '');
+      expect(ratio, `${id}/${key}`).toBeGreaterThanOrEqual(minimum);
+    }
+  });
+
+  it.each(themeIds.filter(isHighContrast))('in %s the square is a card with the line edge', (id) => {
+    const theme = colors[id] as Record<string, string>;
+    for (const key of TASK_CATEGORIES) {
+      expect(theme[`category-${key}-surface`]).toBe(theme['surface-card']);
+      expect(theme[`category-${key}-ink`]).toBe(theme.ink);
+    }
+    expect(themedBorderWidth[id]['surface-edge']).toBe(borderWidth['border-thin']);
+  });
+
+  it('cards are white in the light theme', () => {
+    expect(colors.light['surface-card']).toBe('#ffffff');
   });
 });
 

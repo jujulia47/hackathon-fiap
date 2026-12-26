@@ -46,6 +46,19 @@ Tamanhos: `icon-sm` (16px) em selos e meias pegadas, `icon-md` (24px) na interfa
 | `ouvir.svg` | Ouvir |
 | `calendario.svg` | Calendário |
 
+## Períodos do dia (camada colorida, 26/12/2026)
+
+| Arquivo | Uso |
+|---|---|
+| `periodo-manha.svg` | Manhã: sol acima do horizonte |
+| `periodo-tarde.svg` | Tarde: sol a pino |
+| `periodo-fim-do-dia.svg` | Fim do dia: sol no horizonte |
+| `periodo-noite.svg` | Noite: lua com estrela |
+
+## Menu inferior
+
+Hoje usa `casa.svg`, Mapa usa `mapa.svg`, Diário usa `diario.svg` (livro aberto) e Loja usa `presente.svg` (presente). A `loja.svg` (sacola) continua no conjunto.
+
 ## Áreas e avisos
 
 | Arquivo | Uso |

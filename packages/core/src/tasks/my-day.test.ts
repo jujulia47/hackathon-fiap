@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { greetingFor, groupByPeriod, isPastTime, pickNowOccurrence, type DayOccurrence } from './my-day';
+import { dayProgress, greetingFor, groupByPeriod, isPastTime, pickNowOccurrence, type DayOccurrence } from './my-day';
 import type { OccurrenceStatus } from './occurrence-status';
 
 const SAO_PAULO = 'America/Sao_Paulo';
@@ -104,5 +104,30 @@ describe('greetingFor', () => {
     expect(greetingFor('afternoon')).toBe('good_afternoon');
     expect(greetingFor('evening')).toBe('good_afternoon');
     expect(greetingFor('night')).toBe('good_night');
+  });
+});
+
+describe('dayProgress', () => {
+  it('counts done and awaiting confirmation as done, out of everything but canceled', () => {
+    const day = [
+      at('a', '07:00', 'done'),
+      at('b', '08:00', 'awaiting_confirmation'),
+      at('c', '09:00', 'todo'),
+      at('d', '10:00', 'in_progress'),
+      at('e', '11:00', 'not_done'),
+      at('f', '12:00', 'in_review'),
+      at('g', '13:00', 'canceled'),
+      at('h', '14:00', 'paused'),
+    ];
+    expect(dayProgress(day)).toEqual({ done: 2, total: 7 });
+  });
+
+  it('an empty day, or only canceled ones, is 0 of 0', () => {
+    expect(dayProgress([])).toEqual({ done: 0, total: 0 });
+    expect(dayProgress([at('x', '07:00', 'canceled')])).toEqual({ done: 0, total: 0 });
+  });
+
+  it('everything done is total of total', () => {
+    expect(dayProgress([at('a', '07:00', 'done'), at('b', '19:00', 'awaiting_confirmation')])).toEqual({ done: 2, total: 2 });
   });
 });

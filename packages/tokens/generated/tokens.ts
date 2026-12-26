@@ -24,14 +24,36 @@ export type ColorName =
   | 'error'
   | 'on-error'
   | 'focus'
-  | 'period-morning'
-  | 'period-morning-ink'
-  | 'period-afternoon'
-  | 'period-afternoon-ink'
-  | 'period-evening'
-  | 'period-evening-ink'
-  | 'period-night'
-  | 'period-night-ink'
+  | 'period-morning-page'
+  | 'period-morning-line'
+  | 'period-morning-accent'
+  | 'period-morning-band'
+  | 'period-morning-band-ink'
+  | 'period-afternoon-page'
+  | 'period-afternoon-line'
+  | 'period-afternoon-accent'
+  | 'period-afternoon-band'
+  | 'period-afternoon-band-ink'
+  | 'period-evening-page'
+  | 'period-evening-line'
+  | 'period-evening-accent'
+  | 'period-evening-band'
+  | 'period-evening-band-ink'
+  | 'period-night-page'
+  | 'period-night-line'
+  | 'period-night-accent'
+  | 'period-night-band'
+  | 'period-night-band-ink'
+  | 'category-home-surface'
+  | 'category-home-ink'
+  | 'category-school-surface'
+  | 'category-school-ink'
+  | 'category-self_care-surface'
+  | 'category-self_care-ink'
+  | 'category-family-surface'
+  | 'category-family-ink'
+  | 'category-leisure-surface'
+  | 'category-leisure-ink'
   | 'dusk-ink'
   | 'forest-surface'
   | 'gold-surface'
@@ -59,7 +81,7 @@ export type ColorName =
 export const colors: Record<ThemeId, Record<ColorName, string>> = {
   'light': {
     'surface-page': '#f6eedc',
-    'surface-card': '#fff9ec',
+    'surface-card': '#ffffff',
     'surface-sunken': '#efe3c8',
     'ink': '#3b2a1a',
     'ink-muted': '#6b5640',
@@ -77,14 +99,36 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'error': '#9b2c1f',
     'on-error': '#ffffff',
     'focus': '#1f5e8c',
-    'period-morning': '#f7e3b5',
-    'period-morning-ink': '#4a3510',
-    'period-afternoon': '#f2c38b',
-    'period-afternoon-ink': '#4a2e0c',
-    'period-evening': '#d9826a',
-    'period-evening-ink': '#2e120a',
-    'period-night': '#2b2a4a',
-    'period-night-ink': '#f3e9d2',
+    'period-morning-page': '#f3f9ff',
+    'period-morning-line': '#d6e8f7',
+    'period-morning-accent': '#3f8fd0',
+    'period-morning-band': '#e3f2ff',
+    'period-morning-band-ink': '#1d5f8f',
+    'period-afternoon-page': '#fff8e0',
+    'period-afternoon-line': '#f0dc9c',
+    'period-afternoon-accent': '#b8820f',
+    'period-afternoon-band': '#fff0bf',
+    'period-afternoon-band-ink': '#6e4a05',
+    'period-evening-page': '#fff1ef',
+    'period-evening-line': '#f4cfc9',
+    'period-evening-accent': '#e0674d',
+    'period-evening-band': '#ffe1da',
+    'period-evening-band-ink': '#8f3420',
+    'period-night-page': '#f4f2ff',
+    'period-night-line': '#dcd8f5',
+    'period-night-accent': '#6a5fd0',
+    'period-night-band': '#ebe8ff',
+    'period-night-band-ink': '#3f3596',
+    'category-home-surface': '#e3f4e8',
+    'category-home-ink': '#2f7a4f',
+    'category-school-surface': '#e4ecff',
+    'category-school-ink': '#3559b5',
+    'category-self_care-surface': '#f1e7fb',
+    'category-self_care-ink': '#7a4fb0',
+    'category-family-surface': '#fde7e3',
+    'category-family-ink': '#b5452f',
+    'category-leisure-surface': '#fff3cc',
+    'category-leisure-ink': '#8a6200',
     'dusk-ink': '#2c3d78',
     'forest-surface': '#e3efe6',
     'gold-surface': '#f7ecd2',
@@ -129,14 +173,36 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'error': '#ff9a88',
     'on-error': '#1a1420',
     'focus': '#9cc8f2',
-    'period-morning': '#2b3460',
-    'period-morning-ink': '#f3e9d2',
-    'period-afternoon': '#3a3468',
-    'period-afternoon-ink': '#f3e9d2',
-    'period-evening': '#452c55',
-    'period-evening-ink': '#f3e9d2',
-    'period-night': '#121a3a',
-    'period-night-ink': '#f6ecd9',
+    'period-morning-page': '#151b30',
+    'period-morning-line': '#38416c',
+    'period-morning-accent': '#9c8cf0',
+    'period-morning-band': '#2b2a5e',
+    'period-morning-band-ink': '#ddd6ff',
+    'period-afternoon-page': '#151b30',
+    'period-afternoon-line': '#38416c',
+    'period-afternoon-accent': '#9c8cf0',
+    'period-afternoon-band': '#2b2a5e',
+    'period-afternoon-band-ink': '#ddd6ff',
+    'period-evening-page': '#151b30',
+    'period-evening-line': '#38416c',
+    'period-evening-accent': '#9c8cf0',
+    'period-evening-band': '#2b2a5e',
+    'period-evening-band-ink': '#ddd6ff',
+    'period-night-page': '#151b30',
+    'period-night-line': '#38416c',
+    'period-night-accent': '#9c8cf0',
+    'period-night-band': '#2b2a5e',
+    'period-night-band-ink': '#ddd6ff',
+    'category-home-surface': '#1f3d33',
+    'category-home-ink': '#8fe0b5',
+    'category-school-surface': '#25305e',
+    'category-school-ink': '#b9c8ff',
+    'category-self_care-surface': '#3a2f5c',
+    'category-self_care-ink': '#d6b8ff',
+    'category-family-surface': '#3d2626',
+    'category-family-ink': '#ffb3a3',
+    'category-leisure-surface': '#3a3320',
+    'category-leisure-ink': '#ffd27a',
     'dusk-ink': '#b9c8ff',
     'forest-surface': '#1e3a33',
     'gold-surface': '#3a3320',
@@ -181,14 +247,36 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'error': '#8a1a0e',
     'on-error': '#ffffff',
     'focus': '#003f8a',
-    'period-morning': '#ffffff',
-    'period-morning-ink': '#000000',
-    'period-afternoon': '#ffffff',
-    'period-afternoon-ink': '#000000',
-    'period-evening': '#ffffff',
-    'period-evening-ink': '#000000',
-    'period-night': '#ffffff',
-    'period-night-ink': '#000000',
+    'period-morning-page': '#ffffff',
+    'period-morning-line': '#000000',
+    'period-morning-accent': '#003f8a',
+    'period-morning-band': '#f2f2f2',
+    'period-morning-band-ink': '#000000',
+    'period-afternoon-page': '#ffffff',
+    'period-afternoon-line': '#000000',
+    'period-afternoon-accent': '#003f8a',
+    'period-afternoon-band': '#f2f2f2',
+    'period-afternoon-band-ink': '#000000',
+    'period-evening-page': '#ffffff',
+    'period-evening-line': '#000000',
+    'period-evening-accent': '#003f8a',
+    'period-evening-band': '#f2f2f2',
+    'period-evening-band-ink': '#000000',
+    'period-night-page': '#ffffff',
+    'period-night-line': '#000000',
+    'period-night-accent': '#003f8a',
+    'period-night-band': '#f2f2f2',
+    'period-night-band-ink': '#000000',
+    'category-home-surface': '#ffffff',
+    'category-home-ink': '#000000',
+    'category-school-surface': '#ffffff',
+    'category-school-ink': '#000000',
+    'category-self_care-surface': '#ffffff',
+    'category-self_care-ink': '#000000',
+    'category-family-surface': '#ffffff',
+    'category-family-ink': '#000000',
+    'category-leisure-surface': '#ffffff',
+    'category-leisure-ink': '#000000',
     'dusk-ink': '#1c2a5c',
     'forest-surface': '#ffffff',
     'gold-surface': '#ffffff',
@@ -233,14 +321,36 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'error': '#ff9a88',
     'on-error': '#000000',
     'focus': '#9ccbff',
-    'period-morning': '#000000',
-    'period-morning-ink': '#ffffff',
-    'period-afternoon': '#000000',
-    'period-afternoon-ink': '#ffffff',
-    'period-evening': '#000000',
-    'period-evening-ink': '#ffffff',
-    'period-night': '#000000',
-    'period-night-ink': '#ffffff',
+    'period-morning-page': '#000000',
+    'period-morning-line': '#ffffff',
+    'period-morning-accent': '#9ccbff',
+    'period-morning-band': '#1a1a1a',
+    'period-morning-band-ink': '#ffffff',
+    'period-afternoon-page': '#000000',
+    'period-afternoon-line': '#ffffff',
+    'period-afternoon-accent': '#9ccbff',
+    'period-afternoon-band': '#1a1a1a',
+    'period-afternoon-band-ink': '#ffffff',
+    'period-evening-page': '#000000',
+    'period-evening-line': '#ffffff',
+    'period-evening-accent': '#9ccbff',
+    'period-evening-band': '#1a1a1a',
+    'period-evening-band-ink': '#ffffff',
+    'period-night-page': '#000000',
+    'period-night-line': '#ffffff',
+    'period-night-accent': '#9ccbff',
+    'period-night-band': '#1a1a1a',
+    'period-night-band-ink': '#ffffff',
+    'category-home-surface': '#0e0c0a',
+    'category-home-ink': '#ffffff',
+    'category-school-surface': '#0e0c0a',
+    'category-school-ink': '#ffffff',
+    'category-self_care-surface': '#0e0c0a',
+    'category-self_care-ink': '#ffffff',
+    'category-family-surface': '#0e0c0a',
+    'category-family-ink': '#ffffff',
+    'category-leisure-surface': '#0e0c0a',
+    'category-leisure-ink': '#ffffff',
     'dusk-ink': '#c9d5ff',
     'forest-surface': '#000000',
     'gold-surface': '#000000',
@@ -294,6 +404,8 @@ export const size = {
   'icon-sm': 16,
   'icon-md': 24,
   'icon-lg': 40,
+  'status-mark': 30,
+  'progress-ring': 72,
   'avatar-lg': 64,
   'state-art': 96,
   'content-narrow': 448,

@@ -170,12 +170,14 @@ export {
   type CompletionMessageKey,
 } from './tasks/guided-task';
 export {
+  dayProgress,
   GREETINGS,
   greetingFor,
   groupByPeriod,
   isPastTime,
   pickNowOccurrence,
   type DayOccurrence,
+  type DayProgress,
   type Greeting,
   type PeriodGroup,
 } from './tasks/my-day';

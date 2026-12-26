@@ -66,11 +66,121 @@ O banner do Meu dia é uma paisagem em camadas que acompanha o horário: céu em
 | Fim do dia | coral → rosa | ameixa, sol grande no horizonte, pássaros |
 | Noite | azul-marinho → índigo | lua, estrelas, cabana iluminada; o app todo no tema Noite |
 
-De dia o fundo da tela ganha um tom leve do período. `period-*` e `period-*-ink` são as cores de faixas e selos de período fora do banner. Regras:
+O fundo da tela, os cartões e as faixas seguem o **ambiente do período** (veja "Camada colorida (26/12/2026)"). Os antigos `period-*` e `period-*-ink`, que pintavam a tela inteira num tom forte, saíram. Regras:
 
 - Sol, lua, estrelas e pássaros ficam **abaixo da área do texto**: nada de ilustração atrás da saudação.
 - Nos temas de alto contraste o período não muda a cor: só a ilustração troca.
 - No modo adolescente a paisagem vem sem árvores nem pássaros, com curvas de nível (o atlas).
+
+## Camada colorida (26/12/2026)
+
+Direção aprovada num canvas de design em 26/12/2026. Vale para o app da criança e do adolescente; a web dos pais ganha só as cores de categoria.
+
+### Fundo claro e cartões brancos
+
+- A página das telas da criança é o `period-<período>-page` do período atual: um tom bem claro, nunca a tela inteira colorida.
+- Os cartões ficam em `surface-card`, que passou a ser **branco no tema claro** (`#ffffff`), com borda `border-thin` em `period-<período>-line`. Sem sombras.
+- Itens de uma lista ficam num cartão só, separados por divisor (`Divider`); nunca caixa dentro de caixa.
+
+### Cores por categoria
+
+Cada categoria de tarefa tem um quadrado com o ícone da tarefa: `category-<key>-surface` de fundo e `category-<key>-ink` no ícone. As chaves são as do core (`home`, `school`, `self_care`, `family`, `leisure`).
+
+| Categoria | Claro (surface / ink) | Noite (surface / ink) | Contraste claro | Contraste Noite |
+|---|---|---|---|---|
+| Casa (`home`) | `#e3f4e8` / `#2f7a4f` | `#1f3d33` / `#8fe0b5` | 4,57:1 | 7,61:1 |
+| Escola (`school`) | `#e4ecff` / `#3559b5` | `#25305e` / `#b9c8ff` | 5,46:1 | 7,68:1 |
+| Cuidado pessoal (`self_care`) | `#f1e7fb` / `#7a4fb0` | `#3a2f5c` / `#d6b8ff` | 4,92:1 | 6,98:1 |
+| Família (`family`) | `#fde7e3` / `#b5452f` | `#3d2626` / `#ffb3a3` | 4,59:1 | 8,13:1 |
+| Lazer (`leisure`) | `#fff3cc` / `#8a6200` | `#3a3320` / `#ffd27a` | 4,95:1 | 8,81:1 |
+
+- **Alto contraste:** surface = `surface-card`, ink = `ink`, e o quadrado ganha a borda `line` (`surface-edge`).
+- **Regra conferida por teste:** ink sobre surface ≥ 4,5:1, e 7:1 no alto contraste.
+- **Tamanhos:** 48 com ícone de 24 nas listas do celular, 56 com ícone de 40 no "Agora" e no cabeçalho da tarefa; 40 com ícone de 24 na web.
+- O quadrado é decorativo: o título ao lado nomeia a tarefa.
+
+### Ambiente do período
+
+Cinco tokens por período (`morning`, `afternoon`, `evening`, `night`):
+
+| Token | Uso |
+|---|---|
+| `period-<período>-page` | Fundo das telas da criança |
+| `period-<período>-line` | Borda dos cartões |
+| `period-<período>-accent` | Borda de 2px do cartão "Agora" |
+| `period-<período>-band` | Faixa "AGORA" e aba ativa do menu inferior |
+| `period-<período>-band-ink` | Texto sobre a faixa |
+
+| Período (tema claro) | page | line | accent | band | band-ink |
+|---|---|---|---|---|---|
+| Manhã | `#f3f9ff` | `#d6e8f7` | `#3f8fd0` | `#e3f2ff` | `#1d5f8f` |
+| Tarde | `#fff8e0` | `#f0dc9c` | `#b8820f` | `#fff0bf` | `#6e4a05` |
+| Fim do dia | `#fff1ef` | `#f4cfc9` | `#e0674d` | `#ffe1da` | `#8f3420` |
+| Noite (tema claro fixo) | `#f4f2ff` | `#dcd8f5` | `#6a5fd0` | `#ebe8ff` | `#3f3596` |
+
+- **Tema Noite:** os quatro períodos usam `#151b30`, `#38416c`, `#9c8cf0`, `#2b2a5e` e `#ddd6ff`. O tema automático continua: à noite o app passa para o Noite.
+- **Alto contraste:** page = `surface-page`, line = `line`, accent = `focus`, band = `surface-sunken`, band-ink = `ink`. Sem tom de período.
+- **Ajuste no accent da tarde:** o canvas pedia `#d99a14`, mas ele tem 2,30:1 contra `#fff8e0` e não serve de borda de componente. Ficou `#b8820f`, mesmo matiz e mais escuro: 3,17:1 contra a página e 3,37:1 contra o cartão branco.
+
+**Contrastes conferidos por teste:**
+
+| Período | band-ink / band | accent / page | ink / page | ink-muted / page |
+|---|---|---|---|---|
+| Manhã | 5,97 | 3,27 | 12,93 | 6,54 |
+| Tarde | 6,98 | 3,17 | 12,89 | 6,52 |
+| Fim do dia | 6,36 | 3,07 | 12,45 | 6,30 |
+| Noite (claro) | 8,11 | 4,56 | 12,40 | 6,27 |
+| Tema Noite | 9,49 | 6,03 | 14,13 | 9,54 |
+
+Os limites: band-ink ≥ 4,5:1 (7:1 no alto contraste), accent ≥ 3:1 e ink e ink-muted ≥ 4,5:1.
+
+### Céus
+
+Os banners do Meu dia (`design/ilustracoes/banners-meu-dia`) passaram a ser céus mais baixos, de 350×168 (o PNG @3x tem 1050×504). Há um por período e por modo; o do adolescente vem com curvas de nível. O app mostra a imagem inteira na largura da tela, na proporção do desenho, então nada é cortado: nem o sol nem a lua. As cópias do app (`apps/mobile/assets/images/banners`) saem desses arquivos: o @3x é o próprio PNG, e o @2x é o SVG desenhado a 2x.
+
+### Meu dia
+
+De cima para baixo:
+
+1. **Saudação:** "Boa tarde, Luísa!" (só o primeiro nome) e, embaixo, "São 15h20". Nenhuma frase sobre o tempo.
+2. **O céu** do período e do modo.
+3. **Progresso:** um cartão com o `ProgressRing` (anel em `forest`, 72dp), o título "Um passo de cada vez" ("Progresso de hoje" no modo adolescente) e "2 de 6 feitas hoje". Contam as tarefas feitas e as que aguardam confirmação, de um total que não inclui as canceladas (`dayProgress` no core).
+4. **Cartão "Agora":**
+   - borda de 2px em `period-*-accent` e, no topo, a faixa "AGORA" em `period-*-band` e `period-*-band-ink`;
+   - o quadrado grande da categoria, o título e "Escola · 3 etapas · às 15h";
+   - a frase do tom de voz;
+   - o botão principal (primary lg) e o `CrystalChip`. O botão diz "Começar" (começa a tarefa e abre), "Continuar", "Retomar" (retoma e abre) ou "Ajustar".
+5. **"Seu dia, no seu ritmo"** ("Seu dia" no adolescente), com "6 atividades" à direita.
+   - Grupos manhã, tarde, fim do dia e noite, cada um com o ícone do período no título.
+   - Os itens de cada grupo ficam num cartão só, com divisores.
+   - A tarefa do "Agora" não se repete na lista.
+
+**TaskCard da lista:**
+- o quadrado da categoria e o título;
+- a linha "16h30 · ◆ 10 · com conferência", com o cristal como ícone;
+- à direita, uma marca de estado de 30dp (`status-mark`):
+
+| Estado | Marca | Leitor de tela |
+|---|---|---|
+| Feita | verde com ✓ | "Feita" |
+| Aguardando confirmação | tracejada dourada com o cristal | "Esperando conferência" |
+| A fazer (também em andamento, pausada, em revisão) | contorno vazio | "A fazer" (ou o nome do estado) |
+| Não realizada, cancelada | o nome do estado em `ink-muted`, sem cor de falha | o nome do estado |
+
+A tarefa guiada usa o mesmo fundo do período e o quadrado da categoria no cabeçalho.
+
+### Menu inferior (TabBar)
+
+- Um cartão flutuante arredondado: `surface-card` com a linha do período.
+- Uma aba por área: Hoje (casa), Mapa, Loja (presente) e Diário (livro).
+- A aba ativa é uma pílula em `period-*-band`, com o texto em `period-*-band-ink`.
+- O rótulo aparece sempre, e cada aba tem no mínimo 48dp.
+- O menu só aparece no app quando houver pelo menos duas áreas de verdade: Mapa, Loja e Diário chegam nos blocos 4 e 5. Até lá, ele fica só no catálogo de componentes.
+
+### Ícones novos
+
+- **Períodos:** `periodo-manha` (sol acima do horizonte), `periodo-tarde` (sol a pino), `periodo-fim-do-dia` (sol no horizonte) e `periodo-noite` (lua com estrela). No código: `morning`, `afternoon`, `evening` e `night`.
+- **Loja:** `presente` (`gift`).
 
 ## Tipografia
 
@@ -106,7 +216,7 @@ Pegada de habilidade secundária é desenhada com metade do tamanho. As três co
 
 ## Iconografia
 
-Ícones de traço (outline), 2px, cantos arredondados, como desenhados a pena: um conjunto próprio de 56 ícones no grupo de ativos **Icons** (marcas de apoio, ações, tarefa e tempo, áreas, tarefas e as figuras da senha). Tamanhos `icon-sm` (16px) em selos, `icon-md` (24px) na interface e `icon-lg` (40px) nos cartões de tarefa. Ícone sozinho sempre tem rótulo acessível (`aria-label` / `accessibilityLabel`) em português.
+Ícones de traço (outline), 2px, cantos arredondados, como desenhados a pena: um conjunto próprio de 76 ícones em `design/ilustracoes/icones` (marcas de apoio, ações, tarefa e tempo, áreas, períodos do dia, tarefas e as figuras da senha). Tamanhos `icon-sm` (16px) em selos, `icon-md` (24px) na interface e `icon-lg` (40px) nos cartões de tarefa. Ícone sozinho sempre tem rótulo acessível (`aria-label` / `accessibilityLabel`) em português.
 
 ## Ilustração
 

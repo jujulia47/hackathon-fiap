@@ -42,6 +42,23 @@ export function isPastTime(occurrence: DayOccurrence, now: Date): boolean {
   return occurrence.status === 'todo' && time(occurrence) <= now.getTime();
 }
 
+export interface DayProgress {
+  /** Done, or done and waiting for a guardian's check: the child's part is over. */
+  done: number;
+  /** Everything of the day except canceled (canceled leaves the child's day). */
+  total: number;
+}
+
+/**
+ * The progress ring of "Meu dia" ("2 de 6 feitas hoje"). Awaiting confirmation counts as done: the
+ * child finished, and the check is the guardians' part. Not done stays in the total, not in done.
+ */
+export function dayProgress(occurrences: readonly Pick<DayOccurrence, 'status'>[]): DayProgress {
+  const ofTheDay = occurrences.filter((occurrence) => occurrence.status !== 'canceled');
+  const done = ofTheDay.filter((occurrence) => occurrence.status === 'done' || occurrence.status === 'awaiting_confirmation');
+  return { done: done.length, total: ofTheDay.length };
+}
+
 export interface PeriodGroup<T> {
   period: DayPeriod;
   occurrences: T[];
