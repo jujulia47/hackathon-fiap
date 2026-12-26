@@ -1,4 +1,4 @@
-import { addDays, type FamilyMember, type OccurrenceListItem, type OccurrenceStatus, type TaskListItem } from '@hackathon/core';
+import { addDays, type ConfirmationItem, type FamilyMember, type OccurrenceListItem, type OccurrenceStatus, type TaskListItem } from '@hackathon/core';
 import preview from '#.storybook/preview';
 import { expect } from 'storybook/test';
 import { familyWeek } from '@/features/dashboard/lib/family-week';
@@ -8,6 +8,7 @@ import {
   FAKE_CHILD,
   FAKE_CONTEXT,
   FAKE_SECOND_CHILD,
+  fakeConfirmation,
   fakeOccurrence,
   fakeTask,
   type FakeBehavior,
@@ -65,6 +66,7 @@ const meta = preview.meta({
         tasks={TASKS}
         occurrences={recordedWeek()}
         queries={(parameters.queries as FakeBehavior | undefined) ?? 'ok'}
+        confirmations={(parameters.confirmations as ConfirmationItem[] | undefined) ?? []}
       >
         <Story />
       </FakeProviders>
@@ -104,4 +106,15 @@ export const Loading = meta.story({ name: 'Carregando', parameters: { queries: '
 export const Failed = meta.story({
   name: 'Erro',
   parameters: { queries: { error: { kind: 'infrastructure', cause: 'offline' } } },
+});
+
+export const WithConfirmations = meta.story({
+  name: 'Com confirmações esperando',
+  parameters: { confirmations: [fakeConfirmation({ id: 'c1' }), fakeConfirmation({ id: 'c2' }), fakeConfirmation({ id: 'c3' })] },
+  play: async ({ canvas }) => {
+    // The number of the whole family's queue: a CountBadge for the eye, said in words to screen readers.
+    await expect(await canvas.findByRole('heading', { level: 3, name: text.summaryTitle })).toBeVisible();
+    const link = await canvas.findByRole('link', { name: new RegExp(`^${text.seeConfirmations}.*${text.awaitingCount(3)}$`) });
+    await expect(link).toHaveAttribute('href', '/confirmations');
+  },
 });

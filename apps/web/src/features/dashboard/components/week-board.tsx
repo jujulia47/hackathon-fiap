@@ -18,7 +18,7 @@ import Link from 'next/link';
 import { useId } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { linkClass } from '@/components/interactive-styles';
-import { Badge } from '@/components/ui/badge';
+import { Badge, CountBadge } from '@/components/ui/badge';
 import { cardSurface } from '@/components/ui/card';
 import { CategorySquare } from '@/components/ui/category-square';
 import { dividedItem } from '@/components/ui/divider';
@@ -32,7 +32,7 @@ import type { FamilyWeek } from '@/features/dashboard/lib/family-week';
 import { dayTitle, weekRangeLabel } from '@/features/dashboard/lib/week-labels';
 import { timeIn } from '@/lib/dates/today-in';
 import { CONFIRMATIONS_PATH } from '@/lib/paths';
-import { useListOccurrencesQuery, useListTasksQuery } from '@/lib/store';
+import { useListAwaitingConfirmationQuery, useListOccurrencesQuery, useListTasksQuery } from '@/lib/store';
 import { taskIconName } from '@/lib/task-icon';
 import { messages } from '@/messages/pt-BR';
 
@@ -165,9 +165,7 @@ function SummaryPanel({ recorded }: { recorded: readonly OccurrenceListItem[] })
               <dd className="font-display text-title-lg text-ink">{summary[group]}</dd>
               {group === 'awaitingConfirmation' ? (
                 <dd>
-                  <Link href={CONFIRMATIONS_PATH} className={cx('text-label', linkClass)}>
-                    {text.seeConfirmations}
-                  </Link>
+                  <ConfirmationsLink />
                 </dd>
               ) : null}
             </div>
@@ -176,6 +174,26 @@ function SummaryPanel({ recorded }: { recorded: readonly OccurrenceListItem[] })
       </dl>
       <p className="text-caption text-ink-muted">{text.summaryNote}</p>
     </section>
+  );
+}
+
+/**
+ * "Ver confirmações", with how many wait in the whole family (not only this week): a CountBadge for
+ * the eye, and the number in words for screen readers. Without a number while it loads or fails.
+ */
+function ConfirmationsLink() {
+  const queue = useListAwaitingConfirmationQuery();
+  const count = queue.data?.length ?? 0;
+  return (
+    <Link href={CONFIRMATIONS_PATH} className={cx('gap-2 text-label', linkClass)}>
+      {text.seeConfirmations}
+      {count > 0 ? (
+        <>
+          <CountBadge count={count} />
+          <span className="sr-only">, {text.awaitingCount(count)}</span>
+        </>
+      ) : null}
+    </Link>
   );
 }
 

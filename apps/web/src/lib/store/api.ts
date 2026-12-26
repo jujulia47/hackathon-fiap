@@ -1,33 +1,40 @@
 // The RTK Query api of the guardians' area. Every endpoint calls a repository through queryFn
 // (no fetch here): the repositories come from the store's extra argument, so tests can pass fakes.
-import type {
-  AcceptInviteInput,
-  AddChildInput,
-  ChildMember,
-  CreatedInvite,
-  CreatedPairingCode,
-  CreateFamilyInput,
-  Family,
-  FamilyMember,
-  GuardianMember,
-  Invite,
-  MyContext,
-  OccurrenceListItem,
-  OccurrenceRange,
-  PairingStatus,
-  RepositoryError,
-  RepositoryResult,
-  SaveTaskInput,
-  SetTaskStatusInput,
-  Skill,
-  SkillFilter,
-  Task,
-  TaskDetail,
-  TaskFilter,
-  TaskListItem,
-  UpdateChildInput,
-  UpdateFamilyInput,
-  UpdateMyProfileInput,
+import {
+  approveConfirmation,
+  approveConfirmations,
+  requestConfirmationRevision,
+  type AcceptInviteInput,
+  type AddChildInput,
+  type BatchApprovalSummary,
+  type ChildMember,
+  type ConfirmationItem,
+  type CreatedInvite,
+  type CreatedPairingCode,
+  type CreateFamilyInput,
+  type Family,
+  type FamilyMember,
+  type GuardianMember,
+  type Invite,
+  type MyContext,
+  type Occurrence,
+  type OccurrenceListItem,
+  type OccurrenceRange,
+  type PairingStatus,
+  type RepositoryError,
+  type RepositoryResult,
+  type RequestRevisionInput,
+  type SaveTaskInput,
+  type SetTaskStatusInput,
+  type Skill,
+  type SkillFilter,
+  type Task,
+  type TaskDetail,
+  type TaskFilter,
+  type TaskListItem,
+  type UpdateChildInput,
+  type UpdateFamilyInput,
+  type UpdateMyProfileInput,
 } from '@hackathon/core';
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 import type { Repositories } from '@/lib/repositories/browser';
@@ -47,7 +54,7 @@ async function call<T>(
   return result.ok ? { data: result.value } : { error: toSerializableError(result.error) };
 }
 
-export const TAG_TYPES = ['Family', 'Members', 'Invites', 'Tasks', 'Skills', 'Occurrences', 'Devices'] as const;
+export const TAG_TYPES = ['Family', 'Members', 'Invites', 'Tasks', 'Skills', 'Occurrences', 'Confirmations', 'Devices'] as const;
 
 export const api = createApi({
   reducerPath: 'api',
@@ -162,6 +169,27 @@ export const api = createApi({
       queryFn: (range, queryApi) => call(queryApi, (r) => r.occurrences.listOccurrences(range)),
       providesTags: ['Occurrences'],
     }),
+
+    // The confirmation queue (B4-1) ------------------------------------------------------
+    // Approving or asking for a revision changes the queue and the week of the dashboard. Each
+    // approval says what happened per item (approved, already approved by someone, not found); only
+    // an error of the whole call (the network, a child) is an error.
+    listAwaitingConfirmation: build.query<ConfirmationItem[], void>({
+      queryFn: (_arg, queryApi) => call(queryApi, (r) => r.confirmations.listAwaitingConfirmation()),
+      providesTags: ['Confirmations'],
+    }),
+    approveConfirmation: build.mutation<BatchApprovalSummary, string>({
+      queryFn: (occurrenceId, queryApi) => call(queryApi, (r) => approveConfirmation(r.confirmations, occurrenceId)),
+      invalidatesTags: ['Confirmations', 'Occurrences'],
+    }),
+    approveConfirmations: build.mutation<BatchApprovalSummary, string[]>({
+      queryFn: (occurrenceIds, queryApi) => call(queryApi, (r) => approveConfirmations(r.confirmations, occurrenceIds)),
+      invalidatesTags: ['Confirmations', 'Occurrences'],
+    }),
+    requestRevision: build.mutation<Occurrence, RequestRevisionInput>({
+      queryFn: (input, queryApi) => call(queryApi, (r) => requestConfirmationRevision(r.confirmations, input)),
+      invalidatesTags: ['Confirmations', 'Occurrences'],
+    }),
   }),
 });
 
@@ -187,4 +215,8 @@ export const {
   useGetPairingStatusQuery,
   useCreatePairingCodeMutation,
   useRevokeDeviceMutation,
+  useListAwaitingConfirmationQuery,
+  useApproveConfirmationMutation,
+  useApproveConfirmationsMutation,
+  useRequestRevisionMutation,
 } = api;

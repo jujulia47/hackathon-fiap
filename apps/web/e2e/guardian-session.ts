@@ -4,8 +4,13 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, type Page } from '@playwright/test';
-import type { RepositoryError, Result, SaveTaskInput, Task } from '@hackathon/core';
-import { createSupabaseServerClient, SupabaseFamilyRepository, SupabaseTaskRepository } from '@hackathon/infrastructure';
+import type { LocalDate, Occurrence, RepositoryError, Result, SaveTaskInput, Task } from '@hackathon/core';
+import {
+  createSupabaseServerClient,
+  SupabaseFamilyRepository,
+  SupabaseOccurrenceRepository,
+  SupabaseTaskRepository,
+} from '@hackathon/infrastructure';
 import { supabaseSettings } from '@/lib/auth/env';
 
 // next start reads .env.local; the test process loads it too, unless the environment already has the values (CI).
@@ -31,6 +36,7 @@ export async function guardianSession(page: Page) {
   });
   const family = new SupabaseFamilyRepository(client);
   const tasks = new SupabaseTaskRepository(client);
+  const occurrences = new SupabaseOccurrenceRepository(client);
 
   return {
     createFamily: async (familyName: string, displayName: string) =>
@@ -43,5 +49,14 @@ export async function guardianSession(page: Page) {
     },
     /** Through save_task, as the task form will. */
     saveTask: async (task: SaveTaskInput): Promise<Task> => value(await tasks.saveTask(task)),
+    /** The occurrence of the task on the day, as the guardian reads it. */
+    occurrenceOf: async (task: Task, day: LocalDate): Promise<Occurrence> => {
+      const list = value(await occurrences.listOccurrences({ childIds: [task.childId], from: day, to: day }));
+      const found = list.find((item) => item.taskId === task.id);
+      if (!found) throw new Error(`no occurrence of ${task.title} on ${day}`);
+      return found;
+    },
+    /** Through approve_occurrence, as another tab of the guardians would. */
+    approveOccurrence: async (occurrenceId: string): Promise<Occurrence> => value(await occurrences.approveOccurrence(occurrenceId)),
   };
 }

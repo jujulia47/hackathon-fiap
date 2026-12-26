@@ -1,4 +1,4 @@
-import type { AvatarColor, ChildMode, DevicePlatform, RuleErrorCode, TaskCategory } from '@hackathon/core';
+import type { AvatarColor, ChildMode, DevicePlatform, Mark, RuleErrorCode, TaskCategory } from '@hackathon/core';
 
 // 0 = Sunday ... 6 = Saturday, as in the core.
 const SHORT_DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
@@ -759,10 +759,70 @@ export const messages = {
       notDone: 'Não realizada',
     },
     seeConfirmations: 'Ver confirmações',
+    /** Next to "Ver confirmações", for screen readers (the CountBadge is for the eye only). */
+    awaitingCount: (count: number) => (count === 1 ? '1 aguardando' : `${count} aguardando`),
     today: 'Hoje',
     planned: 'Planejada',
     emptyDay: 'Nada para este dia',
     daysTitle: 'Dias da semana',
+  },
+  confirmations: {
+    metadataTitle: 'Confirmações · Hackathon FIAP',
+    title: 'Confirmações',
+    intro: 'O que as crianças terminaram e espera o seu olhar. Confirmar entrega os cristais.',
+    loading: 'Carregando as confirmações…',
+    loadError: 'Não deu para carregar as confirmações',
+    emptyTitle: 'Nada esperando por você',
+    emptyDescription: 'Quando uma criança terminar uma tarefa que pede confirmação, ela aparece aqui.',
+    backToDashboard: 'Ver o painel',
+    /** "Luísa · 2 tarefas". */
+    childCount: (count: number) => (count === 1 ? '1 tarefa' : `${count} tarefas`),
+    selectAll: 'Selecionar todas',
+    confirmSelected: 'Confirmar selecionadas',
+    /** The selection, said next to the button and announced when it changes. */
+    selectedCount: (count: number) =>
+      count === 0 ? 'Nenhuma selecionada' : count === 1 ? '1 selecionada' : `${count} selecionadas`,
+    confirmSending: 'Confirmando…',
+    confirm: 'Confirmar',
+    /** The accessible names: the visible word, then the task (the task is read only). */
+    confirmItem: (title: string) => `Confirmar ${title}`,
+    requestRevision: 'Pedir revisão',
+    requestRevisionItem: (title: string) => `Pedir revisão ${title}`,
+    /** When the child completed it, in the family's time zone ("19h02"). */
+    completedToday: (time: string) => `Concluída hoje às ${time}`,
+    completedYesterday: (time: string) => `Concluída ontem às ${time}`,
+    completedOn: (date: string, time: string) => `Concluída em ${date} às ${time}`,
+    /** "19h02", "19h". */
+    clock: (hours: number, minutes: number) => (minutes === 0 ? `${hours}h` : `${hours}h${String(minutes).padStart(2, '0')}`),
+    markPrefix: 'Como foi:',
+    // The support marks of the design system (README, "Pegadas"): footprint, bell, hand.
+    marks: { independent: 'Sozinho', reminded: 'Com lembrete', helped: 'Com ajuda' } satisfies Record<Mark, string>,
+    // The result of an approval, in one sentence for the Toast ("3 confirmadas. 1 já tinha sido
+    // confirmada por Ana às 19h02.").
+    result: {
+      approvedOne: (title: string) => `Confirmada: ${title}.`,
+      approved: (count: number) => (count === 1 ? '1 confirmada.' : `${count} confirmadas.`),
+      alreadyBy: (name: string, time: string) => `1 já tinha sido confirmada por ${name} às ${time}.`,
+      alreadyAutomatically: (time: string) => `1 já tinha sido confirmada automaticamente às ${time}.`,
+      alreadyOne: '1 já tinha sido confirmada.',
+      alreadyMany: (count: number) => `${count} já tinham sido confirmadas por outra pessoa.`,
+      notFound: (count: number) =>
+        count === 1 ? '1 não foi encontrada: pode ter sido removida.' : `${count} não foram encontradas: podem ter sido removidas.`,
+      failed: (count: number) =>
+        count === 1 ? '1 mudou de estado e não foi confirmada.' : `${count} mudaram de estado e não foram confirmadas.`,
+    },
+    actionErrorTitle: 'Não deu para concluir',
+    revision: {
+      title: 'Pedir revisão',
+      description: (title: string, child: string) => `"${title}" volta para ${child} como "Vamos ajustar?", com a sua nota.`,
+      noteLabel: 'O que precisa ajustar?',
+      noteHint: 'A criança lê esta nota. Diga o que falta, com carinho.',
+      submit: 'Pedir revisão',
+      sending: 'Enviando…',
+      noteRequired: 'Escreva o que precisa ajustar.',
+      noteTooLong: (max: number) => `Use até ${max} caracteres.`,
+      sent: (title: string, child: string) => `Revisão pedida: "${title}" voltou para ${child}.`,
+    },
   },
   errorScreen: {
     signedIn: {

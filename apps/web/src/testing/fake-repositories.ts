@@ -4,17 +4,22 @@ import {
   DEFAULT_RULES_CONFIG,
   fail,
   ok,
+  type AlreadyApprovedDetail,
+  type BatchApprovalItem,
   type ChildMember,
+  type ConfirmationItem,
   type DevicePlatform,
   type FamilyMember,
   type Invite,
   type MyContext,
+  type Occurrence,
   type OccurrenceListItem,
   type OccurrenceRange,
   type PairedDevice,
   type PairingStatus,
   type RepositoryError,
   type RepositoryResult,
+  type RequestRevisionInput,
   type SaveTaskInput,
   type SetTaskStatusInput,
   type Skill,
@@ -154,6 +159,20 @@ export function fakeOccurrence(overrides: Partial<OccurrenceListItem> = {}): Occ
   };
 }
 
+/**
+ * An occurrence of FAKE_CHILD awaiting confirmation since 19h02 of 22/12/2026 in São Paulo, with the
+ * mark approving gives (independent).
+ */
+export function fakeConfirmation(overrides: Partial<ConfirmationItem> = {}): ConfirmationItem {
+  return {
+    ...fakeOccurrence({ id: 'confirmation-1', day: '2026-12-22', scheduledAt: '2026-12-22T21:30:00Z', needsConfirmation: true }),
+    status: 'awaiting_confirmation',
+    awaitingConfirmationSince: '2026-12-22T22:02:00Z',
+    expectedMark: 'independent',
+    ...overrides,
+  };
+}
+
 /** The code every fake createPairingCode answers. */
 export const FAKE_PAIRING_CODE = '123456';
 
@@ -189,6 +208,10 @@ export interface FakeOptions {
   pairAfterReads?: { reads: number; platform: DevicePlatform };
   /** Replaces getPairingStatus, for tests that count or hold the reads. */
   getPairingStatus?: (childId: string) => RepositoryResult<PairingStatus>;
+  /** What listAwaitingConfirmation answers; approving or asking for a revision takes an item out. */
+  confirmations?: ConfirmationItem[];
+  /** Ids someone else approved first: approving them answers already_approved with this detail. */
+  alreadyApproved?: Record<string, AlreadyApprovedDetail>;
   /** Receives every mutation call, for the tests. */
   onCall?: (method: string, input: unknown) => void;
 }
@@ -212,6 +235,8 @@ export function fakeRepositories({
   devices: initialDevices = {},
   pairAfterReads,
   getPairingStatus,
+  confirmations: initialConfirmations = [],
+  alreadyApproved = {},
   onCall,
 }: FakeOptions = {}): Repositories {
   const list = [...members];
@@ -327,5 +352,44 @@ export function fakeRepositories({
         phones.delete(childId);
       }),
   };
-  return { family, invites, tasks, occurrences, devices } as unknown as Repositories;
+  // The queue: approving takes an item out (the database settles it); an id in alreadyApproved
+  // answers already_approved, and one not in the queue not_found, as approve_occurrences does.
+  let queue = [...initialConfirmations];
+  const approveOne = (occurrenceId: string): BatchApprovalItem => {
+    const detail = alreadyApproved[occurrenceId];
+    if (detail) {
+      // Someone else approved it: it is no longer waiting, the next read leaves it out.
+      queue = queue.filter((item) => item.id !== occurrenceId);
+      return { occurrenceId, result: 'already_approved', detail };
+    }
+    if (!queue.some((item) => item.id === occurrenceId)) return { occurrenceId, result: 'failed', code: 'not_found' };
+    queue = queue.filter((item) => item.id !== occurrenceId);
+    return { occurrenceId, result: 'approved' };
+  };
+  const asOccurrence = (occurrenceId: string, changes: Partial<Occurrence>): Occurrence => {
+    const found = initialConfirmations.find((item) => item.id === occurrenceId) ?? fakeConfirmation({ id: occurrenceId });
+    // The occurrence as the action returns it: without the task and the mark of the list.
+    const occurrence: Record<string, unknown> = { ...found, ...changes };
+    delete occurrence.task;
+    delete occurrence.expectedMark;
+    return occurrence as unknown as Occurrence;
+  };
+  const confirmations = {
+    listAwaitingConfirmation: () => answer(queries, () => [...queue]),
+    approveOccurrences: (occurrenceIds: string[]) => mutate('approveOccurrences', occurrenceIds, () => occurrenceIds.map(approveOne)),
+    approveOccurrence: (occurrenceId: string): RepositoryResult<Occurrence> => {
+      onCall?.('approveOccurrence', occurrenceId);
+      if (mutations !== 'ok') return answer(mutations, () => asOccurrence(occurrenceId, {}));
+      const item = approveOne(occurrenceId);
+      if (item.result === 'already_approved') return Promise.resolve(fail({ kind: 'rule', code: 'already_approved', detail: item.detail }));
+      if (item.result === 'failed') return Promise.resolve(fail({ kind: 'rule', code: item.code }));
+      return Promise.resolve(ok(asOccurrence(occurrenceId, { status: 'done', approvedBy: FAKE_CONTEXT.profile.id })));
+    },
+    requestRevision: (input: RequestRevisionInput) =>
+      mutate('requestRevision', input, () => {
+        queue = queue.filter((item) => item.id !== input.occurrenceId);
+        return asOccurrence(input.occurrenceId, { status: 'in_review', revisionNote: input.note });
+      }),
+  };
+  return { family, invites, tasks, occurrences, confirmations, devices } as unknown as Repositories;
 }
