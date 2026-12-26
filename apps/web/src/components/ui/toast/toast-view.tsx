@@ -92,7 +92,7 @@ export function ToastView({ variant, message, action, onDismiss, duration = TOAS
             action.onClick();
             onDismiss();
           }}
-          className={cx('min-h-tap-target shrink-0 px-3 text-label underline', toastControl)}
+          className={cx('min-h-tap-target shrink-0 px-3 text-label', toastControl)}
         >
           {action.label}
         </button>

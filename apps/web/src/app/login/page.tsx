@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AuthPage } from '@/features/auth/components/auth-page';
-import { linkClass } from '@/components/interactive-styles';
+import { inlineLinkClass } from '@/components/interactive-styles';
 import { SignInForm } from '@/features/auth/components/sign-in-form';
 import { messages } from '@/messages/pt-BR';
 
@@ -17,7 +17,7 @@ export default function LoginPage() {
       footer={
         <>
           {text.noAccount}{' '}
-          <Link href="/signup" className={linkClass}>
+          <Link href="/signup" className={inlineLinkClass}>
             {text.signUpLink}
           </Link>
         </>

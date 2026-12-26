@@ -60,19 +60,11 @@ export function Button({
       onClick={handleClick}
       aria-busy={loading || undefined}
       aria-disabled={loading || rest['aria-disabled'] || undefined}
-      className={buttonClass({ variant, size, block, className: cx('group', className) })}
+      className={buttonClass({ variant, size, block, className })}
     >
       {/* The hidden cell is invisible (no paint) and aria-hidden (out of the name, also where CSS is not computed). */}
       <span className="grid">
-        {/* The underline goes on the label itself: a flex cell does not inherit the button's. */}
-        <span
-          className={cx(
-            cell,
-            variant === 'ghost' && 'underline group-disabled:no-underline group-aria-disabled:no-underline',
-            loading && 'invisible',
-          )}
-          aria-hidden={loading || undefined}
-        >
+        <span className={cx(cell, loading && 'invisible')} aria-hidden={loading || undefined}>
           {icon ? (
             <span aria-hidden="true" className="inline-flex shrink-0">
               {icon}

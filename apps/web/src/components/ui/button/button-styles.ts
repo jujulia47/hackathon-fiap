@@ -17,17 +17,17 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'border-transparent bg-primary text-on-primary not-disabled:not-aria-disabled:not-aria-busy:hover:bg-primary-hover',
   forest: 'border-transparent bg-forest text-on-forest',
   secondary: 'border-line-strong bg-surface-card text-ink not-disabled:not-aria-disabled:not-aria-busy:hover:bg-surface-sunken',
-  ghost: 'border-transparent text-primary-ink underline not-disabled:not-aria-disabled:not-aria-busy:hover:bg-surface-sunken',
+  ghost: 'border-transparent text-primary-ink not-disabled:not-aria-disabled:not-aria-busy:hover:bg-surface-sunken',
   help: 'border-dusk bg-dusk-surface text-dusk-ink',
   danger: 'border-error bg-surface-card text-error not-disabled:not-aria-disabled:not-aria-busy:hover:bg-danger-hover',
 };
 
 // Disabled (or aria-disabled and not loading): surface-sunken, ink-muted and a line border, never
-// opacity; no underline and no press.
+// opacity; no press.
 const disabledClasses =
-  'disabled:border-line disabled:bg-surface-sunken disabled:text-ink-muted disabled:no-underline ' +
+  'disabled:border-line disabled:bg-surface-sunken disabled:text-ink-muted ' +
   'aria-disabled:not-aria-busy:border-line aria-disabled:not-aria-busy:bg-surface-sunken ' +
-  'aria-disabled:not-aria-busy:text-ink-muted aria-disabled:not-aria-busy:no-underline';
+  'aria-disabled:not-aria-busy:text-ink-muted';
 
 // In the high contrast themes the hover also draws an inner edge (hover-edge, border-thick there,
 // 0px in light and dark), since the background alone changes little against those themes' 7:1 text.
@@ -64,7 +64,9 @@ export function buttonClass({ variant = 'primary', size = 'md', block = false, c
   return cx(
     'relative inline-flex items-center justify-center rounded-md border-thin text-label',
     VARIANT_CLASSES[variant],
-    variant === 'ghost' ? undefined : 'no-underline',
+    // No variant is underlined, ghost (the loose link) included: "link solto, sem sublinhado" (design
+    // system README). A ButtonLink is an <a>, so the browser's underline is taken out here too.
+    'no-underline',
     SIZE_CLASSES[size],
     block && 'w-full',
     hoverEdge,

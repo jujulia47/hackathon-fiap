@@ -78,8 +78,8 @@ export function ErrorSummary({ items, title = messages.ui.errorSummaryTitle, cla
         {items.map(({ message, fieldId }) => (
           <li key={`${fieldId ?? 'form'}-${message}`}>
             {fieldId ? (
-              // A target of at least 24px (WCAG 2.5.8): each link is alone on its line, not inside a sentence.
-              <a href={`#${fieldId}`} onClick={jump(fieldId)} className={cx('inline-flex min-h-control-sm items-center', linkClass)}>
+              // Each link is alone on its line, not inside a sentence: a loose link (48px, no underline).
+              <a href={`#${fieldId}`} onClick={jump(fieldId)} className={linkClass}>
                 {message}
               </a>
             ) : (

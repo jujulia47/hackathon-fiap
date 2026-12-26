@@ -5,8 +5,21 @@
 export const focusRing =
   'focus-visible:outline-thick focus-visible:outline-offset-thick focus-visible:outline-focus';
 
-/** Text link: primary-ink, underlined, with a border-thick underline on hover. */
-export const linkClass = `text-primary-ink underline hover:decoration-thick ${focusRing}`;
+// Links: "link solto, sem sublinhado; link dentro de frase, sublinhado" (docs/design-system/README.md).
+
+/**
+ * A loose link, alone as an action (not inside a sentence): primary-ink, no underline in any state,
+ * a 48px tap target, surface-sunken on hover (as the ghost Button) and the focus ring. The padding is
+ * taken back by the margin, so its text lines up with the text around it.
+ */
+export const linkClass =
+  `-mx-2 inline-flex min-h-tap-target items-center rounded-md px-2 text-primary-ink no-underline hover:bg-surface-sunken ${focusRing}`;
+
+/**
+ * A link inside a sentence (running text): primary-ink and underlined, so it stands out from the
+ * words around it by more than color; a border-thick underline on hover. Not for a loose action.
+ */
+export const inlineLinkClass = `text-primary-ink underline hover:decoration-thick ${focusRing}`;
 
 /**
  * A native radio (or checkbox) drawn as a ChoiceChip of the Design System, on its <label>: line-strong

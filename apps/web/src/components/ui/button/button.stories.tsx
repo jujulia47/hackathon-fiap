@@ -20,7 +20,38 @@ const meta = preview.meta({
 
 export const Primary = meta.story({ args: { variant: 'primary' } });
 export const Secondary = meta.story({ args: { variant: 'secondary' } });
-export const Ghost = meta.story({ args: { variant: 'ghost' } });
+/** The loose link look ("Ver a semana"): no underline, at rest, on hover and with focus. */
+async function expectNoUnderline(canvasElement: HTMLElement) {
+  for (const element of [canvasElement.querySelector('button, a'), ...canvasElement.querySelectorAll('button span, a span')]) {
+    if (element) await expect(getComputedStyle(element).textDecorationLine).toBe('none');
+  }
+}
+
+export const Ghost = meta.story({
+  args: { variant: 'ghost', children: 'Ver a semana' },
+  play: async ({ canvasElement }) => expectNoUnderline(canvasElement),
+});
+export const GhostHover = meta.story({
+  name: 'Ghost: hover',
+  args: { variant: 'ghost', children: 'Ver a semana' },
+  parameters: { pseudo: { hover: true } },
+  play: async ({ canvasElement }) => expectNoUnderline(canvasElement),
+});
+export const GhostFocus = meta.story({
+  name: 'Ghost: foco',
+  args: { variant: 'ghost', children: 'Ver a semana' },
+  parameters: { pseudo: { focusVisible: true } },
+  play: async ({ canvasElement }) => expectNoUnderline(canvasElement),
+});
+export const GhostAsLink = meta.story({
+  name: 'Ghost como link',
+  render: () => (
+    <ButtonLink href="/dashboard" variant="ghost">
+      Ver a semana
+    </ButtonLink>
+  ),
+  play: async ({ canvasElement }) => expectNoUnderline(canvasElement),
+});
 export const Danger = meta.story({ args: { variant: 'danger', children: 'Excluir tarefa' } });
 export const Small = meta.story({ args: { size: 'sm' } });
 export const WithIcon = meta.story({ args: { icon: <Icon name="eye" className="size-icon-sm" />, children: 'Ver detalhes' } });
