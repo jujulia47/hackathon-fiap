@@ -1,5 +1,6 @@
 import type { TaskListItem } from '@hackathon/core';
 import { Icon } from '@/components/icons';
+import { CategorySquare } from '@/components/ui/category-square';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button, ButtonLink } from '@/components/ui/button';
@@ -36,7 +37,7 @@ export function TaskCard({ task, currentYear, showChild, pending, onAction }: Ta
       className="h-full"
       title={
         <span className="flex items-center gap-2">
-          <Icon name={taskIconName(task)} className="size-icon-md shrink-0 text-primary-ink" />
+          <CategorySquare category={task.category} icon={taskIconName(task)} />
           {task.title}
         </span>
       }

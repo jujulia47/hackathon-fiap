@@ -7,6 +7,7 @@ import { focusRing } from '@/components/interactive-styles';
 import { Button } from '@/components/ui/button';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { cardHover, cardSurface } from '@/components/ui/card';
+import { CategorySquare } from '@/components/ui/category-square';
 import { cx } from '@/components/ui/class-names';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Heading } from '@/components/ui/heading';
@@ -121,7 +122,7 @@ function CatalogItemButton({ item, onPick }: { item: CatalogItem; onPick: (item:
         focusRing,
       )}
     >
-      <Icon name={TASK_ICONS[item.icon]} className="size-icon-md shrink-0 text-primary-ink" />
+      <CategorySquare category={item.category} icon={TASK_ICONS[item.icon]} />
       {/* Plain blocks with a space between them: the name reads "Título 3 etapas, 10 cristais", never glued. */}
       <span className="block min-w-0">
         <span className="block text-label text-ink wrap-break-word">{title}</span>{' '}

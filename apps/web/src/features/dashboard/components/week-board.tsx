@@ -20,6 +20,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { linkClass } from '@/components/interactive-styles';
 import { Badge } from '@/components/ui/badge';
 import { cardSurface } from '@/components/ui/card';
+import { CategorySquare } from '@/components/ui/category-square';
 import { dividedItem } from '@/components/ui/divider';
 import { Button } from '@/components/ui/button';
 import { cx } from '@/components/ui/class-names';
@@ -225,7 +226,7 @@ function EntryRow({ entry, timeZone, childName }: { entry: WeekEntry<OccurrenceL
   const time = entry.kind === 'recorded' ? timeIn(entry.occurrence.scheduledAt, timeZone) : entry.planned.timeOfDay;
   return (
     <li className={cx('flex items-start gap-3 py-3 first:pt-0 last:pb-0', dividedItem)}>
-      <Icon name={taskIconName(item.task)} className="mt-1 size-icon-md shrink-0 text-primary-ink" />
+      <CategorySquare category={item.task.category} icon={taskIconName(item.task)} />
       <div className="flex min-w-0 flex-col items-start gap-1">
         <p className="break-words text-body text-ink">
           <span className="tabular-nums text-ink-muted">{time}</span> {item.task.title}

@@ -55,21 +55,32 @@ Ordem:
 
 ## 5. Meu dia (/home)
 
+Revisto na camada colorida (B3-9).
+
 Ordem:
 1. A saudação: "Bom dia, Luísa!", "Boa tarde, Luísa!" ou "Boa noite, Luísa!" (título)
 2. A hora: "São 19h40" (ou "É 1h05")
-3. O cartão "Agora", **lido como um botão só**, na ordem em que aparece: "Agora. Arrumar a mochila. às 19h. 3 etapas. A fazer. 15 cristais." e, quando houver, a frase do momento ("Ainda dá tempo. Quer escolher outro horário?", "Continue de onde parou.", "Vamos ajustar? Recado: …"). Dica: "Abre a tarefa".
-4. Cada período do dia ("Manhã", "Tarde", "Fim do dia", "Noite") como título, e as tarefas dele, cada uma um botão no mesmo formato.
+3. O progresso: "Um passo de cada vez" (título; no modo adolescente "Progresso de hoje") e o anel, lido como barra de progresso com o valor "2 de 6 feitas hoje"
+4. O cartão "Agora", que não é mais um botão só:
+   - "Agora", lido como palavra e não letra por letra, embora a tela mostre "AGORA";
+   - o título da tarefa (título);
+   - "Escola · 3 etapas · às 19h";
+   - a frase do momento ("Ainda dá tempo. Quer escolher outro horário?", "Continue de onde parou.", "Vamos ajustar?" e "Recado: …");
+   - o botão "Começar", "Continuar", "Retomar" ou "Ajustar";
+   - os cristais ("15 cristais" ou "15 cristais a caminho").
+5. "Seu dia, no seu ritmo" (título; "Seu dia" no adolescente) e "6 atividades"
+6. Cada período ("Manhã", "Tarde", "Fim do dia", "Noite") como título, e as tarefas dele, **cada uma um botão** lido na ordem da tela: "Preparar a mochila. 19h. 20 cristais. com conferência. A fazer". Dica: "Abre a tarefa".
 
-- [ ] A ilustração do período não é lida.
-- [ ] O selo de estado e os cristais não são lidos de novo, separados do cartão.
+- [ ] O céu, o ícone do período e o quadrado da categoria não são lidos.
+- [ ] A tarefa do "Agora" não aparece de novo na lista.
+- [ ] A marca de estado no fim de cada tarefa é lida: "Feita", "Esperando conferência", "A fazer", "Em andamento", "Não realizada" ou "Cancelada".
+- [ ] "Começar" leva para a tarefa já em andamento; enquanto começa, lê "Começando…" e "ocupado".
 - [ ] Tarefa adiada: "adiada para 20h" no lugar do horário.
-- [ ] Aguardando confirmação: "15 cristais a caminho".
-- [ ] Sem tarefas: "Nada para hoje" e a descrição. Tudo feito: "Tudo feito por hoje".
+- [ ] Sem tarefas: "Nada para hoje" e a descrição, sem o progresso. Tudo feito: "Tudo feito por hoje".
 - [ ] Modo simples: o botão "Ver o resto do dia" diz se está "recolhido" ou "expandido" e troca para "Esconder o resto do dia".
 - [ ] Puxar para baixo atualiza (gesto de dois dedos com o TalkBack).
 - [ ] Uma tarefa criada ou mudada na web aparece sem recarregar. O TalkBack não precisa anunciar a mudança, mas o foco não pode pular para outro lugar.
-- [ ] Só no APK: não existe o botão "Sair (teste)" no fim da tela.
+- [ ] Só no APK: não existem o link "Catálogo de componentes" nem o botão "Sair (teste)" no fim da tela.
 
 ## 6. Tarefa guiada (/task/[id])
 
@@ -82,7 +93,7 @@ Ordem:
 4. O estado: "A fazer", "Em andamento", "Pausada", "Em revisão", "Aguardando confirmação", "Concluída", "Não realizada" ou "Cancelada"
 5. Os cristais: "15 cristais", ou "15 cristais a caminho" quando aguardando
 
-- [ ] O ícone grande da tarefa não é lido.
+- [ ] O quadrado da categoria (com o ícone da tarefa) não é lido.
 
 ### A fazer
 
