@@ -265,7 +265,7 @@ Os componentes vivem em `components/bundle.css` (classes `ma-*`, só com variáv
 | Grupo | Componentes |
 |---|---|
 | Ações | Button, IconButton, TextLink |
-| Formulário | TextField, Checkbox, Toggle, ChoiceChips, DayPicker, SegmentedControl, Stepper, PasswordEntry |
+| Formulário | TextField, TextArea, Checkbox, Toggle, ChoiceChips, DayPicker, SegmentedControl, Stepper, PasswordEntry |
 | Conteúdo | Card, StatusBadge, TaskCard, CrystalChip, Avatar, ListItem |
 | Progresso | FootprintTrail, WeekBars, VisualTimer, StepList |
 | Navegação | SideNav, TabBar, TopBar |
