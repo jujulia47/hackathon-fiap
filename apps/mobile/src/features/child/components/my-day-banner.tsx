@@ -21,10 +21,10 @@ const BANNERS: Record<ChildMode, Record<DayPeriod, ImageSourcePropType>> = {
 };
 
 /**
- * The proportion of the drawings (1074 × 690 at @3x). Not a layout value: the image keeps its shape
+ * The proportion of the drawings (350 × 168, 1050 × 504 at @3x). Not a layout value: the image keeps its shape
  * at any width, so nothing of it is cut.
  */
-const BANNER_ASPECT_RATIO = 1074 / 690;
+const BANNER_ASPECT_RATIO = 1050 / 504;
 
 /**
  * The illustration of the period and the mode at the top of "Meu dia" (ADR-008: an image, the text

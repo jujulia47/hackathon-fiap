@@ -41,6 +41,12 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style' | 'disabled'
   size?: ButtonSize;
   /** Takes the whole width. */
   block?: boolean;
+  /**
+   * Where a button that is not block sits in its column: start (default) or center, as under the
+   * suggested time or in an ErrorState. The button sets its own alignSelf (so a column that stretches
+   * its children does not stretch it), which wins over the parent's alignItems: say center here.
+   */
+  align?: 'start' | 'center';
   /** Icon before the text; decorative, the text names the button. */
   icon?: IconName;
   disabled?: boolean;
@@ -59,6 +65,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   block = false,
+  align = 'start',
   icon,
   disabled = false,
   loading = false,
@@ -77,7 +84,14 @@ export function Button({
   // button never changes width when it starts loading. The Pressable is one accessible element named
   // by accessibilityLabel, so screen readers never read the hidden text.
   const hidden = { height: 0, opacity: 0, overflow: 'hidden' as const };
-  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: theme.spacing['space-2'] };
+  // Both rows centered: the column is as wide as the wider one (often the loading one, with its
+  // spinner), and a shorter row left at the start would sit off center ("Parar" next to "Parando…").
+  const row = {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: theme.spacing['space-2'],
+  };
 
   return (
     <Pressable
@@ -92,7 +106,7 @@ export function Button({
         return {
           minHeight: size === 'lg' ? theme.size['tap-target-lg'] : theme.size['tap-target'],
           minWidth: theme.size['tap-target'],
-          alignSelf: block ? 'stretch' : 'flex-start',
+          alignSelf: block ? 'stretch' : align === 'center' ? 'center' : 'flex-start',
           alignItems: 'center',
           justifyContent: 'center',
           paddingHorizontal: size === 'lg' ? theme.spacing['space-6'] : theme.spacing['space-4'],
@@ -105,7 +119,7 @@ export function Button({
         };
       }}
     >
-      <View>
+      <View testID="button-content">
         <View style={[row, loading && hidden]}>
           {icon ? <Icon name={icon} size="icon-md" color={colors.text} /> : null}
           <Text variant="label" color={colors.text} decoration={colors.underline ? 'underline' : undefined}>

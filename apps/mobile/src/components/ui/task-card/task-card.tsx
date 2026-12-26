@@ -1,40 +1,32 @@
-import type { OccurrenceStatus } from '@hackathon/core';
-import type { ReactNode } from 'react';
+import type { OccurrenceStatus, TaskCategory } from '@hackathon/core';
 import { Pressable, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icons';
-import { CrystalChip } from '@/components/ui/crystal-chip';
-import { StatusBadge } from '@/components/ui/status-badge';
+import { CategorySquare } from '@/components/ui/category-square';
+import { StatusMark, statusMarkLabel } from '@/components/ui/status-mark';
 import { Text } from '@/components/ui/text';
 import { messages } from '@/messages/pt-BR';
 import { useTheme } from '@/theme/theme-provider';
 
 export type TaskCardProps = {
+  category: TaskCategory;
   icon: IconName;
   title: string;
-  /** "às 19h". Left out when a tag such as "adiada para 19h" already says the time. */
-  time?: string;
+  /** "16h30", or "adiada para 19h" once postponed. */
+  time: string;
   status: OccurrenceStatus;
   crystals: number;
-  /** "3 etapas"; left out when the task has none. */
-  steps?: string;
-  /** A Tag in the place of the time, such as "adiada para 19h". */
-  tag?: string;
-  /** now: the "Agora" card, larger, with a 2px primary border. */
-  variant?: 'default' | 'now';
-  /** Above the title, in the "Agora" card. */
-  eyebrow?: string;
-  /** The tone sentence and anything else under the details. */
-  children?: ReactNode;
-  /** What the children say, for the screen reader (the card is read as one button). */
-  extraLabel?: string;
+  /** Adds " · com conferência" to the line under the title. */
+  needsConfirmation?: boolean;
+  /**
+   * framed (default): a card of its own, surface-card with the period's line. Not framed: a row of a
+   * list that already sits in one card, separated by a Divider (never a box inside a box).
+   */
+  framed?: boolean;
   onPress: () => void;
   accessibilityHint?: string;
   testID?: string;
 };
-
-/** Ink of the title: muted for a not done or canceled occurrence (never error), struck when canceled. */
-const isMuted = (status: OccurrenceStatus) => status === 'not_done' || status === 'canceled';
 
 /**
  * Tag (docs/design-system StatusBadge): dashed line border, something more about the item, never a
@@ -61,47 +53,46 @@ export function Tag({ children }: { children: string }) {
   );
 }
 
+/** Not done and canceled: the title in ink-muted (never error), struck when canceled. */
+const isMuted = (status: OccurrenceStatus) => status === 'not_done' || status === 'canceled';
+
 /**
- * One occurrence (docs/design-system/components/TaskCard): the task's icon in a frame, the title,
- * the time, the status (always icon and text), the crystals and the steps. The whole card opens the
- * task. Everything wraps instead of being cut: the status and the crystals sit under the title, so
- * nothing competes with it for the width at reading level 4.
+ * One occurrence (docs/design-system/components/TaskCard, colored layer): the category's square,
+ * the title, the line "16h30 · ◆ 10 · com conferência" and the status mark at the right. The whole
+ * card is one button that opens the task, read in the order it is seen. Everything wraps instead of
+ * being cut: at reading level 4 the line under the title goes to two lines.
  */
 export function TaskCard({
+  category,
   icon,
   title,
   time,
   status,
   crystals,
-  steps,
-  tag,
-  variant = 'default',
-  eyebrow,
-  children,
-  extraLabel,
+  needsConfirmation = false,
+  framed = true,
   onPress,
   accessibilityHint,
   testID,
 }: TaskCardProps) {
   const theme = useTheme();
-  const now = variant === 'now';
-  const done = status === 'done';
   const muted = isMuted(status);
-  // The frame: icon-lg (40) plus space-2 around = tap-target-lg (56).
-  const frame = theme.size['tap-target-lg'];
   const pending = status === 'awaiting_confirmation';
-  // One button, read in the order it is seen. The chip's own label is kept for the crystals.
+  const crystalsLabel = pending ? messages.ui.crystalsPendingLabel(crystals) : messages.ui.crystals(crystals);
   const label = [
-    eyebrow,
     title,
-    tag ?? time,
-    steps,
-    messages.occurrenceStatus[status],
-    crystals > 0 ? (pending ? messages.ui.crystalsPendingLabel(crystals) : messages.ui.crystals(crystals)) : undefined,
-    extraLabel,
+    time,
+    crystals > 0 ? crystalsLabel : undefined,
+    needsConfirmation ? messages.taskCard.withConfirmation : undefined,
+    statusMarkLabel(status),
   ]
     .filter(Boolean)
     .join('. ');
+  const separator = (
+    <Text variant="body" color="ink-muted">
+      ·
+    </Text>
+  );
 
   return (
     <Pressable
@@ -112,37 +103,24 @@ export function TaskCard({
       accessibilityHint={accessibilityHint}
       style={({ pressed }) => ({
         flexDirection: 'row',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         gap: theme.spacing['space-3'],
-        padding: theme.spacing[now ? 'space-6' : 'space-4'],
-        borderRadius: theme.radius['radius-lg'],
-        // Not done and canceled sit on the page's color, as in the spec; never red.
-        backgroundColor: theme.colors[muted ? 'surface-page' : 'surface-card'],
-        borderWidth: theme.borderWidth[now ? 'border-thick' : 'border-thin'],
-        borderColor: theme.colors[now ? 'primary' : pressed ? 'line-strong' : 'line'],
-        transform: pressed ? [{ translateY: theme.borderWidth['border-thin'] }] : undefined,
+        padding: theme.spacing['space-4'],
+        ...(framed
+          ? {
+              borderRadius: theme.radius['radius-lg'],
+              backgroundColor: theme.colors['surface-card'],
+              borderWidth: theme.borderWidth['border-thin'],
+              borderColor: theme.colors[pressed ? 'line-strong' : theme.ambient.line],
+            }
+          : { backgroundColor: pressed ? theme.colors['surface-sunken'] : 'transparent' }),
+        transform: pressed && framed ? [{ translateY: theme.borderWidth['border-thin'] }] : undefined,
       })}
     >
-      <View
-        style={{
-          width: frame,
-          height: frame,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: theme.radius['radius-md'],
-          backgroundColor: theme.colors[done ? 'forest-surface' : 'surface-sunken'],
-        }}
-      >
-        <Icon name={icon} size="icon-lg" color={done ? 'forest' : muted ? 'ink-muted' : 'primary-ink'} />
-      </View>
-      <View style={{ flex: 1, minWidth: 0, gap: theme.spacing['space-2'] }}>
-        {eyebrow ? (
-          <Text variant="label" bold color="primary-ink">
-            {eyebrow}
-          </Text>
-        ) : null}
+      <CategorySquare category={category} icon={icon} />
+      <View style={{ flex: 1, minWidth: 0, gap: theme.spacing['space-1'] }}>
         <Text
-          variant={now ? 'title-lg' : 'title-md'}
+          variant="title-md"
           // A card's title is not a header of the screen: the card is one button.
           accessibilityRole="none"
           color={muted ? 'ink-muted' : 'ink'}
@@ -150,28 +128,35 @@ export function TaskCard({
         >
           {title}
         </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing['space-2'] }}>
-          {tag ? (
-            <Tag>{tag}</Tag>
-          ) : time ? (
-            <Text variant="body" color="ink-muted">
-              {time}
-            </Text>
-          ) : null}
-          {steps ? (
-            <Text variant="body" color="ink-muted">
-              {steps}
-            </Text>
-          ) : null}
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing['space-2'] }}>
-          <StatusBadge status={status} />
+        <View
+          testID="task-card-details"
+          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: theme.spacing['space-1'] }}
+        >
+          <Text variant="body" color="ink-muted">
+            {time}
+          </Text>
           {crystals > 0 ? (
-            <CrystalChip amount={crystals} variant={pending ? 'pending' : 'balance'} />
+            <>
+              {separator}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing['space-1'] }}>
+                <Icon name="crystal" size="icon-sm" color="gold" />
+                <Text variant="body" bold color="gold-ink">
+                  {String(crystals)}
+                </Text>
+              </View>
+            </>
+          ) : null}
+          {needsConfirmation ? (
+            <>
+              {separator}
+              <Text variant="body" color="ink-muted">
+                {messages.taskCard.withConfirmation}
+              </Text>
+            </>
           ) : null}
         </View>
-        {children}
       </View>
+      <StatusMark status={status} />
     </Pressable>
   );
 }

@@ -1,4 +1,4 @@
-import type { ResolvedPreferences } from '@hackathon/core';
+import type { DayPeriod, ResolvedPreferences } from '@hackathon/core';
 import {
   borderWidth,
   colors,
@@ -24,11 +24,30 @@ const NO_MOTION: Record<keyof typeof durations, number> = {
   'duration-shimmer': 0,
 };
 
+/**
+ * The tokens of the period's ambient (colored layer, docs/design-system): the page, the cards' line,
+ * the "Agora" accent and the band with its ink. Token names, read with theme.colors. In the high
+ * contrast themes they hold the neutral values, so nothing here depends on the theme.
+ */
+function ambientOf(period: DayPeriod) {
+  return {
+    page: `period-${period}-page`,
+    line: `period-${period}-line`,
+    accent: `period-${period}-accent`,
+    band: `period-${period}-band`,
+    bandInk: `period-${period}-band-ink`,
+  } as const;
+}
+
+export type Ambient = ReturnType<typeof ambientOf>;
+
 function buildTheme(preferences: ResolvedPreferences, reducedMotion: boolean) {
   return {
     ...preferences,
     reducedMotion,
     colors: colors[preferences.theme],
+    /** The current period's ambient: the child's screens paint the page and the cards' lines with it. */
+    ambient: ambientOf(preferences.period),
     themedBorderWidth: themedBorderWidth[preferences.theme],
     elevation: elevation[preferences.theme],
     spacing,

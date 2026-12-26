@@ -31,7 +31,7 @@ export function FocusMode({ title, currentStep, hasSteps, timer, stopping, onSto
   useKeepAwake();
   const theme = useTheme();
   return (
-    <SafeAreaView testID="focus-mode" style={[styles.screen, { backgroundColor: theme.colors['surface-page'] }]}>
+    <SafeAreaView testID="focus-mode" style={[styles.screen, { backgroundColor: theme.colors[theme.ambient.page] }]}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, gap: theme.spacing['space-8'], padding: theme.spacing['space-6'] }}>
         <Button variant="secondary" size="lg" block onPress={onStop} loading={stopping} loadingText={text.stopping}>
           {text.stop}

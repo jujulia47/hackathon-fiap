@@ -1,6 +1,7 @@
 import { defaultPreferences, resolvePreferences, type PreferenceProfile, type SavedPreferences } from '@hackathon/core';
 import { useEffect, useState, type ReactNode } from 'react';
 
+import { clock } from '@/lib/time/clock';
 import { ThemeProvider } from '@/theme/theme-provider';
 
 /** How often the period of the day (and so the auto theme) is checked. */
@@ -24,13 +25,18 @@ type AppThemeProviderProps = {
 
 /** Entry point of the preferences: resolves the saved ones with the clock and hands them to the theme. */
 export function AppThemeProvider({ saved, timeZone, mode = 'child', now: fixedNow, children }: AppThemeProviderProps) {
-  const [clockNow, setClockNow] = useState(() => new Date());
+  const [clockNow, setClockNow] = useState(() => clock.now());
   const hasFixedNow = fixedNow !== undefined;
 
   useEffect(() => {
     if (hasFixedNow) return;
-    const timer = setInterval(() => setClockNow(new Date()), PERIOD_CHECK_MS);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => setClockNow(clock.now()), PERIOD_CHECK_MS);
+    // The development clock can jump to another period: follow it at once.
+    const unsubscribe = clock.subscribe(() => setClockNow(clock.now()));
+    return () => {
+      clearInterval(timer);
+      unsubscribe();
+    };
   }, [hasFixedNow]);
 
   const now = fixedNow ?? clockNow;

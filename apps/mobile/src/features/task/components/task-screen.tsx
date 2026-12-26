@@ -12,9 +12,10 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Icon, taskIconName } from '@/components/icons';
+import { taskIconName } from '@/components/icons';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { Button } from '@/components/ui/button';
+import { CategorySquare } from '@/components/ui/category-square';
 import { Celebration } from '@/components/ui/celebration';
 import { CrystalChip } from '@/components/ui/crystal-chip';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -41,25 +42,13 @@ const text = messages.task;
 const isRunning = (pending: PendingAction, action: OccurrenceActionName) =>
   pending?.kind === 'action' && pending.action === action;
 
-/** Icon, title, time, status and crystals of the occurrence. */
+/** The category's square, title, time, status and crystals of the occurrence. */
 function TaskHeader({ occurrence, timeZone }: { occurrence: OccurrenceDetail; timeZone: string }) {
   const theme = useTheme();
   const hour = formatHour(new Date(occurrence.scheduledAt), timeZone);
-  const frame = theme.size['state-art'];
   return (
     <View style={{ gap: theme.spacing['space-3'] }}>
-      <View
-        style={{
-          width: frame,
-          height: frame,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: theme.radius['radius-lg'],
-          backgroundColor: theme.colors['surface-sunken'],
-        }}
-      >
-        <Icon name={taskIconName(occurrence.task)} size="icon-lg" color="primary-ink" />
-      </View>
+      <CategorySquare category={occurrence.task.category} icon={taskIconName(occurrence.task)} size="lg" />
       <Text variant="title-xl">{occurrence.task.title}</Text>
       {occurrence.postponeCount > 0 ? (
         <Tag>{messages.myDay.postponedTo(hour)}</Tag>
@@ -90,7 +79,7 @@ function TimerBlock({ timer, taskRunning }: { timer: SuggestedTimer; taskRunning
     <View style={{ alignItems: 'center', gap: theme.spacing['space-3'] }}>
       <VisualTimer totalSeconds={timer.totalSeconds} remainingSeconds={timer.remainingSeconds} paused={timer.paused} />
       {canToggle ? (
-        <Button variant="ghost" icon={timer.heldByChild ? 'play' : 'pause'} onPress={timer.heldByChild ? timer.resume : timer.pause}>
+        <Button variant="ghost" align="center" icon={timer.heldByChild ? 'play' : 'pause'} onPress={timer.heldByChild ? timer.resume : timer.pause}>
           {timer.heldByChild ? text.timer.resume : text.timer.pause}
         </Button>
       ) : null}
@@ -126,7 +115,7 @@ export function GuidedTask({ occurrenceId, timeZone, mode }: GuidedTaskProps) {
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const frame = (children: ReactNode) => (
-    <SafeAreaView testID="task-screen" style={[styles.screen, { backgroundColor: theme.colors['surface-page'] }]}>
+    <SafeAreaView testID="task-screen" style={[styles.screen, { backgroundColor: theme.colors[theme.ambient.page] }]}>
       <ScrollView contentContainerStyle={{ gap: theme.spacing['space-6'], padding: theme.spacing['space-6'] }}>
         <Button variant="ghost" icon="back" onPress={back}>
           {text.back}
@@ -259,7 +248,7 @@ export function GuidedTask({ occurrenceId, timeZone, mode }: GuidedTaskProps) {
                   padding: theme.spacing['space-4'],
                   borderRadius: theme.radius['radius-lg'],
                   borderWidth: theme.borderWidth['border-thin'],
-                  borderColor: theme.colors.line,
+                  borderColor: theme.colors[theme.ambient.line],
                   backgroundColor: theme.colors['surface-card'],
                 }}
               >

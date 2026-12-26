@@ -1,7 +1,16 @@
 // Components catalog, for development only: every Design System component in its main states, with
 // a theme, text size, dyslexia font and reduced motion selector to check them on the phone.
 // Loaded only by src/app/(dev)/components.tsx inside if (__DEV__), so it never reaches a production bundle.
-import { OCCURRENCE_STATUSES, THEME_PREFERENCES, defaultPreferences, FONT_SCALE_LEVELS, type SavedPreferences } from '@hackathon/core';
+import {
+  OCCURRENCE_STATUSES,
+  TASK_CATEGORIES,
+  THEME_PREFERENCES,
+  defaultPreferences,
+  FONT_SCALE_LEVELS,
+  type OccurrenceStatus,
+  type SavedPreferences,
+  type TaskCategory,
+} from '@hackathon/core';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +20,7 @@ import { AlertBanner } from '@/components/ui/alert-banner';
 import { Avatar } from '@/components/ui/avatar';
 import { BUTTON_VARIANTS, Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { CategorySquare } from '@/components/ui/category-square';
 import { CodeField } from '@/components/ui/code-field';
 import { CrystalChip } from '@/components/ui/crystal-chip';
 import { Divider } from '@/components/ui/divider';
@@ -18,11 +28,17 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { IconButton } from '@/components/ui/icon-button';
 import { LoadingState } from '@/components/ui/loading-state';
+import { ProgressRing } from '@/components/ui/progress-ring';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { StatusMark } from '@/components/ui/status-mark';
+import { TabBar } from '@/components/ui/tab-bar';
+import { TaskCard } from '@/components/ui/task-card';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { Toggle } from '@/components/ui/toggle';
+import { devHour, setDevHour } from '@/dev/dev-clock';
 import { devMessages } from '@/messages/dev.pt-BR';
+import { messages } from '@/messages/pt-BR';
 import { AppThemeProvider } from '@/theme/app-theme-provider';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -87,13 +103,125 @@ function Choice<T extends string | number>({
   );
 }
 
+const CLOCK_OPTIONS = ['real', 8, 14, 18, 20] as const;
+type ClockOption = (typeof CLOCK_OPTIONS)[number];
+
+/** The development clock: a period of the day without waiting for it (src/dev/dev-clock.ts). */
+function ClockChoice() {
+  const [hour, setHour] = useState<ClockOption>(() => (devHour() as ClockOption | null) ?? 'real');
+  return (
+    <>
+      <Choice
+        label={text.clock}
+        options={CLOCK_OPTIONS}
+        value={hour}
+        nameOf={(option) => text.clockOptions[option]}
+        onChange={(option) => {
+          setHour(option);
+          setDevHour(option === 'real' ? null : option);
+        }}
+      />
+      <Text variant="caption" color="ink-muted">
+        {text.clockHint}
+      </Text>
+    </>
+  );
+}
+
+const CARD_STATUSES: readonly OccurrenceStatus[] = ['todo', 'in_progress', 'done', 'awaiting_confirmation', 'not_done', 'canceled'];
+const CARD_CATEGORIES: Record<(typeof CARD_STATUSES)[number], TaskCategory> = {
+  todo: 'school',
+  in_progress: 'leisure',
+  done: 'self_care',
+  awaiting_confirmation: 'home',
+  not_done: 'home',
+  canceled: 'family',
+  paused: 'school',
+  in_review: 'school',
+};
+const CATEGORY_ICONS = { home: 'broom', school: 'backpack', self_care: 'toothbrush', family: 'heart', leisure: 'ball' } as const;
+const TABS = [
+  { key: 'today', label: messages.tabBar.tabs.today, icon: 'house' },
+  { key: 'map', label: messages.tabBar.tabs.map, icon: 'map' },
+  { key: 'shop', label: messages.tabBar.tabs.shop, icon: 'gift' },
+  { key: 'journal', label: messages.tabBar.tabs.journal, icon: 'journal' },
+] as const;
+
+/** The components of the colored layer (26/12/2026), in the current period and theme. */
+function ColoredLayer() {
+  const theme = useTheme();
+  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('today');
+  const card = (status: OccurrenceStatus, framed: boolean) => (
+    <TaskCard
+      key={status}
+      framed={framed}
+      category={CARD_CATEGORIES[status]}
+      icon={CATEGORY_ICONS[CARD_CATEGORIES[status]]}
+      title={sample.taskTitles[status as keyof typeof sample.taskTitles]}
+      time="16h30"
+      status={status}
+      crystals={10}
+      needsConfirmation={status === 'awaiting_confirmation'}
+      onPress={() => {}}
+    />
+  );
+  return (
+    <>
+      <Section title={text.sections.colored}>
+        <Row>
+          {TASK_CATEGORIES.map((category) => (
+            <CategorySquare key={category} category={category} icon={CATEGORY_ICONS[category]} />
+          ))}
+        </Row>
+        <Row>
+          {TASK_CATEGORIES.map((category) => (
+            <CategorySquare key={category} category={category} icon={CATEGORY_ICONS[category]} size="lg" />
+          ))}
+        </Row>
+        <Row>
+          {CARD_STATUSES.map((status) => (
+            <StatusMark key={status} status={status} />
+          ))}
+        </Row>
+        {card('todo', true)}
+        <View
+          style={{
+            overflow: 'hidden',
+            borderRadius: theme.radius['radius-lg'],
+            backgroundColor: theme.colors['surface-card'],
+            borderWidth: theme.borderWidth['border-thin'],
+            borderColor: theme.colors[theme.ambient.line],
+          }}
+        >
+          {CARD_STATUSES.map((status, index) => (
+            <View key={status}>
+              {index > 0 ? <Divider /> : null}
+              {card(status, false)}
+            </View>
+          ))}
+        </View>
+      </Section>
+      <Section title={text.sections.progress}>
+        <Row>
+          <ProgressRing done={0} total={6} valueText={sample.progressCount} />
+          <ProgressRing done={2} total={6} valueText={sample.progressCount} />
+          <ProgressRing done={6} total={6} valueText={sample.progressCount} />
+        </Row>
+      </Section>
+      <Section title={text.sections.tabBar}>
+        <TabBar tabs={TABS} active={tab} onChange={setTab} />
+      </Section>
+    </>
+  );
+}
+
 function Catalog({ saved, onChange }: { saved: SavedPreferences; onChange: (saved: SavedPreferences) => void }) {
   const theme = useTheme();
   const [code, setCode] = useState('');
   const [sounds, setSounds] = useState(true);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors['surface-page'] }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors[theme.ambient.page] }}>
       <ScrollView contentContainerStyle={{ gap: theme.spacing['space-8'], padding: theme.spacing['space-4'] }}>
         <View style={{ gap: theme.spacing['space-2'] }}>
           <Text variant="title-xl">{text.catalogTitle}</Text>
@@ -101,6 +229,7 @@ function Catalog({ saved, onChange }: { saved: SavedPreferences; onChange: (save
         </View>
 
         <Card title={text.theme}>
+          <ClockChoice />
           <Choice
             label={text.theme}
             options={THEME_PREFERENCES}
@@ -126,6 +255,8 @@ function Catalog({ saved, onChange }: { saved: SavedPreferences; onChange: (save
             onValueChange={(reducedMotion) => onChange({ ...saved, reducedMotion: reducedMotion || null })}
           />
         </Card>
+
+        <ColoredLayer />
 
         <Section title={text.sections.buttons}>
           {BUTTON_VARIANTS.map((variant) => (
@@ -230,7 +361,7 @@ function Catalog({ saved, onChange }: { saved: SavedPreferences; onChange: (save
               icon="map"
               title={sample.emptyTitle}
               description={sample.emptyDescription}
-              action={<Button variant="secondary">{sample.seeWeek}</Button>}
+              action={<Button variant="secondary" align="center">{sample.seeWeek}</Button>}
             />
           </Card>
           <Card>

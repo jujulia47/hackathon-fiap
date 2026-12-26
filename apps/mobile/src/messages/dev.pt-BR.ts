@@ -18,6 +18,10 @@ export const devMessages = {
     'contrast-dark': 'Alto contraste escuro',
   },
   fontScaleLevel: (level: number) => `Nível ${level}`,
+  // The development clock: the whole app (Meu dia, the auto theme) follows the chosen hour.
+  clock: 'Horário de teste',
+  clockHint: 'O app todo segue este horário (Meu dia, tema automático). Volte ao Meu dia para ver.',
+  clockOptions: { real: 'Agora de verdade', 8: 'Manhã (8h)', 14: 'Tarde (14h)', 18: 'Fim do dia (18h)', 20: 'Noite (20h)' },
   sections: {
     buttons: 'Button',
     iconButtons: 'IconButton',
@@ -30,6 +34,9 @@ export const devMessages = {
     states: 'EmptyState, LoadingState e ErrorState',
     alerts: 'AlertBanner',
     icons: 'Ícones',
+    colored: 'Camada colorida: CategorySquare, TaskCard, StatusMark',
+    progress: 'ProgressRing',
+    tabBar: 'TabBar',
   },
   sample: {
     start: 'Começar',
@@ -68,5 +75,14 @@ export const devMessages = {
     alertSuccess: 'Preferências salvas.',
     alertError: 'Sem conexão. Confira a internet e tente de novo.',
     seeRequest: 'Ver pedido',
+    progressCount: '2 de 6 feitas hoje',
+    taskTitles: {
+      todo: 'Arrumar a mochila',
+      in_progress: 'Ler 10 minutos',
+      done: 'Escovar os dentes',
+      awaiting_confirmation: 'Regar as plantas',
+      not_done: 'Guardar os brinquedos',
+      canceled: 'Ajudar no jantar',
+    },
   },
 } as const;

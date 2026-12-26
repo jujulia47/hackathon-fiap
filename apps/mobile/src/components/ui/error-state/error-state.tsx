@@ -31,7 +31,7 @@ export function ErrorState({ title, description, onRetry, retryLabel = messages.
         </Text>
       ) : null}
       {onRetry ? (
-        <Button variant="secondary" onPress={onRetry}>
+        <Button variant="secondary" align="center" onPress={onRetry}>
           {retryLabel}
         </Button>
       ) : null}

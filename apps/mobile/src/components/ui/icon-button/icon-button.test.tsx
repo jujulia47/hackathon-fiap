@@ -17,7 +17,13 @@ describe('IconButton', () => {
     const onPress = jest.fn();
     await renderWithTheme(<IconButton icon="close" accessibilityLabel="Fechar" onPress={onPress} />);
     const button = screen.getByRole('button', { name: 'Fechar' });
-    expect(StyleSheet.flatten(button.props.style)).toMatchObject({ width: size['tap-target'], height: size['tap-target'] });
+    expect(StyleSheet.flatten(button.props.style)).toMatchObject({
+      width: size['tap-target'],
+      height: size['tap-target'],
+      // The icon or the spinner (same side) sits in the middle: nothing else is laid out beside it.
+      alignItems: 'center',
+      justifyContent: 'center',
+    });
     await fireEvent.press(button);
     expect(onPress).toHaveBeenCalledTimes(1);
   });

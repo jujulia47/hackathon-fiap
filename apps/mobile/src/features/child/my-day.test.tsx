@@ -70,20 +70,47 @@ describe('Meu dia', () => {
     expect(screen.getByTestId('my-day-clock')).toHaveTextContent('São 10h');
   });
 
-  it('with an occurrence past its time: the "Agora" card with it and the tone sentence', async () => {
+  it('with an occurrence past its time: the "Agora" card with its band, square, details and tone', async () => {
     await openMyDay({ day: [BED, BACKPACK] });
     const card = await screen.findByTestId('now-card');
-    expect(within(card).getByText(text.now)).toBeOnTheScreen();
+    expect(within(card).getByLabelText(text.now)).toHaveTextContent('AGORA');
     expect(within(card).getByText('Arrumar a cama')).toBeOnTheScreen();
-    expect(within(card).getByText('às 7h')).toBeOnTheScreen();
-    expect(within(card).getByText(messages.occurrenceStatus.todo)).toBeOnTheScreen();
+    expect(within(card).getByText('Casa · às 7h')).toBeOnTheScreen();
     expect(within(card).getByText(text.tone.child.pastTime)).toBeOnTheScreen();
-    // The card is one button, read with everything it shows.
-    expect(card.props.accessibilityLabel).toContain('Arrumar a cama');
-    expect(card.props.accessibilityLabel).toContain(text.tone.child.pastTime);
+    expect(within(card).getByTestId('category-square-home', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: text.nowAction.todo })).toBeOnTheScreen();
+    expect(within(card).getByLabelText(messages.ui.crystals(10))).toBeOnTheScreen();
   });
 
-  it('in review: "Vamos ajustar?" with the note; postponed: the "adiada para" tag', async () => {
+  it('the "Agora" card: the period\'s accent border and band, in each theme', async () => {
+    await openMyDay({ day: [BED] });
+    const theme = testPreferences().theme;
+    expect(await screen.findByTestId('now-card')).toHaveStyle({
+      borderWidth: 2,
+      borderColor: colors[theme]['period-morning-accent'],
+      backgroundColor: colors[theme]['surface-card'],
+    });
+    expect(screen.getByTestId('now-band')).toHaveStyle({ backgroundColor: colors[theme]['period-morning-band'] });
+  });
+
+  it('"Começar" on the "Agora" card starts the task and opens it', async () => {
+    const fakes = await openMyDay({ day: [BED], details: [fakeOccurrenceDetail({ id: 'bed' })] });
+    await fireEvent.press(await screen.findByRole('button', { name: text.nowAction.todo }));
+    expect(fakes.occurrences.startOccurrence).toHaveBeenCalledWith('bed');
+    expect(fakes.occurrences.startOccurrence).toHaveBeenCalledTimes(1);
+    expect(screen).toHavePathname('/task/bed');
+  });
+
+  it('in progress: "Continuar" opens the task without calling an action', async () => {
+    const going = fakeOccurrence({ id: 'going', status: 'in_progress' });
+    const fakes = await openMyDay({ day: [going], details: [fakeOccurrenceDetail({ id: 'going', status: 'in_progress' })] });
+    await fireEvent.press(await screen.findByRole('button', { name: text.nowAction.in_progress }));
+    expect(fakes.occurrences.startOccurrence).not.toHaveBeenCalled();
+    expect(fakes.occurrences.resumeOccurrence).not.toHaveBeenCalled();
+    expect(screen).toHavePathname('/task/going');
+  });
+
+  it('in review: "Vamos ajustar?" with the note; postponed: "adiada para" in the details', async () => {
     const review = fakeOccurrence({
       id: 'review',
       status: 'in_review',
@@ -95,40 +122,77 @@ describe('Meu dia', () => {
     const card = await screen.findByTestId('now-card');
     expect(within(card).getByText(text.tone.child.inReview)).toBeOnTheScreen();
     expect(within(card).getByText('Recado: Faltou o travesseiro.')).toBeOnTheScreen();
-    expect(within(card).getByText('adiada para 19h')).toBeOnTheScreen();
-    expect(within(card).queryByText('às 19h')).toBeNull();
+    expect(within(card).getByText('Casa · adiada para 19h')).toBeOnTheScreen();
+    expect(within(card).getByRole('button', { name: text.nowAction.in_review })).toBeOnTheScreen();
   });
 
-  it('awaiting confirmation: crystals "a caminho" in the day, and the next one is "Agora"', async () => {
-    const waiting = fakeOccurrence({ id: 'waiting', status: 'awaiting_confirmation', crystals: 20 });
+  it('awaiting confirmation: the dashed gold mark in the list, and the next one is "Agora"', async () => {
+    const waiting = fakeOccurrence({ id: 'waiting', status: 'awaiting_confirmation', crystals: 20, needsConfirmation: true });
     await openMyDay({ day: [waiting, BACKPACK] });
     const card = await screen.findByTestId('now-card');
     expect(within(card).getByText('Preparar a mochila')).toBeOnTheScreen();
+    expect(within(card).getByText('Escola · 3 etapas · às 19h')).toBeOnTheScreen();
     expect(within(card).getByText(text.tone.child.upcoming)).toBeOnTheScreen();
-    expect(screen.getByLabelText(messages.ui.crystalsPendingLabel(20))).toBeOnTheScreen();
+    const row = within(screen.getByTestId('day-line')).getByTestId('occurrence-waiting');
+    expect(row.props.accessibilityLabel).toBe(
+      ['Arrumar a cama', '7h', messages.ui.crystalsPendingLabel(20), messages.taskCard.withConfirmation, messages.statusMark.awaiting_confirmation].join('. '),
+    );
   });
 
-  it("the day's line: the periods as headers, each occurrence a card that opens the task", async () => {
-    await openMyDay({ day: [BED, BACKPACK], details: [fakeOccurrenceDetail({ id: 'backpack' })] });
-    const line = await screen.findByTestId('day-line');
-    expect(within(line).getByRole('header', { name: text.periods.morning })).toBeOnTheScreen();
-    expect(within(line).getByRole('header', { name: text.periods.night })).toBeOnTheScreen();
-    expect(within(line).queryByRole('header', { name: text.periods.afternoon })).toBeNull();
-    expect(within(line).getByText(text.steps(3))).toBeOnTheScreen();
+  it('the "Agora" occurrence is not repeated in the list', async () => {
+    await openMyDay({ day: [BED, BACKPACK] });
+    await screen.findByTestId('now-card');
+    const line = screen.getByTestId('day-line');
+    expect(within(line).queryByTestId('occurrence-bed')).toBeNull();
+    expect(within(line).getByTestId('occurrence-backpack')).toBeOnTheScreen();
+  });
 
-    await fireEvent.press(within(line).getByTestId('occurrence-backpack'));
+  it('progress: "Um passo de cada vez", done and awaiting confirmation count, canceled does not', async () => {
+    const day = [
+      fakeOccurrence({ id: 'a', status: 'done' }),
+      fakeOccurrence({ id: 'b', status: 'awaiting_confirmation' }),
+      fakeOccurrence({ id: 'c', status: 'canceled' }),
+      BACKPACK,
+      fakeOccurrence({ id: 'd', status: 'not_done' }),
+      fakeOccurrence({ id: 'e', scheduledAt: '2026-12-22T15:30:00Z' }),
+    ];
+    await openMyDay({ day });
+    const progress = await screen.findByTestId('day-progress');
+    expect(within(progress).getByText(text.progress.child.title)).toBeOnTheScreen();
+    const ring = within(progress).getByRole('progressbar');
+    expect(ring.props.accessibilityValue).toEqual({ min: 0, max: 5, now: 2, text: '2 de 5 feitas hoje' });
+    // "Seu dia, no seu ritmo" counts the day's activities (not the canceled one).
+    expect(screen.getByText(text.dayTitle.child)).toBeOnTheScreen();
+    expect(screen.getByText('5 atividades')).toBeOnTheScreen();
+  });
+
+  it("the day's list: the period's icon and name, one card per period with dividers, rows that open the task", async () => {
+    const lunch = fakeOccurrence({ id: 'lunch', scheduledAt: '2026-12-22T22:30:00Z' }); // 19h30
+    await openMyDay({ day: [BED, BACKPACK, lunch], details: [fakeOccurrenceDetail({ id: 'backpack' })] });
+    const line = await screen.findByTestId('day-line');
+    // BED is "Agora": the morning has nothing else, so only the night group shows.
+    expect(within(line).queryByTestId('day-group-morning')).toBeNull();
+    const night = within(line).getByTestId('day-group-night');
+    expect(within(night).getByRole('header', { name: text.periods.night })).toBeOnTheScreen();
+    expect(within(night).getAllByTestId('divider', { includeHiddenElements: true })).toHaveLength(1);
+    const row = within(night).getByTestId('occurrence-backpack');
+    expect(within(row).getByTestId('category-square-school', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(row).getByText('19h')).toBeOnTheScreen();
+    expect(within(row).getByText('20')).toBeOnTheScreen();
+
+    await fireEvent.press(row);
     expect(screen).toHavePathname('/task/backpack');
     expect(await screen.findByText('Preparar a mochila')).toBeOnTheScreen();
   });
 
-  it('everything done: "Tudo feito por hoje", the done and not done ones still in their place', async () => {
+  it('everything done: "Tudo feito por hoje", the done and not done ones still in the list', async () => {
     const done = fakeOccurrence({ id: 'done', status: 'done' });
     const missed = fakeOccurrence({ id: 'missed', status: 'not_done', scheduledAt: '2026-12-22T11:00:00Z' });
     await openMyDay({ day: [done, missed] });
     expect(await screen.findByText(text.allDone.child.title)).toBeOnTheScreen();
     expect(screen.queryByTestId('now-card')).toBeNull();
     const line = screen.getByTestId('day-line');
-    expect(within(line).getByText(messages.occurrenceStatus.done)).toBeOnTheScreen();
+    expect(within(line).getByLabelText(messages.statusMark.done)).toBeOnTheScreen();
     expect(within(line).getByText(messages.occurrenceStatus.not_done)).toBeOnTheScreen();
   });
 
@@ -163,15 +227,10 @@ describe('Meu dia', () => {
     expect(screen.getByRole('button', { name: text.hideRestOfDay })).toBeOnTheScreen();
   });
 
-  it("the period's tone in the background, but not in high contrast", async () => {
-    const theme = testPreferences().theme;
-    await openMyDay({ day: [BED] });
-    expect(screen.getByTestId('my-day')).toHaveStyle({ backgroundColor: colors[theme]['period-morning'] });
-  });
-
-  it('high contrast: the page color, no tone', async () => {
-    await openMyDay({ day: [BED] }, { theme: 'contrast-light', periodTint: null });
+  it('high contrast: the neutral page, the cards with the line', async () => {
+    await openMyDay({ day: [BED, BACKPACK] }, { theme: 'contrast-light', periodTint: null });
     expect(screen.getByTestId('my-day')).toHaveStyle({ backgroundColor: colors['contrast-light']['surface-page'] });
+    expect(await screen.findByTestId('now-card')).toHaveStyle({ borderColor: colors['contrast-light'].focus });
   });
 
   it('the banner of the period and the mode, hidden from screen readers', async () => {
@@ -191,11 +250,37 @@ describe('Meu dia', () => {
     expect(within(await screen.findByTestId('now-card')).getByText(text.tone.teen.pastTime)).toBeOnTheScreen();
   });
 
-  it('low stimulus: no illustration, the tone stays', async () => {
+  it('low stimulus: no illustration, the period\'s page stays', async () => {
     const theme = testPreferences().theme;
     await openMyDay({ day: [BED] }, { lowStimulus: true });
     expect(screen.queryByTestId(/^my-day-banner/, { includeHiddenElements: true })).toBeNull();
-    expect(screen.getByTestId('my-day')).toHaveStyle({ backgroundColor: colors[theme]['period-morning'] });
+    expect(screen.getByTestId('my-day')).toHaveStyle({ backgroundColor: colors[theme]['period-morning-page'] });
+  });
+
+  // The four periods, in each mode: the clock and the theme's period agree (the theme follows the clock).
+  const PERIODS = [
+    { period: 'morning', clock: '2026-12-22T11:00:00Z', theme: 'light', greeting: 'Bom dia, Luísa!', file: 'morning' },
+    { period: 'afternoon', clock: '2026-12-22T18:20:00Z', theme: 'light', greeting: 'Boa tarde, Luísa!', file: 'afternoon' },
+    { period: 'evening', clock: '2026-12-22T20:30:00Z', theme: 'light', greeting: 'Boa tarde, Luísa!', file: 'evening' },
+    { period: 'night', clock: '2026-12-22T23:30:00Z', theme: 'dark', greeting: 'Boa noite, Luísa!', file: 'night' },
+  ] as const;
+
+  describe.each(['child', 'teen'] as const)('in the %s mode', (mode) => {
+    it.each(PERIODS)('$period: the page, the banner, the greeting and the "Agora" band of the period', async (setup) => {
+      freezeClock(new Date(setup.clock));
+      const late = fakeOccurrence({ id: 'late', scheduledAt: '2026-12-23T02:30:00Z' }); // 23h30, always ahead
+      await openMyDay(
+        { day: [late], context: mode === 'teen' ? TEEN_CONTEXT : FAKE_CHILD_CONTEXT },
+        { period: setup.period, periodTint: setup.period, theme: setup.theme },
+      );
+      expect(screen.getByTestId('my-day')).toHaveStyle({ backgroundColor: colors[setup.theme][`period-${setup.period}-page`] });
+      expect(screen.getByTestId(`my-day-banner-${mode}-${setup.file}`, { includeHiddenElements: true })).toBeTruthy();
+      expect(screen.getByText(setup.greeting)).toBeOnTheScreen();
+      expect(screen.getByTestId('now-band')).toHaveStyle({ backgroundColor: colors[setup.theme][`period-${setup.period}-band`] });
+      const card = screen.getByTestId('now-card');
+      expect(within(card).getByText(text.tone[mode].upcoming)).toBeOnTheScreen();
+      expect(screen.getByText(text.progress[mode].title)).toBeOnTheScreen();
+    });
   });
 
   it('the greeting follows the clock, minute by minute, into the next period', async () => {

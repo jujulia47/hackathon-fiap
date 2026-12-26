@@ -33,7 +33,7 @@ type InteractiveCardProps = CardBase &
 
 export type CardProps = StaticCardProps | InteractiveCardProps;
 
-/** Base surface: surface-card, line border of border-thin, radius-lg, title in title-md (Fraunces). */
+/** Base surface: surface-card, the period's line border of border-thin, radius-lg, title in title-md (Fraunces). */
 export function Card(props: CardProps) {
   const theme = useTheme();
   const { size = 'md', title, children } = props;
@@ -45,7 +45,8 @@ export function Card(props: CardProps) {
     backgroundColor: theme.colors[props.variant === 'sunken' ? 'surface-sunken' : 'surface-card'],
     // sunken: only the surface edge of the high contrast themes (0 in the others).
     borderWidth: props.variant === 'sunken' ? theme.themedBorderWidth['surface-edge'] : theme.borderWidth['border-thin'],
-    borderColor: theme.colors.line,
+    // The period's line (colored layer); in the dark and high contrast themes it is the line itself.
+    borderColor: theme.colors[theme.ambient.line],
   };
   const heading = title ? <Text variant="title-md">{title}</Text> : null;
 

@@ -1,4 +1,4 @@
-import type { CompletionMessageKey, DayPeriod, Greeting, RuleErrorCode } from '@hackathon/core';
+import type { CompletionMessageKey, DayPeriod, Greeting, RuleErrorCode, TaskCategory } from '@hackathon/core';
 
 export const messages = {
   welcome: {
@@ -83,6 +83,18 @@ export const messages = {
       teen: { title: 'Nada para hoje', description: 'Nenhuma tarefa hoje.' },
     },
     restOfDay: 'O resto do dia',
+    // The progress ring: done and awaiting confirmation count (dayProgress in the core).
+    progress: {
+      child: { title: 'Um passo de cada vez', count: (done: number, total: number) => `${done} de ${total} feitas hoje` },
+      teen: { title: 'Progresso de hoje', count: (done: number, total: number) => `${done} de ${total} feitas` },
+    },
+    dayTitle: { child: 'Seu dia, no seu ritmo', teen: 'Seu dia' },
+    activities: (count: number) => (count === 1 ? '1 atividade' : `${count} atividades`),
+    /** The details line of the "Agora" card: "Escola · 3 etapas · às 15h". */
+    nowDetails: (parts: string[]) => parts.join(' · '),
+    /** The "Agora" card's button, by the occurrence's case. */
+    nowAction: { todo: 'Começar', in_progress: 'Continuar', paused: 'Retomar', in_review: 'Ajustar' },
+    nowActionBusy: { todo: 'Começando…', paused: 'Retomando…' },
     seeRestOfDay: 'Ver o resto do dia',
     hideRestOfDay: 'Esconder o resto do dia',
     periods: { morning: 'Manhã', afternoon: 'Tarde', evening: 'Fim do dia', night: 'Noite' } satisfies Record<DayPeriod, string>,
@@ -197,6 +209,29 @@ export const messages = {
       success: 'Sucesso:',
       error: 'Erro:',
     },
+  },
+  // The same names as the web (apps/web/src/messages/pt-BR.ts, tasks.categories).
+  categories: {
+    home: 'Casa',
+    school: 'Escola',
+    self_care: 'Cuidado pessoal',
+    family: 'Família',
+    leisure: 'Lazer',
+  } satisfies Record<TaskCategory, string>,
+  // The TaskCard's mark at the right, read with the card.
+  statusMark: {
+    done: 'Feita',
+    awaiting_confirmation: 'Esperando conferência',
+    todo: 'A fazer',
+  },
+  taskCard: {
+    /** The line under the title: "16h30 · 10 cristais · com conferência" (the crystal is an icon on screen). */
+    withConfirmation: 'com conferência',
+  },
+  // The bottom menu of the child's app (blocks 4 and 5 bring Mapa, Loja and Diário).
+  tabBar: {
+    label: 'Menu',
+    tabs: { today: 'Hoje', map: 'Mapa', shop: 'Loja', journal: 'Diário' },
   },
   // The same labels as the web (apps/web/src/messages/pt-BR.ts, occurrenceStatus).
   occurrenceStatus: {

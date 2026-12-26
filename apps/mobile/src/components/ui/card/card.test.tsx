@@ -19,14 +19,15 @@ const boxOf = (text: string) => {
 };
 
 describe('Card', () => {
-  it('is a surface-card with a thin line border, radius-lg and no shadow; title is a header', async () => {
+  it('is a surface-card (white in the light theme) with the period\'s line, radius-lg and no shadow; title is a header', async () => {
     await renderWithTheme(<Card title="Hoje" />);
     expect(screen.getByRole('header', { name: 'Hoje' })).toBeOnTheScreen();
     const box = boxOf('Hoje');
     expect(box).toMatchObject({
       backgroundColor: colors.light['surface-card'],
       borderWidth: borderWidth['border-thin'],
-      borderColor: colors.light.line,
+      // The tests' clock is 10h in São Paulo: the morning's line.
+      borderColor: colors.light['period-morning-line'],
       borderRadius: radius['radius-lg'],
       padding: spacing['space-4'],
     });

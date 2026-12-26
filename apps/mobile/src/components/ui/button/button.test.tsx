@@ -113,4 +113,44 @@ describe('Button', () => {
     await renderWithTheme(<Button>Começar</Button>, { theme: 'dark' });
     expect(styleOf(screen.getByRole('button', { name: 'Começar' })).backgroundColor).toBe(colors.dark.primary);
   });
+
+  describe('centered text (B3-9: "Parar" and "Pausar o tempo" sat off center)', () => {
+    /** The two rows inside the button: the normal content and the reserved loading content. */
+    const rows = () => screen.getByTestId('button-content', { includeHiddenElements: true }).children as unknown as {
+      props: { style: unknown };
+    }[];
+
+    it('with a reserved loading text, both rows center their content, so the shorter one is not left at the start', async () => {
+      await renderWithTheme(
+        <Button block size="lg" loadingText="Parando…">
+          Parar
+        </Button>,
+      );
+      expect(rows()).toHaveLength(2);
+      for (const row of rows()) {
+        expect(StyleSheet.flatten(row.props.style as never)).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
+      }
+      expect(styleOf(screen.getByRole('button', { name: 'Parar' }))).toMatchObject({ alignSelf: 'stretch', alignItems: 'center' });
+    });
+
+    it('without an icon or loading text, the single row is centered too', async () => {
+      await renderWithTheme(<Button>Ok</Button>);
+      expect(rows()).toHaveLength(1);
+      expect(StyleSheet.flatten(rows()[0]!.props.style as never)).toMatchObject({ justifyContent: 'center' });
+    });
+
+    it('not block: at the start by default (a column that stretches does not stretch it)', async () => {
+      await renderWithTheme(<Button variant="ghost">Voltar</Button>);
+      expect(styleOf(screen.getByRole('button', { name: 'Voltar' })).alignSelf).toBe('flex-start');
+    });
+
+    it('align="center": centered in its column (the parent\'s alignItems does not win over alignSelf)', async () => {
+      await renderWithTheme(
+        <Button variant="ghost" align="center" icon="pause">
+          Pausar o tempo
+        </Button>,
+      );
+      expect(styleOf(screen.getByRole('button', { name: 'Pausar o tempo' })).alignSelf).toBe('center');
+    });
+  });
 });
