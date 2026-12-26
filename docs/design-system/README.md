@@ -264,7 +264,7 @@ Os componentes vivem em `components/bundle.css` (classes `ma-*`, só com variáv
 
 | Grupo | Componentes |
 |---|---|
-| Ações | Button, IconButton |
+| Ações | Button, IconButton, TextLink |
 | Formulário | TextField, Checkbox, Toggle, ChoiceChips, DayPicker, SegmentedControl, Stepper, PasswordEntry |
 | Conteúdo | Card, StatusBadge, TaskCard, CrystalChip, Avatar, ListItem |
 | Progresso | FootprintTrail, WeekBars, VisualTimer, StepList |
@@ -274,6 +274,10 @@ Os componentes vivem em `components/bundle.css` (classes `ma-*`, só com variáv
 | Fundamentos | Icon |
 
 **Estados de todo componente interativo:** normal, hover (web), foco (anel `focus` de 2px com 2px de respiro), pressionado, desabilitado, carregando (`aria-busy`) e, nos campos, erro e sucesso. Erro sempre com ícone e texto que diz como resolver.
+
+**Links (B3-9c, 26/12/2026): link solto, sem sublinhado; link dentro de frase, sublinhado.**
+- *Link solto* é uma ação sozinha na linha ("Ver a semana", "Catálogo de componentes", "Sair (teste)", os erros do ErrorSummary, a ação do Toast). Fica em `primary-ink`, sem sublinhado em nenhum estado (normal, hover, pressionado, foco), com área tocável de `tap-target` (48px) e o anel `focus`. No hover e no pressionado muda só o fundo, para `surface-sunken`. Na web: `Button`/`ButtonLink` com `variant="ghost"` ou a classe `linkClass`; no celular: `Button variant="ghost"` ou `TextLink`.
+- *Link dentro de frase* fica num trecho de texto corrido ("Ainda não tem conta? **Criar conta**"). É sublinhado, para se distinguir das palavras em volta por mais do que a cor; na web, o sublinhado engrossa (`border-thick`) no hover. Na web: a classe `inlineLinkClass`; no celular: `<TextLink inline>` dentro de um `Text`.
 
 **Retorno ao usuário, do mais leve ao mais forte:** `Toast` (ação feita, some sozinho) → `AlertBanner` (fica na página até resolver) → `Modal` (decisão que não se desfaz fácil). Tela sem conteúdo: `EmptyState`; carregando: `Loading`; falhou: `ErrorState`; conquista: `Celebration`.
 

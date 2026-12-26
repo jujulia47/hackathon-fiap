@@ -20,7 +20,7 @@
 .ma-btn--forest { background: var(--forest); color: var(--on-forest); }
 .ma-btn--secondary { background: var(--surface-card); color: var(--ink); border-color: var(--line-strong); }
 .ma-btn--secondary:hover { background: var(--surface-sunken); }
-.ma-btn--ghost { background: transparent; color: var(--primary-ink); text-decoration: underline; text-underline-offset: 3px; }
+.ma-btn--ghost { background: transparent; color: var(--primary-ink); text-decoration: none; } /* loose link: no underline (README, Links) */
 .ma-btn--ghost:hover { background: var(--surface-sunken); }
 .ma-btn--danger { background: var(--surface-card); color: var(--error); border-color: var(--error); }
 .ma-btn--danger:hover { background: var(--error-surface); }
