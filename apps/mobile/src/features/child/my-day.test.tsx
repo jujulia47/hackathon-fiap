@@ -329,6 +329,30 @@ describe('Meu dia', () => {
     expect(fakes.occurrences.listOccurrences).toHaveBeenCalledTimes(2);
   });
 
+  it('a correction of an approval comes back live as "Vamos ajustar?" with the note, no punishment', async () => {
+    const done = fakeOccurrence({ id: 'bed', status: 'done', mark: 'independent', scheduledAt: '2026-12-22T10:00:00Z' });
+    const fakes = await openMyDay({ day: [done, BACKPACK] });
+    await screen.findByTestId('now-card');
+    fakes.occurrences.listOccurrences.mockResolvedValue({
+      ok: true,
+      value: [{ ...done, status: 'in_review', mark: null, revisionNote: 'Faltou guardar o travesseiro.', correctionCount: 1 }, BACKPACK],
+    });
+    await act(() => fakes.channel.change());
+    const card = await screen.findByTestId('now-card');
+    expect(await within(card).findByText(text.tone.child.inReview)).toBeOnTheScreen();
+    expect(within(card).getByText('Recado: Faltou guardar o travesseiro.')).toBeOnTheScreen();
+  });
+
+  it('a reconnection of the channel reads the day again', async () => {
+    const fakes = await openMyDay({ day: [BED] });
+    await screen.findByTestId('now-card');
+    const reads = fakes.occurrences.listOccurrences.mock.calls.length;
+    fakes.occurrences.listOccurrences.mockResolvedValue({ ok: true, value: [BED, BACKPACK] });
+    await act(() => fakes.channel.reconnect());
+    expect(await screen.findByTestId('occurrence-backpack')).toBeOnTheScreen();
+    expect(fakes.occurrences.listOccurrences.mock.calls.length).toBe(reads + 1);
+  });
+
   it('the channel closes in the background and opens again on return, with one read of the day', async () => {
     const listeners: ((state: AppStateStatus) => void)[] = [];
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {

@@ -41,6 +41,13 @@ interface Family {
 
 let family: Family;
 let other: { familyId: string; guardian: TestProfile; child: TestProfile };
+/** What correct_occurrence returns. */
+interface Correction {
+  occurrence: Occurrence & { correction_count: number; revision_count: number };
+  reversed: number;
+  absorbed: number;
+}
+
 const clients = {} as Record<'ana' | 'bruno' | 'marina' | 'joao' | 'pedro' | 'bia' | 'lia', SupabaseClient>;
 const names = new Map<string, string>();
 
@@ -251,10 +258,16 @@ describe('exception 2 (Pedro): parallel approval, correction with a spent credit
     expect(await balanceOf(pedroId)).toBe(10);
 
     // Correction within 24h.
-    const corrected = await act(clients.ana, 'correct_occurrence', {
+    // What the dialog says before: 25 to reverse, 10 left in the balance.
+    expect(await act<{ credit: number; balance: number }[]>(clients.ana, 'correction_preview', { occurrence_id: occurrenceId })).toEqual([
+      { credit: 25, balance: 10 },
+    ]);
+    const result = await act<Correction>(clients.ana, 'correct_occurrence', {
       occurrence_id: occurrenceId,
       reason: 'Mochila sem o caderno',
     });
+    expect(result).toMatchObject({ reversed: 25, absorbed: 15 });
+    const corrected = result.occurrence;
     expect(corrected).toMatchObject({
       status: 'in_review',
       correction_count: 1,
@@ -332,10 +345,66 @@ describe('correction window', () => {
     const recent = await occurrenceFor(family.lia);
     await startAndComplete(clients.lia, recent);
     await admin.from('occurrences').update({ done_at: hoursAgo(23) }).eq('id', recent);
-    const corrected = await act(clients.ana, 'correct_occurrence', { occurrence_id: recent, reason: 'Refazer' });
-    expect(corrected.status).toBe('in_review');
+    const corrected = await act<Correction>(clients.ana, 'correct_occurrence', { occurrence_id: recent, reason: 'Refazer' });
+    expect(corrected).toMatchObject({ occurrence: { status: 'in_review' }, reversed: 0, absorbed: 0 });
     // No crystals: nothing in the ledger.
     expect(await ledgerOf(recent)).toEqual([]);
+  });
+});
+
+describe('correction (B4-3)', () => {
+  it('the balance covers it: all of it leaves the balance, nothing absorbed; the redo gets "reminded"', async () => {
+    const occurrenceId = await occurrenceFor(family.bia, { needsConfirmation: true, crystals: 10 });
+    await startAndComplete(clients.bia, occurrenceId);
+    await act(clients.ana, 'approve_occurrence', { occurrence_id: occurrenceId });
+    const before = await balanceOf(family.bia.profileId);
+    expect(await act<{ credit: number; balance: number }[]>(clients.bruno, 'correction_preview', { occurrence_id: occurrenceId })).toEqual([
+      { credit: 10, balance: before },
+    ]);
+    const result = await act<Correction>(clients.bruno, 'correct_occurrence', { occurrence_id: occurrenceId, reason: 'Faltou o estojo' });
+    expect(result).toMatchObject({ reversed: 10, absorbed: 0, occurrence: { status: 'in_review', revision_note: 'Faltou o estojo' } });
+    expect(await balanceOf(family.bia.profileId)).toBe(before - 10);
+    expect((await ledgerOf(occurrenceId)).map((entry) => entry.kind)).not.toContain('family_adjustment');
+
+    await act(clients.bia, 'adjust_occurrence', { occurrence_id: occurrenceId });
+    await act(clients.bia, 'complete_occurrence', { occurrence_id: occurrenceId });
+    expect((await act(clients.ana, 'approve_occurrence', { occurrence_id: occurrenceId })).mark).toBe('reminded');
+  });
+
+  it('two guardians at once: one corrects, the other gets already_corrected with who, when and the note', async () => {
+    const occurrenceId = await occurrenceFor(family.joao, { needsConfirmation: true, crystals: 5 });
+    await startAndComplete(clients.joao, occurrenceId);
+    await act(clients.ana, 'approve_occurrence', { occurrence_id: occurrenceId });
+
+    const results = await Promise.all([
+      call<Correction>(clients.ana, 'correct_occurrence', { occurrence_id: occurrenceId, reason: 'Da Ana' }),
+      call<Correction>(clients.bruno, 'correct_occurrence', { occurrence_id: occurrenceId, reason: 'Do Bruno' }),
+    ]);
+    const winner = results.find((result) => !result.error);
+    const loser = results.find((result) => result.error);
+    expect(winner).toBeDefined();
+    expectRuleError(loser?.error ?? null, 'already_corrected');
+    const detail = JSON.parse(loser?.error?.details ?? '{}');
+    const winnerNote = winner?.data.occurrence.revision_note;
+    expect(detail.corrected_by_name).toBe(winnerNote === 'Da Ana' ? names.get(family.ana.profileId) : names.get(family.bruno.profileId));
+    expect(detail.note).toBe(winnerNote);
+    expect(Number.isNaN(Date.parse(detail.corrected_at))).toBe(false);
+    // Reversed once.
+    expect((await ledgerOf(occurrenceId)).filter((entry) => entry.kind === 'reversal')).toHaveLength(1);
+  });
+
+  it('a revision is not a correction: correcting an item in review is invalid_transition', async () => {
+    const occurrenceId = await occurrenceFor(family.joao, { needsConfirmation: true });
+    await startAndComplete(clients.joao, occurrenceId);
+    await act(clients.ana, 'request_revision', { occurrence_id: occurrenceId, note: 'Falta' });
+    expectRuleError((await call(clients.bruno, 'correct_occurrence', { occurrence_id: occurrenceId, reason: 'x' })).error, 'invalid_transition');
+  });
+
+  it('the preview is only for the family’s guardians', async () => {
+    const occurrenceId = await occurrenceFor(family.joao, { crystals: 3 });
+    expectRuleError((await call(clients.joao, 'correction_preview', { occurrence_id: occurrenceId })).error, 'not_allowed_for_actor');
+    const otherGuardian = await signIn(other.guardian.email);
+    expectRuleError((await call(otherGuardian, 'correction_preview', { occurrence_id: occurrenceId })).error, 'not_found');
   });
 });
 

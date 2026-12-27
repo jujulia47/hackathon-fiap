@@ -3,6 +3,7 @@
 import {
   addDays,
   compareLocalDates,
+  correctionMinutesLeft,
   weekDays,
   weekSummary,
   WEEK_SUMMARY_GROUPS,
@@ -15,7 +16,7 @@ import {
   type WeekSummaryGroup,
 } from '@hackathon/core';
 import Link from 'next/link';
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { linkClass } from '@/components/interactive-styles';
 import { Badge, CountBadge } from '@/components/ui/badge';
@@ -28,6 +29,10 @@ import { ErrorState } from '@/components/ui/error-state';
 import { Heading } from '@/components/ui/heading';
 import { LoadingState } from '@/components/ui/loading-state';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { useToast } from '@/components/ui/toast';
+import { CorrectionDialog } from '@/features/correction/components/correction-dialog';
+import { correctionResultText } from '@/features/correction/lib/correction-labels';
+import { useNow } from '@/hooks/use-now';
 import type { FamilyWeek } from '@/features/dashboard/lib/family-week';
 import { dayTitle, weekRangeLabel } from '@/features/dashboard/lib/week-labels';
 import { timeIn } from '@/lib/dates/today-in';
@@ -37,6 +42,10 @@ import { taskIconName } from '@/lib/task-icon';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.dashboard;
+const correctionText = messages.correction;
+
+/** The id of an entry of the week, so the focus can come back to it after a correction. */
+const entryId = (occurrenceId: string) => `week-entry-${occurrenceId}`;
 const NO_OCCURRENCES: OccurrenceListItem[] = [];
 const NO_TASKS: PlannableTask[] = [];
 
@@ -86,6 +95,19 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
 
   const range = weekRangeLabel(start, Number(today.slice(0, 4)));
 
+  // Correcting an approval (B4-3): "Corrigir" on done entries while the window is open.
+  const now = useNow();
+  const toast = useToast();
+  const [correcting, setCorrecting] = useState<OccurrenceListItem | null>(null);
+  // After a correction the button goes (the entry is in review): the focus goes to the entry.
+  const focusEntry = useRef<string | null>(null);
+  const correctionFinalFocus = () => {
+    const id = focusEntry.current;
+    focusEntry.current = null;
+    return id ? document.getElementById(id) : null;
+  };
+  const childNameOf = (childId: string) => shownChildren.find((child) => child.id === childId)?.displayName ?? '';
+
   let content;
   if (failed) {
     content = (
@@ -109,7 +131,13 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
         <ol aria-label={text.daysTitle} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {days.map((day) => (
             <li key={day.date} className="flex">
-              <DayCard day={day} timeZone={timeZone} childName={onlyChild ? null : (childId) => names.get(childId) ?? ''} />
+              <DayCard
+                day={day}
+                timeZone={timeZone}
+                childName={onlyChild ? null : (childId) => names.get(childId) ?? ''}
+                now={now}
+                onCorrect={setCorrecting}
+              />
             </li>
           ))}
         </ol>
@@ -140,6 +168,21 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
         {range}
       </p>
       {content}
+      <CorrectionDialog
+        occurrence={correcting}
+        childName={correcting ? childNameOf(correcting.childId) : ''}
+        timeZone={timeZone}
+        onClose={() => setCorrecting(null)}
+        finalFocus={correctionFinalFocus}
+        onDone={(occurrence, result) => {
+          focusEntry.current = entryId(occurrence.id);
+          toast.show({
+            variant: result.kind === 'corrected' ? 'success' : 'info',
+            message: correctionResultText(result, occurrence.task.title, childNameOf(occurrence.childId), timeZone),
+          });
+          setCorrecting(null);
+        }}
+      />
     </div>
   );
 }
@@ -202,9 +245,12 @@ interface DayCardProps {
   timeZone: string;
   /** The child's name on each entry, in the "Todos" tab; null in a child's tab. */
   childName: ((childId: string) => string) | null;
+  /** Now, for the correction window; null on the server (no "Corrigir" yet). */
+  now: Date | null;
+  onCorrect: (occurrence: OccurrenceListItem) => void;
 }
 
-function DayCard({ day, timeZone, childName }: DayCardProps) {
+function DayCard({ day, timeZone, childName, now, onCorrect }: DayCardProps) {
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={cx('flex flex-1 flex-col gap-3', cardSurface)}>
@@ -226,7 +272,7 @@ function DayCard({ day, timeZone, childName }: DayCardProps) {
         // A line between entries, not a box around each one (never a box inside a box).
         <ul className="flex flex-col">
           {day.entries.map((entry) => (
-            <EntryRow key={entryKey(entry)} entry={entry} timeZone={timeZone} childName={childName} />
+            <EntryRow key={entryKey(entry)} entry={entry} timeZone={timeZone} childName={childName} now={now} onCorrect={onCorrect} />
           ))}
         </ul>
       )}
@@ -237,13 +283,19 @@ function DayCard({ day, timeZone, childName }: DayCardProps) {
 const entryKey = (entry: WeekEntry<OccurrenceListItem>) =>
   entry.kind === 'recorded' ? entry.occurrence.id : `${entry.planned.taskId}-${entry.planned.day}`;
 
-function EntryRow({ entry, timeZone, childName }: { entry: WeekEntry<OccurrenceListItem> } & Omit<DayCardProps, 'day'>) {
+function EntryRow({ entry, timeZone, childName, now, onCorrect }: { entry: WeekEntry<OccurrenceListItem> } & Omit<DayCardProps, 'day'>) {
   const recorded = entry.kind === 'recorded' ? entry.occurrence : null;
+  // Done and still inside the correction window (from the approval, or the completion).
+  const minutesLeft = recorded && now ? correctionMinutesLeft(recorded, now) : null;
   const item = entry.kind === 'recorded' ? entry.occurrence : entry.planned;
   // Recorded: the time it was scheduled for, in the family's timezone. Planned: the task's time.
   const time = entry.kind === 'recorded' ? timeIn(entry.occurrence.scheduledAt, timeZone) : entry.planned.timeOfDay;
   return (
-    <li className={cx('flex items-start gap-3 py-3 first:pt-0 last:pb-0', dividedItem)}>
+    <li
+      id={recorded ? entryId(recorded.id) : undefined}
+      tabIndex={recorded ? -1 : undefined}
+      className={cx('flex items-start gap-3 py-3 outline-none first:pt-0 last:pb-0', dividedItem)}
+    >
       <CategorySquare category={item.task.category} icon={taskIconName(item.task)} />
       <div className="flex min-w-0 flex-col items-start gap-1">
         <p className="break-words text-body text-ink">
@@ -257,6 +309,15 @@ function EntryRow({ entry, timeZone, childName }: { entry: WeekEntry<OccurrenceL
             {text.planned}
           </Badge>
         )}
+        {recorded && minutesLeft !== null ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" icon={<Icon name="undo" className="size-icon-sm" />} onClick={() => onCorrect(recorded)}>
+              {correctionText.correct}
+              <span className="sr-only"> {item.task.title}</span>
+            </Button>
+            <span className="text-caption text-ink-muted">{correctionText.timeLeft(minutesLeft)}</span>
+          </div>
+        ) : null}
       </div>
     </li>
   );

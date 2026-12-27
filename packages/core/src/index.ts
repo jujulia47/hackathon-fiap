@@ -97,9 +97,11 @@ export {
 } from './errors/repository-errors';
 export {
   readAlreadyApprovedDetail,
+  readAlreadyCorrectedDetail,
   readTooManyAttemptsDetail,
   readVersionConflictDetail,
   type AlreadyApprovedDetail,
+  type AlreadyCorrectedDetail,
   type TooManyAttemptsDetail,
   type VersionConflictDetail,
 } from './errors/error-details';
@@ -178,6 +180,18 @@ export {
   type ConfirmationExit,
   type ConfirmationGroup,
 } from './tasks/confirmations';
+export {
+  correctApproval,
+  correctionMinutesLeft,
+  correctionSplit,
+  correctionWindowEndsAt,
+  type CorrectionOutcome,
+  type CorrectionPreview,
+  type CorrectionRepository,
+  type CorrectionResult,
+  type CorrectionSplit,
+  type CorrectOccurrenceInput,
+} from './tasks/correction';
 export type { AlertRepository, OpenHelpRequest, SystemNoticeEntry } from './alerts/alert-repository';
 export {
   SYSTEM_NOTICE_KINDS,

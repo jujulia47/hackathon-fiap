@@ -287,6 +287,7 @@ export const messages = {
       version_conflict: 'Esta tarefa mudou enquanto você editava. Confira a versão atual antes de salvar.',
       invalid_code: 'Código inválido. Confira o código com quem convidou você.',
       too_many_attempts: 'Muitas tentativas com código errado. Espere um pouco e tente de novo.',
+      already_corrected: 'Outro responsável já corrigiu esta aprovação.',
     } satisfies Record<RuleErrorCode, string>,
     infrastructure: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.',
     alreadyApprovedBy: (name: string, time: string) => `Já aprovada por ${name} às ${time}.`,
@@ -847,10 +848,50 @@ export const messages = {
       many: (count: number) => `${count} tarefas saíram da fila.`,
     },
   },
+  /**
+   * Correcting an approval (B4-3): the button on the week's done tasks, the dialog that says in plain
+   * words what happens, and the result. Names without articles ("de Luísa"), since the gender is not known.
+   */
+  correction: {
+    correct: 'Corrigir',
+    /** How long the window stays open, next to the button. */
+    timeLeft: (minutes: number) =>
+      minutes < 60 ? `Dá para corrigir por mais ${minutes} min` : `Dá para corrigir por mais ${Math.floor(minutes / 60)} h`,
+    title: 'Corrigir a aprovação',
+    description: (title: string, child: string) => `${title}, de ${child}.`,
+    preview: {
+      loading: 'Calculando os cristais…',
+      noCrystals: (child: string) => `A tarefa volta para ${child} refazer. Ela não tinha cristais.`,
+      whole: (amount: number, child: string) =>
+        `${amount === 1 ? 'O cristal sai' : `Os ${amount} cristais saem`} do saldo de ${child}. A tarefa volta para refazer.`,
+      partial: (fromBalance: number, absorbed: number, child: string) =>
+        `${child} já usou parte dos cristais. ${fromBalance} ${fromBalance === 1 ? 'sai' : 'saem'} do saldo e ${absorbed} ${absorbed === 1 ? 'fica' : 'ficam'} como ajuste da família. A tarefa volta para refazer.`,
+      allSpent: (amount: number, child: string) =>
+        `${child} já usou ${amount === 1 ? 'o cristal' : `os ${amount} cristais`}. ${amount === 1 ? 'Ele fica' : 'Eles ficam'} como ajuste da família. A tarefa volta para refazer.`,
+      unknown: (child: string) => `A tarefa volta para ${child} refazer, e os cristais da tarefa saem do saldo.`,
+    },
+    noteLabel: 'O que precisa refazer?',
+    noteHint: 'A criança lê esta nota como "Vamos ajustar?". Diga o que falta, com carinho.',
+    noteRequired: 'Escreva o que precisa refazer.',
+    noteTooLong: (max: number) => `Use até ${max} caracteres.`,
+    submit: 'Corrigir',
+    sending: 'Corrigindo…',
+    errorTitle: 'Não deu para corrigir',
+    /** The Toast after it. */
+    done: {
+      whole: (title: string, child: string, amount: number) =>
+        `Correção feita: ${title} voltou para ${child}. ${amount === 1 ? '1 cristal saiu' : `${amount} cristais saíram`} do saldo.`,
+      partial: (title: string, child: string, fromBalance: number, absorbed: number) =>
+        `Correção feita: ${title} voltou para ${child}. ${fromBalance} saíram do saldo e ${absorbed} ficaram como ajuste da família.`,
+      noCrystals: (title: string, child: string) => `Correção feita: ${title} voltou para ${child}.`,
+    },
+    alreadyBy: (name: string, time: string) => `${name} já tinha corrigido esta aprovação às ${time}.`,
+    alreadyCorrected: 'Esta aprovação já tinha sido corrigida.',
+  },
   alerts: {
     metadataTitle: 'Alertas · Hackathon FIAP',
     title: 'Alertas',
-    intro: 'Pedidos de ajuda das crianças e o que o sistema fez sozinho, do mais novo para o mais antigo.',
+    intro: 'Pedidos de ajuda das crianças, o que o sistema fez sozinho e as correções de outros responsáveis, do mais novo para o mais antigo.',
     loading: 'Carregando os alertas…',
     loadError: 'Não deu para carregar os alertas',
     emptyTitle: 'Tudo tranquilo por aqui',
@@ -868,8 +909,10 @@ export const messages = {
       attended: (child: string) => `Pronto: ${child} vai ver "A ajuda chegou!".`,
     },
     system: {
-      title: 'O que o sistema fez',
-      empty: 'O sistema não mudou nada sozinho por enquanto.',
+      title: 'O que mudou',
+      empty: 'Nada mudou sem você por enquanto.',
+      /** When the guardian who corrected is no longer in the family. */
+      someGuardian: 'Outro responsável',
       markAllRead: 'Marcar todas como lidas',
       marking: 'Marcando…',
       markedAll: 'Todas marcadas como lidas.',
@@ -890,7 +933,9 @@ export const messages = {
         confirmation_released: (child: string, title: string) => `${title} de ${child} deixou de pedir confirmação.`,
         confirmation_restored: (child: string, title: string) => `${title} de ${child} voltou a pedir confirmação.`,
         device_disconnected: (child: string) => `O celular de ${child} foi desconectado por falta de uso.`,
-      } satisfies Record<SystemNoticeKind, (child: string, title: string) => string>,
+        approval_corrected: (child: string, title: string, guardian: string) =>
+          `${guardian} corrigiu a aprovação de ${title} de ${child}. A tarefa voltou para refazer.`,
+      } satisfies Record<SystemNoticeKind, (child: string, title: string, guardian: string) => string>,
     },
     /** "agora", "há 5 minutos", "há 2 horas", "há 3 dias". */
     elapsed: {

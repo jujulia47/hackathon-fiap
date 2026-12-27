@@ -20,6 +20,8 @@ interface NoticeRow {
   entity: string;
   entity_id: string;
   created_at: string;
+  actor_id: string | null;
+  actor_name: string | null;
   child_id: string | null;
   task_id: string | null;
   task_title: string | null;
@@ -45,6 +47,7 @@ function toSystemNoticeEntry(row: NoticeRow): SystemNoticeEntry {
     entity: row.entity,
     entityId: row.entity_id,
     createdAt: row.created_at,
+    actor: row.actor_id ? { id: row.actor_id, name: row.actor_name ?? '' } : null,
     childId: row.child_id,
     task: row.task_id && row.task_title !== null ? { id: row.task_id, title: row.task_title } : null,
     read: row.read,
@@ -53,8 +56,8 @@ function toSystemNoticeEntry(row: NoticeRow): SystemNoticeEntry {
 
 /**
  * The alerts center (B4-2). Help requests are read through the RLS (help_requests has no family:
- * its policy goes through the occurrence); the system's changes come from list_system_notices,
- * which only a guardian may call.
+ * its policy goes through the occurrence); the system's changes and the other guardians'
+ * corrections come from list_system_notices, which only a guardian may call.
  */
 export class SupabaseAlertRepository implements AlertRepository {
   constructor(private readonly client: DatabaseClient) {}

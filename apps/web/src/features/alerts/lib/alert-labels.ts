@@ -20,11 +20,16 @@ export const NOTICE_ICONS: Record<SystemNoticeKind, IconName> = {
   confirmation_released: 'check',
   confirmation_restored: 'stamp',
   device_disconnected: 'sign-out',
+  approval_corrected: 'pencil',
 };
 
-/** One sentence: "Arrumar a mochila de Luísa foi confirmada automaticamente depois de 24 horas." */
+/**
+ * One sentence: "Arrumar a mochila de Luísa foi confirmada automaticamente depois de 24 horas.",
+ * "Ana corrigiu a aprovação de Arrumar a mochila de Luísa. …".
+ */
 export function noticeLine(notice: SystemNotice, childName: (childId: string) => string | null): string {
   const child = (notice.childId && childName(notice.childId)) || text.system.someone;
   const title = notice.task?.title ?? text.system.someTask;
-  return text.system.kinds[notice.kind](child, title);
+  const guardian = notice.actor?.name || text.system.someGuardian;
+  return text.system.kinds[notice.kind](child, title, guardian);
 }

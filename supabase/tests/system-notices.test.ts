@@ -24,6 +24,8 @@ interface Notice {
   entity: string;
   entity_id: string;
   created_at: string;
+  actor_id: string | null;
+  actor_name: string | null;
   child_id: string | null;
   task_id: string | null;
   task_title: string | null;
@@ -158,6 +160,32 @@ describe('mark_notices_read', () => {
       .from('audit_log_reads')
       .insert({ audit_id: approved.auditId, profile_id: bruno.profileId });
     expect(error?.code).toBe(PERMISSION_DENIED);
+  });
+});
+
+describe('corrections by the other guardians (B4-3)', () => {
+  it('Bruno’s correction shows to Ana with his name, not to Bruno; Ana can mark it read', async () => {
+    const taskId = await family.createTask({ needsConfirmation: true, crystals: 4 });
+    const occurrenceId = await family.createOccurrence(taskId, { needsConfirmation: true });
+    await act(clients.child, 'start_occurrence', { occurrence_id: occurrenceId });
+    await act(clients.child, 'complete_occurrence', { occurrence_id: occurrenceId });
+    await act(clients.ana, 'approve_occurrence', { occurrence_id: occurrenceId });
+    await act(clients.bruno, 'correct_occurrence', { occurrence_id: occurrenceId, reason: 'Faltou o caderno' });
+
+    const forAna = (await notices(clients.ana)).find((entry) => entry.entity_id === occurrenceId && entry.action === 'correct');
+    expect(forAna).toMatchObject({
+      actor_id: bruno.profileId,
+      actor_name: 'Guardian notices-bruno',
+      child_id: family.child.profileId,
+      task_id: taskId,
+      read: false,
+    });
+    // Approvals by a guardian are not notices; Bruno does not see his own correction.
+    expect((await notices(clients.ana)).filter((entry) => entry.entity_id === occurrenceId).map((entry) => entry.action)).toEqual(['correct']);
+    expect((await notices(clients.bruno)).filter((entry) => entry.entity_id === occurrenceId)).toEqual([]);
+
+    expect(await act<number>(clients.bruno, 'mark_notices_read', { audit_ids: [forAna!.id] })).toBe(0);
+    expect(await act<number>(clients.ana, 'mark_notices_read', { audit_ids: [forAna!.id] })).toBe(1);
   });
 });
 

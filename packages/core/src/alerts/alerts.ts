@@ -1,9 +1,10 @@
-// Rules of the alerts center (B4-2): which of the system's changes become notices and of what kind,
-// how many alerts are unread, and how long ago something happened, said in one unit.
+// Rules of the alerts center (B4-2): which changes (the system's, and since B4-3 the other guardians'
+// corrections) become notices and of what kind, how many alerts are unread, and how long ago
+// something happened, said in one unit.
 import type { OpenHelpRequest, SystemNoticeEntry } from './alert-repository';
 
 /**
- * The system's changes the center knows how to say, by the audit log's action and entity. Others
+ * The changes the center knows how to say, by the audit log's action and entity. Others
  * (the kinds of later blocks: level, achievement, exchange) are left out until they get a kind here.
  */
 export const SYSTEM_NOTICE_KINDS = {
@@ -15,6 +16,8 @@ export const SYSTEM_NOTICE_KINDS = {
   confirmation_released: { action: 'release_confirmation', entity: 'task' },
   confirmation_restored: { action: 'restore_confirmation', entity: 'task' },
   device_disconnected: { action: 'revoke_inactive_device', entity: 'device' },
+  /** By another guardian (B4-3): "Ana corrigiu a aprovação de Arrumar a mochila". */
+  approval_corrected: { action: 'correct', entity: 'occurrence' },
 } as const satisfies Record<string, { action: string; entity: string }>;
 
 export type SystemNoticeKind = keyof typeof SYSTEM_NOTICE_KINDS;

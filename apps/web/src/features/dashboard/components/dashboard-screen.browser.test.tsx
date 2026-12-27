@@ -178,3 +178,64 @@ describe('DashboardScreen: fast switches never show an older answer', () => {
     expect(screen.queryByText(titleOf('2026-11-30', FAKE_CHILD.id))).toBeNull();
   });
 });
+
+describe('DashboardScreen: correcting an approval (B4-3)', () => {
+  // Now is 23/12 12:00 in São Paulo (15:00Z).
+  const approvedTwoHoursAgo = fakeOccurrence({
+    id: 'fresh',
+    day: '2026-12-23',
+    status: 'done',
+    doneAt: '2026-12-23T12:50:00Z',
+    approvedAt: '2026-12-23T13:00:00Z',
+    task: { title: 'Arrumar a mochila', icon: 'backpack', category: 'school', stepCount: 0 },
+  });
+  const approvedTwoDaysAgo = fakeOccurrence({
+    id: 'old',
+    day: '2026-12-21',
+    status: 'done',
+    doneAt: '2026-12-21T12:00:00Z',
+    approvedAt: '2026-12-21T12:30:00Z',
+    task: { title: 'Ler 10 minutos', icon: 'book', category: 'school', stepCount: 0 },
+  });
+  const correctButton = (title: string) => screen.queryByRole('button', { name: new RegExp(`^${messages.correction.correct}\\s?${title}$`) });
+
+  it('"Corrigir" only inside the 24h window, with the time left; not for one done without a date', async () => {
+    renderScreen({ occurrences: [approvedTwoHoursAgo, approvedTwoDaysAgo, fakeOccurrence({ id: 'no-date', day: '2026-12-22', status: 'done' })] });
+    await vi.waitFor(() => expect(correctButton('Arrumar a mochila')).not.toBeNull());
+    expect(screen.getByText(messages.correction.timeLeft(22 * 60))).toBeVisible();
+    expect(correctButton('Ler 10 minutos')).toBeNull();
+    expect(screen.getAllByRole('button', { name: new RegExp(`^${messages.correction.correct}`) })).toHaveLength(1);
+  });
+
+  it('corrects: the dialog explains the split, the Toast says the result and the entry is back in review', async () => {
+    const calls: unknown[] = [];
+    renderScreen({
+      occurrences: [approvedTwoHoursAgo],
+      correctionPreview: { credit: 10, balance: 4 },
+      onCall: (method, input) => calls.push({ method, input }),
+    });
+    await userEvent.click(await vi.waitFor(() => correctButton('Arrumar a mochila') ?? Promise.reject(new Error('no button'))));
+    const dialog = await screen.findByRole('dialog', { name: messages.correction.title });
+    await within(dialog).findByText(messages.correction.preview.partial(4, 6, FAKE_CHILD.displayName));
+    await userEvent.type(within(dialog).getByRole('textbox', { name: messages.correction.noteLabel }), 'Faltou o estojo.');
+    await userEvent.click(within(dialog).getByRole('button', { name: messages.correction.submit }));
+
+    await screen.findByText(messages.correction.done.partial('Arrumar a mochila', FAKE_CHILD.displayName, 4, 6));
+    expect(calls).toEqual([{ method: 'correctOccurrence', input: { occurrenceId: 'fresh', note: 'Faltou o estojo.' } }]);
+    await vi.waitFor(() => expect(correctButton('Arrumar a mochila')).toBeNull());
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement?.id).toBe('week-entry-fresh');
+  });
+
+  it('someone else corrected first: the Toast says who, and nothing breaks', async () => {
+    renderScreen({
+      occurrences: [approvedTwoHoursAgo],
+      alreadyCorrected: { fresh: { correctedBy: 'g2', correctedByName: 'Bruno', correctedAt: '2026-12-23T14:30:00Z', note: 'Faltou o estojo.' } },
+    });
+    await userEvent.click(await vi.waitFor(() => correctButton('Arrumar a mochila') ?? Promise.reject(new Error('no button'))));
+    const dialog = await screen.findByRole('dialog', { name: messages.correction.title });
+    await userEvent.type(within(dialog).getByRole('textbox', { name: messages.correction.noteLabel }), 'Refazer.');
+    await userEvent.click(within(dialog).getByRole('button', { name: messages.correction.submit }));
+    await screen.findByText(messages.correction.alreadyBy('Bruno', messages.confirmations.clock(11, 30)));
+  });
+});

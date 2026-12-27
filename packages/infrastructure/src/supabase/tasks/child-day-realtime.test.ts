@@ -1,12 +1,14 @@
 // Integration test against the local Supabase: the child's phone hears its own day through Realtime
 // (postgres_changes on occurrences and tasks), and another child hears nothing, even when asking for
-// the first child's rows: the RLS decides what reaches each user, not the filter.
+// the first child's rows: the RLS decides what reaches each user, not the filter. Deletes are not
+// listened to (B4-3): Realtime cannot check a deleted row, so another family's deletes would arrive.
 import type { ChildDayChannelStatus, ChildDaySubscription, ChildMember } from '@hackathon/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signInAnonymously } from '@hackathon/infrastructure';
 import { SupabaseDeviceRepository } from '../devices/supabase-device-repository';
 import { SupabaseFamilyRepository } from '../family/supabase-family-repository';
 import {
+  admin,
   birthMonthYearsAgo,
   cleanup,
   expectOk,
@@ -123,5 +125,32 @@ describe('subscribeToChildDay', () => {
     );
     await sleep(QUIET_MS);
     expect(heard.count).toBe(0);
+  }, TEST_MS);
+
+  it("another family's deletes do not reach Luísa's phone; her own changes still do", async () => {
+    // Another family with a child, a task and its occurrences, removed as a whole (the cascade deletes them).
+    const other = await signedInClient('realtime-other');
+    const otherFamily = new SupabaseFamilyRepository(other.client);
+    const otherContext = expectOk(await otherFamily.createFamily({ familyName: 'Família Dias', displayName: 'Rui', avatarColor: 'teal' }));
+    trackFamily(otherContext.family.id);
+    const bia = expectOk(await otherFamily.addChild({ displayName: 'Bia', birthMonth: birthMonthYearsAgo(7), mode: 'child', avatarColor: 'gold' }));
+    const otherTask = expectOk(
+      await new SupabaseTaskRepository(other.client).saveTask({ childId: bia.id, title: 'Varrer', icon: 'broom', category: 'home', daysOfWeek: EVERY_DAY, timeOfDay: '23:55' }),
+    );
+
+    const phone = await pairedPhone(luisa.id);
+    const { live, heard } = listen(phone, luisa.id);
+    await within(live, JOIN_MS);
+
+    expect((await admin.from('tasks').delete().eq('id', otherTask.id)).error).toBeNull();
+    expect((await admin.from('families').delete().eq('id', otherContext.family.id)).error).toBeNull();
+    await sleep(QUIET_MS);
+    expect(heard.count).toBe(0);
+
+    expectOk(
+      await tasks.saveTask({ childId: luisa.id, title: 'Separar a roupa', icon: 'shirt', category: 'home', daysOfWeek: EVERY_DAY, timeOfDay: '23:54' }),
+    );
+    await within(heard.first!, WAIT_MS);
+    expect(heard.count).toBeGreaterThan(0);
   }, TEST_MS);
 });

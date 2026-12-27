@@ -29,6 +29,12 @@ describe('noticeLine', () => {
     expect(noticeLine(device!, names)).toBe('O celular de Luísa foi desconectado por falta de uso.');
   });
 
+  it('a correction by another guardian says who', () => {
+    const [corrected] = toSystemNotices([fakeNotice({ action: 'correct', actor: { id: 'guardian-2', name: 'Bruno' } })]);
+    expect(noticeLine(corrected!, names)).toBe('Bruno corrigiu a aprovação de Arrumar a mochila de Luísa. A tarefa voltou para refazer.');
+    expect(noticeLine({ ...corrected!, actor: null }, names)).toMatch(/^Outro responsável corrigiu/);
+  });
+
   it('without a known child or task, says it in general words', () => {
     expect(noticeLine({ ...approved!, childId: 'gone', task: null }, names)).toBe(
       'Uma tarefa de uma criança foi confirmada automaticamente depois de 24 horas.',

@@ -3,9 +3,13 @@
 import {
   approveConfirmation,
   approveConfirmations,
+  correctApproval,
   requestConfirmationRevision,
   toSystemNotices,
   type ConfirmationOutcome,
+  type CorrectionPreview,
+  type CorrectionResult,
+  type CorrectOccurrenceInput,
   type FamilyChannelStatus,
   type FamilyLiveSource,
   type OpenHelpRequest,
@@ -262,6 +266,20 @@ export const api = createApi({
       queryFn: (occurrenceIds, queryApi) => call(queryApi, (r) => r.confirmations.listConfirmationOutcomes(occurrenceIds)),
     }),
 
+    // Correcting an approval (B4-3) ---------------------------------------------------------
+    // What a correction would reverse now (the dialog's explanation). Tagged with the occurrences:
+    // a live change of the ledger's source (an approval, a correction) reads it again.
+    getCorrectionPreview: build.query<CorrectionPreview, string>({
+      queryFn: (occurrenceId, queryApi) => call(queryApi, (r) => r.corrections.getCorrectionPreview(occurrenceId)),
+      providesTags: ['Occurrences'],
+      keepUnusedDataFor: 0,
+    }),
+    // already_corrected is an outcome (who corrected first); other rules and the network are errors.
+    correctApproval: build.mutation<CorrectionResult, CorrectOccurrenceInput>({
+      queryFn: (input, queryApi) => call(queryApi, (r) => correctApproval(r.corrections, input)),
+      invalidatesTags: ['Occurrences', 'Confirmations', 'Alerts'],
+    }),
+
     // The alerts center (B4-2) ------------------------------------------------------------
     listOpenHelpRequests: build.query<OpenHelpRequest[], void>({
       queryFn: (_arg, queryApi) => call(queryApi, (r) => r.alerts.listOpenHelpRequests()),
@@ -318,4 +336,6 @@ export const {
   useListSystemNoticesQuery,
   useMarkNoticesReadMutation,
   useAttendHelpRequestMutation,
+  useGetCorrectionPreviewQuery,
+  useCorrectApprovalMutation,
 } = api;

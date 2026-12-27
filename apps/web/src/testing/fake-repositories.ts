@@ -2,9 +2,14 @@
 // call answers as the story needs (at once, never, or with an error).
 import {
   DEFAULT_RULES_CONFIG,
+  correctionSplit,
   fail,
   ok,
   type AlreadyApprovedDetail,
+  type AlreadyCorrectedDetail,
+  type CorrectOccurrenceInput,
+  type CorrectionOutcome,
+  type CorrectionPreview,
   type BatchApprovalItem,
   type ChildDaySubscription,
   type ChildMember,
@@ -201,6 +206,7 @@ export function fakeNotice(overrides: Partial<SystemNoticeEntry> = {}): SystemNo
     entity: 'occurrence',
     entityId: 'occurrence-2026-12-21',
     createdAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+    actor: null,
     childId: FAKE_CHILD.id,
     task: { id: 'task-1', title: 'Arrumar a mochila' },
     read: false,
@@ -293,6 +299,12 @@ export interface FakeOptions {
    * revisions made through this fake add theirs.
    */
   outcomes?: Record<string, ConfirmationOutcome>;
+  /** What correction_preview answers (default: 10 crystals, all still in the balance). */
+  correctionPreview?: CorrectionPreview;
+  /** How correction_preview answers (default: as queries). */
+  previewQueries?: FakeBehavior;
+  /** Ids another guardian corrected first: correcting them answers already_corrected with this detail. */
+  alreadyCorrected?: Record<string, AlreadyCorrectedDetail>;
   /** Open help requests; attending one takes it out. */
   helpRequests?: OpenHelpRequest[];
   /** The system's changes, newest first; marking them read sets read. */
@@ -328,6 +340,9 @@ export function fakeRepositories({
   alreadyApproved = {},
   listAwaitingConfirmation,
   outcomes: initialOutcomes = {},
+  correctionPreview = { credit: 10, balance: 10 },
+  previewQueries,
+  alreadyCorrected = {},
   helpRequests: initialHelpRequests = [],
   notices: initialNotices = [],
   alertQueries,
@@ -410,15 +425,46 @@ export function fakeRepositories({
     listSkills: ({ mode }: SkillFilter = {}) =>
       answer(queries, () => FAKE_SKILLS.filter((skill) => !mode || skill.modes.includes(mode))),
   };
+  // Correcting an approval puts the item back in review, so the next read of the week shows it.
+  let occurrenceItems = [...occurrenceList];
   const occurrences = {
     listOccurrences:
       listOccurrences ??
       (({ childIds, from, to }: OccurrenceRange) =>
         answer(queries, () =>
-          occurrenceList
+          occurrenceItems
             .filter((item) => childIds.includes(item.childId) && item.day >= from && item.day <= to)
             .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)),
         )),
+  };
+  const corrections = {
+    getCorrectionPreview: (occurrenceId: string) => {
+      void occurrenceId;
+      return answer(previewQueries ?? queries, () => correctionPreview);
+    },
+    correctOccurrence: (input: CorrectOccurrenceInput): RepositoryResult<CorrectionOutcome> => {
+      onCall?.('correctOccurrence', input);
+      const detail = alreadyCorrected[input.occurrenceId];
+      if (mutations === 'ok' && detail) return Promise.resolve(fail({ kind: 'rule', code: 'already_corrected', detail }));
+      return answer(mutations, () => {
+        const found = occurrenceItems.find((item) => item.id === input.occurrenceId);
+        const corrected = {
+          ...found,
+          id: input.occurrenceId,
+          status: 'in_review' as const,
+          revisionNote: input.note,
+          correctionCount: (found?.correctionCount ?? 0) + 1,
+          mark: null,
+          approvedBy: null,
+          approvedAt: null,
+        };
+        occurrenceItems = occurrenceItems.map((item) => (item.id === input.occurrenceId ? ({ ...item, ...corrected } as OccurrenceListItem) : item));
+        const occurrence: Record<string, unknown> = { ...corrected };
+        delete occurrence.task;
+        const { reversed, absorbed } = correctionSplit(correctionPreview.credit, correctionPreview.balance);
+        return { occurrence: occurrence as unknown as Occurrence, reversed, absorbed };
+      });
+    },
   };
   const phones = new Map(Object.entries(initialDevices));
   const openCodes = new Map<string, { expiresAt: string; reads: number }>();
@@ -513,5 +559,5 @@ export function fakeRepositories({
         helpList = helpList.filter((help) => help.id !== helpRequestId);
       }),
   };
-  return { family, invites, tasks, occurrences, confirmations, devices, alerts, live } as unknown as Repositories;
+  return { family, invites, tasks, occurrences, corrections, confirmations, devices, alerts, live } as unknown as Repositories;
 }

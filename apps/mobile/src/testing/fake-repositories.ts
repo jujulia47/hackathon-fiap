@@ -192,6 +192,8 @@ function fakeChildDayChannel() {
   return {
     subscribeToChildDay,
     change: () => listeners.filter((listener) => listener.open).forEach((listener) => listener.onChange()),
+    /** The channel falls and Supabase subscribes it again (a reconnection). */
+    reconnect: () => listeners.filter((listener) => listener.open).forEach((listener) => listener.onStatus?.('subscribed')),
     get open() {
       return listeners.filter((listener) => listener.open).length;
     },

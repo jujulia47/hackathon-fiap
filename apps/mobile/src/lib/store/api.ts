@@ -32,6 +32,12 @@ async function call<T>(
 export const TAG_TYPES = ['Family', 'Members', 'Invites', 'Tasks', 'Skills', 'Occurrences', 'Devices'] as const;
 
 /**
+ * The tags the phone's Realtime channels keep fresh (ADR-009): read again, all of them, when a
+ * channel (re)connects or the app comes back, since changes missed meanwhile are not replayed.
+ */
+export const LIVE_TAGS = ['Occurrences'] as const;
+
+/**
  * Where the app opens. child: the session is the child's (their context). disconnected: there was a
  * session, but no profile is linked to it any more (a guardian disconnected the phone, or another
  * phone took its place); the session is already erased. none: no session on this phone.

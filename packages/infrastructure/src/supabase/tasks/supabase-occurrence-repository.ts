@@ -7,6 +7,10 @@ import {
   type ConfirmationItem,
   type ConfirmationOutcome,
   type ConfirmationRepository,
+  type CorrectionOutcome,
+  type CorrectionPreview,
+  type CorrectionRepository,
+  type CorrectOccurrenceInput,
   type HelpRequest,
   type MarkStepInput,
   type Occurrence,
@@ -22,7 +26,7 @@ import {
 } from '@hackathon/core';
 import type { DatabaseClient } from '../client';
 import { requireFound, runQuery } from '../errors';
-import { channelCloser, channelTopic, reportStatus } from '../realtime';
+import { channelTopic, onRowChanges, openAuthorizedChannel } from '../realtime';
 import {
   CONFIRMATION_COLUMNS,
   OCCURRENCE_DETAIL_COLUMNS,
@@ -46,7 +50,8 @@ export class SupabaseOccurrenceRepository
     ChildDayRepository,
     OccurrenceActionsRepository,
     OccurrenceLiveRepository,
-    ConfirmationRepository
+    ConfirmationRepository,
+    CorrectionRepository
 {
   constructor(private readonly client: DatabaseClient) {}
 
@@ -69,7 +74,8 @@ export class SupabaseOccurrenceRepository
   /**
    * One Realtime channel for the child's occurrences and tasks. Each change calls onChange (the
    * screen reads its day again); the RLS of each table decides what reaches this user, the child_id
-   * filter only saves traffic. Inserts and updates: nothing in the app deletes these rows.
+   * filter only saves traffic. Inserts and updates only (onRowChanges): a delete would reach every
+   * subscriber of any family, and nothing in the app deletes these rows.
    */
   subscribeToChildDay(
     childId: string,
@@ -77,12 +83,12 @@ export class SupabaseOccurrenceRepository
     onStatus?: (status: ChildDayChannelStatus) => void,
   ): ChildDaySubscription {
     const filter = `child_id=eq.${childId}`;
-    const channel = this.client
-      .channel(channelTopic(`child-day:${childId}`))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'occurrences', filter }, () => onChange())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks', filter }, () => onChange())
-      .subscribe(reportStatus(onStatus));
-    return channelCloser(this.client, channel);
+    return openAuthorizedChannel(
+      this.client,
+      channelTopic(`child-day:${childId}`),
+      (channel) => onRowChanges(onRowChanges(channel, 'occurrences', filter, onChange), 'tasks', filter, onChange),
+      onStatus,
+    );
   }
 
   getOccurrence(occurrenceId: string): RepositoryResult<OccurrenceDetail> {
@@ -146,18 +152,18 @@ export class SupabaseOccurrenceRepository
     onChange: () => void,
     onStatus?: (status: ChildDayChannelStatus) => void,
   ): ChildDaySubscription {
-    const channel = this.client
-      .channel(channelTopic(`occurrence:${occurrenceId}`))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'occurrences', filter: `id=eq.${occurrenceId}` }, () =>
-        onChange(),
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'help_requests', filter: `occurrence_id=eq.${occurrenceId}` },
-        () => onChange(),
-      )
-      .subscribe(reportStatus(onStatus));
-    return channelCloser(this.client, channel);
+    return openAuthorizedChannel(
+      this.client,
+      channelTopic(`occurrence:${occurrenceId}`),
+      (channel) =>
+        onRowChanges(
+          onRowChanges(channel, 'occurrences', `id=eq.${occurrenceId}`, onChange),
+          'help_requests',
+          `occurrence_id=eq.${occurrenceId}`,
+          onChange,
+        ),
+      onStatus,
+    );
   }
 
   // The confirmation queue (B4-1) -------------------------------------------------------------
@@ -197,6 +203,27 @@ export class SupabaseOccurrenceRepository
     return runQuery(
       () => this.client.from('occurrences').select('id, status, approved_by').in('id', occurrenceIds),
       (rows) => rows.map((row) => ({ occurrenceId: row.id, status: row.status, approvedBy: row.approved_by })),
+    );
+  }
+
+  // Correcting an approval (B4-3) ---------------------------------------------------------------
+
+  /** correction_preview answers one row: the credit to reverse and the child's balance. */
+  getCorrectionPreview(occurrenceId: string): RepositoryResult<CorrectionPreview> {
+    return runQuery(
+      () => this.client.rpc('correction_preview', { occurrence_id: occurrenceId }),
+      (rows) => ({ credit: rows[0]?.credit ?? 0, balance: rows[0]?.balance ?? 0 }),
+    );
+  }
+
+  /** correct_occurrence answers { occurrence, reversed, absorbed }. */
+  correctOccurrence({ occurrenceId, note }: CorrectOccurrenceInput): RepositoryResult<CorrectionOutcome> {
+    return runQuery(
+      () => this.client.rpc('correct_occurrence', { occurrence_id: occurrenceId, reason: note }),
+      (data) => {
+        const { occurrence, reversed, absorbed } = data as { occurrence: OccurrenceRow; reversed: number; absorbed: number };
+        return { occurrence: toOccurrence(occurrence), reversed, absorbed };
+      },
     );
   }
 

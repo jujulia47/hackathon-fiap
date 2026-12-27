@@ -1,5 +1,6 @@
 // Shared pieces of the Realtime channels (ADR-009): a unique topic per subscription, the channel's
-// status in the core's words, and an unsubscribe that is safe to call twice.
+// status in the core's words, a channel that joins with the user's token and closes safely twice,
+// and the bindings of inserts and updates (never deletes).
 import type { ChildDayChannelStatus, ChildDaySubscription } from '@hackathon/core';
 import type { DatabaseClient } from './client';
 
@@ -16,18 +17,6 @@ export function reportStatus(onStatus: ((status: ChildDayChannelStatus) => void)
   return (status: string) => {
     if (status === 'SUBSCRIBED') onStatus?.('subscribed');
     else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') onStatus?.('error');
-  };
-}
-
-/** unsubscribe of a channel; calling it twice is harmless. */
-export function channelCloser(client: DatabaseClient, channel: ReturnType<DatabaseClient['channel']>): ChildDaySubscription {
-  let closed = false;
-  return {
-    unsubscribe: async () => {
-      if (closed) return;
-      closed = true;
-      await client.removeChannel(channel);
-    },
   };
 }
 
@@ -62,4 +51,17 @@ export function openAuthorizedChannel(
       if (channel) await client.removeChannel(channel);
     },
   };
+}
+
+/**
+ * Binds the inserts and updates of a table (never "*"): Realtime cannot check a deleted row against
+ * the RLS or the filter, so a delete anywhere (another family removed, with its cascade) would reach
+ * every subscriber. The apps delete none of the rows they listen to.
+ */
+export function onRowChanges(channel: Channel, table: string, filter: string | undefined, handler: () => void): Channel {
+  let bound = channel;
+  for (const event of ['INSERT', 'UPDATE'] as const) {
+    bound = bound.on('postgres_changes', { event, schema: 'public', table, ...(filter ? { filter } : {}) }, handler);
+  }
+  return bound;
 }

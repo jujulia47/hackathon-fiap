@@ -13,7 +13,15 @@ const names = () => 'Luísa';
 /** One notice of each kind the center knows, the first ones unread. */
 const NOTICES = toSystemNotices(
   (Object.entries(SYSTEM_NOTICE_KINDS) as [SystemNoticeKind, { action: string; entity: string }][]).map(([kind, { action, entity }], index) =>
-    fakeNotice({ id: kind, action, entity, read: index > 3, createdAt: new Date(NOW.getTime() - (index + 1) * 50 * 60_000).toISOString() }),
+    fakeNotice({
+      id: kind,
+      action,
+      entity,
+      // A correction comes from another guardian, with their name; the rest is the system's.
+      actor: action === 'correct' ? { id: 'guardian-2', name: 'Bruno' } : null,
+      read: index > 3,
+      createdAt: new Date(NOW.getTime() - (index + 1) * 50 * 60_000).toISOString(),
+    }),
   ),
 );
 const [UNREAD] = NOTICES;

@@ -16,6 +16,9 @@ export const RULE_ERROR_CODES = [
   'invalid_code',
   // Too many failed invite codes. Detail: { retry_after } (ISO date-time).
   'too_many_attempts',
+  // Someone corrected the approval first (B4-3). Detail: { corrected_by, corrected_by_name,
+  // corrected_at, note }.
+  'already_corrected',
 ] as const;
 
 export type RuleErrorCode = (typeof RULE_ERROR_CODES)[number];

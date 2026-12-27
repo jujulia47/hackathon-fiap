@@ -6,7 +6,7 @@ import {
   type FamilyLiveSource,
 } from '@hackathon/core';
 import type { DatabaseClient } from '../client';
-import { channelTopic, openAuthorizedChannel } from '../realtime';
+import { channelTopic, onRowChanges, openAuthorizedChannel } from '../realtime';
 
 /** help_requests has no family_id: only its RLS (through the occurrence) narrows what arrives. */
 const UNFILTERED: ReadonlySet<FamilyLiveSource> = new Set(['help_requests', 'devices']);
@@ -33,13 +33,8 @@ export class SupabaseFamilyLiveRepository implements FamilyLiveRepository {
       (channel) => {
         let bound = channel;
         for (const table of FAMILY_LIVE_SOURCES) {
-          const filter = UNFILTERED.has(table) ? {} : { filter: `family_id=eq.${familyId}` };
-          // Inserts and updates only: Realtime cannot check a deleted row against the RLS or the
-          // filter, so a delete anywhere (a family removed, with its cascade) would reach every
-          // subscriber. The app deletes none of these rows.
-          for (const event of ['INSERT', 'UPDATE'] as const) {
-            bound = bound.on('postgres_changes', { event, schema: 'public', table, ...filter }, () => onChange(table));
-          }
+          const filter = UNFILTERED.has(table) ? undefined : `family_id=eq.${familyId}`;
+          bound = onRowChanges(bound, table, filter, () => onChange(table));
         }
         return bound;
       },

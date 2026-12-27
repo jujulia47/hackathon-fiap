@@ -186,6 +186,7 @@ export const messages = {
       version_conflict: 'Esta tarefa mudou. Abra de novo para ver como ela está.',
       invalid_code: 'Código inválido. Confira os números ou peça um novo código.',
       too_many_attempts: 'Muitas tentativas com código errado.',
+      already_corrected: 'Outro responsável já corrigiu esta aprovação.',
     } satisfies Record<RuleErrorCode, string>,
     infrastructure: 'Não foi possível falar com o servidor. Confira a internet e tente de novo.',
     retryIn: (minutes: number) => `Tente de novo em ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.`,

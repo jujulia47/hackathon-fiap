@@ -9,6 +9,7 @@ const entry = (id: string, action: string, entity: string, read = false): System
   entity,
   entityId: `e-${id}`,
   createdAt: '2026-12-26T12:00:00Z',
+  actor: null,
   childId: null,
   task: null,
   read,

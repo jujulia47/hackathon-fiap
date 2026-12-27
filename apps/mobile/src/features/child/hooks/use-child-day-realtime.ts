@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useDispatch } from 'react-redux';
 
-import { api, useRepositories } from '@/lib/store';
+import { api, LIVE_TAGS, useRepositories } from '@/lib/store';
 
 /**
  * Keeps the child's day live (ADR-009): a change to one of the child's occurrences or tasks
@@ -18,13 +18,15 @@ export function useChildDayRealtime(childId: string) {
 
   useEffect(() => {
     const refresh = () => dispatch(api.util.invalidateTags(['Occurrences']));
+    // A (re)connection or the return to the foreground: what changed meanwhile was not replayed.
+    const refreshAll = () => dispatch(api.util.invalidateTags([...LIVE_TAGS]));
     let subscription: ChildDaySubscription | null = null;
 
     const open = () => {
       let subscribedBefore = false;
       subscription = getRepositories().occurrences.subscribeToChildDay(childId, refresh, (status) => {
         if (status !== 'subscribed') return;
-        if (subscribedBefore) refresh();
+        if (subscribedBefore) refreshAll();
         subscribedBefore = true;
       });
     };
@@ -38,7 +40,7 @@ export function useChildDayRealtime(childId: string) {
       if (state === 'background') close();
       else if (state === 'active' && !subscription) {
         open();
-        refresh();
+        refreshAll();
       }
     });
     return () => {

@@ -17,8 +17,9 @@ export interface OpenHelpRequest {
 }
 
 /**
- * An entry of the audit log written by the system (actor null), as list_system_notices returns it.
- * The action and entity are the log's own words; systemNoticeKind turns the known ones into a kind.
+ * An entry of the audit log the center shows, as list_system_notices returns it: written by the
+ * system (actor null) or, since B4-3, a correction by another guardian. The action and entity are
+ * the log's own words; systemNoticeKind turns the known ones into a kind.
  */
 export interface SystemNoticeEntry {
   /** The audit entry's id: what mark_notices_read takes. */
@@ -30,6 +31,8 @@ export interface SystemNoticeEntry {
   entityId: string;
   /** ISO date-time. */
   createdAt: string;
+  /** Who made the change: null for the system; another guardian for a correction. */
+  actor: { id: string; name: string } | null;
   /** The child it is about, when the entry says one. */
   childId: string | null;
   /** The task it is about (the task itself, or the task of the occurrence). */

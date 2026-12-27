@@ -943,41 +943,13 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "correct_occurrence":
-{ Args: { "occurrence_id": string,"reason": string }; Returns: {
-              "approved_at": string | null,
-"approved_by": string | null,
-"awaiting_confirmation_since": string | null,
-"canceled_reason": string | null,
-"child_id": string,
-"child_postpone_count": number,
-"completed_step_positions": (number)[],
-"correction_count": number,
-"created_at": string,
-"crystals": number,
-"day": string,
-"done_at": string | null,
-"family_id": string,
-"id": string,
-"mark": Database["public"]['Enums']["occurrence_mark"] | null,
-"needs_confirmation": boolean,
-"paused_at": string | null,
-"postpone_count": number,
-"reminders_sent": number,
-"review_started_on": string | null,
-"revision_count": number,
-"revision_note": string | null,
-"scheduled_at": string,
-"status": Database["public"]['Enums']["occurrence_status"],
-"task_id": string,
-"updated_at": string,
-"version": number
-            }
-                          SetofOptions: {
-        from: "*"
-        to: "occurrences"
-        isOneToOne: true
-        isSetofReturn: false
-      } },
+{ Args: { "occurrence_id": string,"reason": string }; Returns: Json
+                           },
+"correction_preview":
+{ Args: { "occurrence_id": string }; Returns: {
+              "balance": number,"credit": number
+            }[]
+                           },
 "create_alert":
 { Args: { "child_id"?: string,"family_id": string,"kind": Database["public"]['Enums']["alert_kind"],"occurrence_id"?: string,"payload"?: Json,"task_id"?: string }; Returns: {
               "child_id": string | null,
@@ -1076,7 +1048,7 @@ isOneToOne: false
                            },
 "list_system_notices":
 { Args: { "max_count"?: number }; Returns: {
-              "action": string,"child_id": string,"created_at": string,"entity": string,"entity_id": string,"id": string,"read": boolean,"seq": number,"task_id": string,"task_title": string
+              "action": string,"actor_id": string,"actor_name": string,"child_id": string,"created_at": string,"entity": string,"entity_id": string,"id": string,"read": boolean,"seq": number,"task_id": string,"task_title": string
             }[]
                            },
 "lock_child_for":

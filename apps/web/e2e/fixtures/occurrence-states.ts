@@ -21,6 +21,11 @@ export type FixtureStatus = 'todo' | 'done' | 'awaiting_confirmation' | 'not_don
 export interface OccurrenceState {
   day: LocalDate;
   status: FixtureStatus;
+  /**
+   * When a done one was done (ISO; default now): the "as of" of the correction window, which
+   * counts from it for a task without confirmation (B4-3).
+   */
+  doneAt?: string;
 }
 
 // Playwright runs from apps/web.
@@ -68,7 +73,7 @@ export async function setOccurrenceStates(taskId: string, states: readonly Occur
   if (!found) throw new Error(`occurrence-states: task ${taskId} not found`);
   const now = new Date().toISOString();
 
-  const rows = states.map(({ day, status }) => ({
+  const rows = states.map(({ day, status, doneAt }) => ({
     family_id: found.family_id,
     task_id: taskId,
     child_id: found.child_id,
@@ -77,7 +82,7 @@ export async function setOccurrenceStates(taskId: string, states: readonly Occur
     crystals: found.crystals,
     needs_confirmation: status === 'awaiting_confirmation',
     status,
-    done_at: status === 'done' ? now : null,
+    done_at: status === 'done' ? (doneAt ?? now) : null,
     awaiting_confirmation_since: status === 'awaiting_confirmation' ? now : null,
   }));
   await rest('occurrences?on_conflict=task_id,day', {

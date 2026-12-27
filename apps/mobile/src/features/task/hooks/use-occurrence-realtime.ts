@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useDispatch } from 'react-redux';
 
-import { api, useRepositories } from '@/lib/store';
+import { api, LIVE_TAGS, useRepositories } from '@/lib/store';
 
 /**
  * Keeps the open task live (ADR-009): a change to the occurrence (approved, sent to review, canceled
@@ -17,13 +17,15 @@ export function useOccurrenceRealtime(occurrenceId: string) {
 
   useEffect(() => {
     const refresh = () => dispatch(api.util.invalidateTags([{ type: 'Occurrences', id: occurrenceId }]));
+    // A (re)connection or the return to the foreground: what changed meanwhile was not replayed.
+    const refreshAll = () => dispatch(api.util.invalidateTags([...LIVE_TAGS]));
     let subscription: ChildDaySubscription | null = null;
 
     const open = () => {
       let subscribedBefore = false;
       subscription = getRepositories().occurrences.subscribeToOccurrence(occurrenceId, refresh, (status) => {
         if (status !== 'subscribed') return;
-        if (subscribedBefore) refresh();
+        if (subscribedBefore) refreshAll();
         subscribedBefore = true;
       });
     };
@@ -37,7 +39,7 @@ export function useOccurrenceRealtime(occurrenceId: string) {
       if (state === 'background') close();
       else if (state === 'active' && !subscription) {
         open();
-        refresh();
+        refreshAll();
       }
     });
     return () => {

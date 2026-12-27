@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signInAnonymously } from '@hackathon/infrastructure';
 import { SupabaseDeviceRepository } from '../devices/supabase-device-repository';
 import { SupabaseFamilyRepository } from '../family/supabase-family-repository';
-import { birthMonthYearsAgo, cleanup, expectFail, expectOk, newPhoneClient, signedInClient, trackFamily, trackUser } from '../test-support';
+import { admin, birthMonthYearsAgo, cleanup, expectFail, expectOk, newPhoneClient, signedInClient, trackFamily, trackUser } from '../test-support';
 import { SupabaseOccurrenceRepository } from './supabase-occurrence-repository';
 import { SupabaseTaskRepository } from './supabase-task-repository';
 
@@ -117,3 +117,37 @@ describe('the confirmation queue', () => {
     expect(expectFail(await phone.approveOccurrences([id]))).toMatchObject({ kind: 'rule', code: 'not_allowed_for_actor' });
   });
 });
+
+describe('correcting an approval (B4-3)', () => {
+  it('previews, corrects with the note, and the phone gets it back as "Vamos ajustar?"', async () => {
+    const id = await completedToday();
+    expectOk(await guardian.approveOccurrence(id));
+    const preview = expectOk(await guardian.getCorrectionPreview(id));
+    expect(preview.credit).toBe(10);
+    expect(preview.balance).toBeGreaterThanOrEqual(10);
+
+    const outcome = expectOk(await guardian.correctOccurrence({ occurrenceId: id, note: 'Faltou o estojo.' }));
+    expect(outcome).toMatchObject({ reversed: 10, absorbed: 0, occurrence: { status: 'in_review', revisionNote: 'Faltou o estojo.', correctionCount: 1 } });
+    expect(expectOk(await phone.getOccurrence(id))).toMatchObject({ status: 'in_review', revisionNote: 'Faltou o estojo.' });
+    expect(expectOk(await guardian.getCorrectionPreview(id)).credit).toBe(0);
+
+    // Corrected again by the same guardian (another tab): already_corrected, with the first note.
+    expect(expectFail(await guardian.correctOccurrence({ occurrenceId: id, note: 'De novo' }))).toMatchObject({
+      kind: 'rule',
+      code: 'already_corrected',
+      detail: { correctedByName: 'Ana', note: 'Faltou o estojo.' },
+    });
+  });
+
+  it('out of the window: correction_window_closed', async () => {
+    const id = await completedToday();
+    expectOk(await guardian.approveOccurrence(id));
+    const longAgo = new Date(Date.now() - 25 * 3_600_000).toISOString();
+    expect((await admin.from('occurrences').update({ approved_at: longAgo, done_at: longAgo }).eq('id', id)).error).toBeNull();
+    expect(expectFail(await guardian.correctOccurrence({ occurrenceId: id, note: 'Tarde' }))).toMatchObject({
+      kind: 'rule',
+      code: 'correction_window_closed',
+    });
+  });
+});
+

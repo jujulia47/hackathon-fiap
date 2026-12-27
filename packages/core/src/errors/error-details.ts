@@ -63,3 +63,22 @@ export function readTooManyAttemptsDetail(detail: unknown): TooManyAttemptsDetai
   if (!isObject(detail) || !isDateTime(detail.retryAfter)) return undefined;
   return { retryAfter: detail.retryAfter };
 }
+
+/** already_corrected: another guardian corrected the approval first (B4-3). */
+export interface AlreadyCorrectedDetail {
+  correctedBy: string | null;
+  correctedByName: string | null;
+  /** ISO date-time. */
+  correctedAt: string;
+  /** The note the first correction sent to the child. */
+  note: string | null;
+}
+
+export function readAlreadyCorrectedDetail(detail: unknown): AlreadyCorrectedDetail | undefined {
+  if (!isObject(detail)) return undefined;
+  const { correctedBy = null, correctedByName = null, correctedAt, note = null } = detail;
+  if (!isOptionalText(correctedBy) || !isOptionalText(correctedByName) || !isDateTime(correctedAt) || !isOptionalText(note)) {
+    return undefined;
+  }
+  return { correctedBy, correctedByName, correctedAt, note };
+}

@@ -3,6 +3,7 @@
 import type {
   AlertRepository,
   ConfirmationRepository,
+  CorrectionRepository,
   DeviceRepository,
   FamilyLiveRepository,
   FamilyRepository,
@@ -29,6 +30,8 @@ export interface Repositories {
   occurrences: OccurrenceRepository;
   /** The confirmation queue (B4-1): the same Supabase repository as the occurrences. */
   confirmations: ConfirmationRepository;
+  /** Correcting an approval (B4-3): the same Supabase repository as the occurrences. */
+  corrections: CorrectionRepository;
   devices: DeviceRepository;
   /** The alerts center (B4-2). */
   alerts: AlertRepository;
@@ -48,6 +51,7 @@ export function getBrowserRepositories(): Repositories {
       tasks: new SupabaseTaskRepository(client),
       occurrences,
       confirmations: occurrences,
+      corrections: occurrences,
       devices: new SupabaseDeviceRepository(client),
       alerts: new SupabaseAlertRepository(client),
       live: new SupabaseFamilyLiveRepository(client),
