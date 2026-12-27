@@ -4,9 +4,19 @@ import { DEFAULT_RULES_CONFIG, type PairedDevice } from '@hackathon/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCountdown } from '@/features/family/hooks/use-countdown';
 import { errorMessage } from '@/lib/errors/error-message';
-import { api, asRepositoryError, useAppDispatch, useCreatePairingCodeMutation, useGetPairingStatusQuery } from '@/lib/store';
+import {
+  api,
+  asRepositoryError,
+  useAppDispatch,
+  useCreatePairingCodeMutation,
+  useGetMyContextQuery,
+  useGetPairingStatusQuery,
+} from '@/lib/store';
 
-/** How often the open dialog asks whether the phone connected (realtime comes later). */
+/**
+ * How often the open dialog asks whether the phone connected while the family's channel is down
+ * (connecting or failed). With the channel live, a change of the devices reads the status again.
+ */
 export const PAIRING_POLL_MS = 3000;
 
 const CODE_MS = DEFAULT_RULES_CONFIG.pairingCodeMinutes * 60_000;
@@ -32,9 +42,10 @@ export type PairingCode =
   | { step: 'connected'; device: PairedDevice };
 
 /**
- * A pairing code's life in the guardian's screen: start() creates it, then the status is read every
- * PAIRING_POLL_MS until the phone connects or the code expires; reset() forgets the code and stops
- * the reads. The code lives only in this hook's state: never in the store.
+ * A pairing code's life in the guardian's screen: start() creates it, then the status is read again
+ * when the family's channel says a device changed (or every PAIRING_POLL_MS while the channel is not
+ * live) until the phone connects or the code expires; reset() forgets the code and stops the reads.
+ * The code lives only in this hook's state: never in the store.
  */
 export function usePairingCode(childId: string) {
   const [state, setState] = useState<PairingState>({ step: 'idle' });
@@ -52,8 +63,15 @@ export function usePairingCode(childId: string) {
   const device = cached.currentData?.device ?? null;
   const connected = open && device !== null && Date.parse(device.pairedAt) >= state.createdAt;
 
-  // Only the open dialog subscribes with polling: reset() (closing) unsubscribes and the reads stop.
-  useGetPairingStatusQuery(childId, { skip: !open, pollingInterval: connected || expired ? 0 : PAIRING_POLL_MS });
+  // The shell owns the family's channel (LiveAppShell); this only reads its status.
+  const familyId = useGetMyContextQuery().data?.family.id;
+  const live = api.endpoints.familyLive.useQueryState(familyId ?? '', { skip: !familyId });
+  const channelLive = live.data?.status === 'subscribed';
+
+  // Only the open dialog subscribes: reset() (closing) unsubscribes and the reads stop. It polls only
+  // while the channel is down: the channel invalidates the Devices tag when a phone pairs.
+  const waiting = !(connected || expired);
+  useGetPairingStatusQuery(childId, { skip: !open, pollingInterval: waiting && !channelLive ? PAIRING_POLL_MS : 0 });
 
   // The list of children shows whether each child has a phone.
   useEffect(() => {

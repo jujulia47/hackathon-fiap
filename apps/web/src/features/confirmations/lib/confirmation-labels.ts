@@ -1,4 +1,4 @@
-import { addDays, type BatchApprovalSummary } from '@hackathon/core';
+import { addDays, type BatchApprovalSummary, type ConfirmationExit, type ConfirmationItem } from '@hackathon/core';
 import { dateIn, todayIn } from '@/lib/dates/today-in';
 import { messages } from '@/messages/pt-BR';
 
@@ -44,4 +44,43 @@ export function approvalResultMessage(summary: BatchApprovalSummary, timeZone: s
   if (summary.notFound.length > 0) parts.push(text.result.notFound(summary.notFound.length));
   if (summary.failed.length > 0) parts.push(text.result.failed(summary.failed.length));
   return parts.join(' ');
+}
+
+export interface QueueExitNames {
+  childName: (childId: string) => string;
+  /** null when the guardian is not in the members list (left the family). */
+  guardianName: (profileId: string) => string | null;
+}
+
+/**
+ * Why items left the queue while the page was open, for the Toast: one sentence per item ("Bruno
+ * confirmou Arrumar a mochila."), and a count from three items on.
+ */
+export function queueExitMessage(
+  exits: readonly { item: ConfirmationItem; exit: ConfirmationExit }[],
+  { childName, guardianName }: QueueExitNames,
+): string {
+  const left = text.left;
+  if (exits.length > 2) return left.many(exits.length);
+  return exits
+    .map(({ item, exit }) => {
+      const title = item.task.title;
+      switch (exit.reason) {
+        case 'approved_by_guardian': {
+          const name = guardianName(exit.guardianId);
+          return name ? left.approvedBy(name, title) : left.approvedBySomeone(title);
+        }
+        case 'approved_by_me':
+          return left.approvedByMe(title);
+        case 'auto_approved':
+          return left.autoApproved(title);
+        case 'revision_requested':
+          return left.revisionRequested(title, childName(item.childId));
+        case 'canceled':
+          return left.canceled(title);
+        case 'gone':
+          return left.gone(title);
+      }
+    })
+    .join(' ');
 }

@@ -6,8 +6,14 @@ import {
   ok,
   type AlreadyApprovedDetail,
   type BatchApprovalItem,
+  type ChildDaySubscription,
   type ChildMember,
   type ConfirmationItem,
+  type ConfirmationOutcome,
+  type FamilyChannelStatus,
+  type FamilyLiveSource,
+  type OpenHelpRequest,
+  type SystemNoticeEntry,
   type DevicePlatform,
   type FamilyMember,
   type Invite,
@@ -173,6 +179,74 @@ export function fakeConfirmation(overrides: Partial<ConfirmationItem> = {}): Con
   };
 }
 
+/** Luísa asked for help on fakeTask() 12 minutes ago (from the moment of the call), on no step. */
+export function fakeHelpRequest(overrides: Partial<OpenHelpRequest> = {}): OpenHelpRequest {
+  return {
+    id: 'help-1',
+    occurrenceId: 'occurrence-2026-12-22',
+    childId: FAKE_CHILD.id,
+    task: { title: 'Arrumar a mochila', icon: 'backpack', category: 'school' },
+    stepPosition: null,
+    createdAt: new Date(Date.now() - 12 * 60_000).toISOString(),
+    ...overrides,
+  };
+}
+
+/** The system approved Luísa's fakeTask() after 24h, two hours ago (from the moment of the call); not read. */
+export function fakeNotice(overrides: Partial<SystemNoticeEntry> = {}): SystemNoticeEntry {
+  return {
+    id: 'notice-1',
+    seq: 1,
+    action: 'approve',
+    entity: 'occurrence',
+    entityId: 'occurrence-2026-12-21',
+    createdAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+    childId: FAKE_CHILD.id,
+    task: { id: 'task-1', title: 'Arrumar a mochila' },
+    read: false,
+    ...overrides,
+  };
+}
+
+/**
+ * The family's channel, in memory: subscribers get its status at once ('subscribed' by default, or
+ * nothing while 'connecting'); emit() is a change of a table, setStatus() a fall or a reconnection.
+ */
+export class FakeFamilyLive {
+  private listeners = new Set<{ onChange: (source: FamilyLiveSource) => void; onStatus?: (status: FamilyChannelStatus) => void }>();
+
+  constructor(private status: FamilyChannelStatus | 'connecting' = 'subscribed') {}
+
+  subscribeToFamily(
+    _familyId: string,
+    onChange: (source: FamilyLiveSource) => void,
+    onStatus?: (status: FamilyChannelStatus) => void,
+  ): ChildDaySubscription {
+    const listener = { onChange, onStatus };
+    this.listeners.add(listener);
+    const status = this.status;
+    if (status !== 'connecting') queueMicrotask(() => onStatus?.(status));
+    return {
+      unsubscribe: async () => {
+        this.listeners.delete(listener);
+      },
+    };
+  }
+
+  emit(source: FamilyLiveSource): void {
+    for (const listener of this.listeners) listener.onChange(source);
+  }
+
+  setStatus(status: FamilyChannelStatus): void {
+    this.status = status;
+    for (const listener of this.listeners) listener.onStatus?.(status);
+  }
+
+  get subscribers(): number {
+    return this.listeners.size;
+  }
+}
+
 /** The code every fake createPairingCode answers. */
 export const FAKE_PAIRING_CODE = '123456';
 
@@ -212,6 +286,21 @@ export interface FakeOptions {
   confirmations?: ConfirmationItem[];
   /** Ids someone else approved first: approving them answers already_approved with this detail. */
   alreadyApproved?: Record<string, AlreadyApprovedDetail>;
+  /** Replaces listAwaitingConfirmation, for tests where the queue changes elsewhere. */
+  listAwaitingConfirmation?: () => RepositoryResult<ConfirmationItem[]>;
+  /**
+   * Where items stand now, by id (listConfirmationOutcomes), read at each call; approvals and
+   * revisions made through this fake add theirs.
+   */
+  outcomes?: Record<string, ConfirmationOutcome>;
+  /** Open help requests; attending one takes it out. */
+  helpRequests?: OpenHelpRequest[];
+  /** The system's changes, newest first; marking them read sets read. */
+  notices?: SystemNoticeEntry[];
+  /** How the alert queries answer (default: as queries). */
+  alertQueries?: FakeBehavior;
+  /** The family's channel (default: one that is live at once). */
+  live?: FakeFamilyLive;
   /** Receives every mutation call, for the tests. */
   onCall?: (method: string, input: unknown) => void;
 }
@@ -237,6 +326,12 @@ export function fakeRepositories({
   getPairingStatus,
   confirmations: initialConfirmations = [],
   alreadyApproved = {},
+  listAwaitingConfirmation,
+  outcomes: initialOutcomes = {},
+  helpRequests: initialHelpRequests = [],
+  notices: initialNotices = [],
+  alertQueries,
+  live = new FakeFamilyLive(),
   onCall,
 }: FakeOptions = {}): Repositories {
   const list = [...members];
@@ -355,15 +450,19 @@ export function fakeRepositories({
   // The queue: approving takes an item out (the database settles it); an id in alreadyApproved
   // answers already_approved, and one not in the queue not_found, as approve_occurrences does.
   let queue = [...initialConfirmations];
+  // What this fake's own actions settled; the record given is read at each call (a test may add to it).
+  const outcomes = new Map<string, ConfirmationOutcome>();
   const approveOne = (occurrenceId: string): BatchApprovalItem => {
     const detail = alreadyApproved[occurrenceId];
     if (detail) {
       // Someone else approved it: it is no longer waiting, the next read leaves it out.
       queue = queue.filter((item) => item.id !== occurrenceId);
+      outcomes.set(occurrenceId, { occurrenceId, status: 'done', approvedBy: detail.approvedBy });
       return { occurrenceId, result: 'already_approved', detail };
     }
     if (!queue.some((item) => item.id === occurrenceId)) return { occurrenceId, result: 'failed', code: 'not_found' };
     queue = queue.filter((item) => item.id !== occurrenceId);
+    outcomes.set(occurrenceId, { occurrenceId, status: 'done', approvedBy: FAKE_CONTEXT.profile.id });
     return { occurrenceId, result: 'approved' };
   };
   const asOccurrence = (occurrenceId: string, changes: Partial<Occurrence>): Occurrence => {
@@ -375,7 +474,12 @@ export function fakeRepositories({
     return occurrence as unknown as Occurrence;
   };
   const confirmations = {
-    listAwaitingConfirmation: () => answer(queries, () => [...queue]),
+    listAwaitingConfirmation: listAwaitingConfirmation ?? (() => answer(queries, () => [...queue])),
+    listConfirmationOutcomes: (occurrenceIds: string[]) =>
+      answer(queries, () => occurrenceIds.flatMap((id) => {
+        const outcome = outcomes.get(id) ?? initialOutcomes[id];
+        return outcome ? [outcome] : [];
+      })),
     approveOccurrences: (occurrenceIds: string[]) => mutate('approveOccurrences', occurrenceIds, () => occurrenceIds.map(approveOne)),
     approveOccurrence: (occurrenceId: string): RepositoryResult<Occurrence> => {
       onCall?.('approveOccurrence', occurrenceId);
@@ -388,8 +492,26 @@ export function fakeRepositories({
     requestRevision: (input: RequestRevisionInput) =>
       mutate('requestRevision', input, () => {
         queue = queue.filter((item) => item.id !== input.occurrenceId);
+        outcomes.set(input.occurrenceId, { occurrenceId: input.occurrenceId, status: 'in_review', approvedBy: null });
         return asOccurrence(input.occurrenceId, { status: 'in_review', revisionNote: input.note });
       }),
   };
-  return { family, invites, tasks, occurrences, confirmations, devices } as unknown as Repositories;
+  let helpList = [...initialHelpRequests];
+  let noticeList = [...initialNotices];
+  const alertBehavior = alertQueries ?? queries;
+  const alerts = {
+    listOpenHelpRequests: () => answer(alertBehavior, () => [...helpList]),
+    listSystemNotices: () => answer(alertBehavior, () => [...noticeList]),
+    markNoticesRead: (auditIds: string[]) =>
+      mutate('markNoticesRead', auditIds, () => {
+        const marked = noticeList.filter((notice) => !notice.read && auditIds.includes(notice.id)).length;
+        noticeList = noticeList.map((notice) => (auditIds.includes(notice.id) ? { ...notice, read: true } : notice));
+        return marked;
+      }),
+    attendHelpRequest: (helpRequestId: string) =>
+      mutate('attendHelpRequest', helpRequestId, () => {
+        helpList = helpList.filter((help) => help.id !== helpRequestId);
+      }),
+  };
+  return { family, invites, tasks, occurrences, confirmations, devices, alerts, live } as unknown as Repositories;
 }

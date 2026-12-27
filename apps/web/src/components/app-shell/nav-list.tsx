@@ -7,11 +7,17 @@ import { CountBadge } from '@/components/ui/badge';
 import { focusRing } from '@/components/interactive-styles';
 import { messages } from '@/messages/pt-BR';
 import { cx } from '@/components/ui/class-names';
-import { NAV_ITEMS, isCurrent } from './nav-items';
+import { NAV_ITEMS, isCurrent, type NavKey } from './nav-items';
+
+/** The items that show a count: what waits for confirmation and the unread alerts. */
+export type NavCounts = Partial<Record<'confirmations' | 'alerts', number>>;
 
 export interface NavListProps {
-  /** Unread alerts: a number next to Alertas, read as "n alertas não lidos". */
-  unreadAlerts?: number;
+  /**
+   * A number next to Confirmações and Alertas (none for 0), read as "3 aguardando confirmação" and
+   * "3 alertas não lidos".
+   */
+  counts?: NavCounts;
   /** Called when a link is followed (the mobile menu closes). */
   onNavigate?: () => void;
 }
@@ -20,15 +26,16 @@ export interface NavListProps {
  * Links of the guardians' area. The current page gets aria-current="page", the card background and
  * a primary bar on its left (not color alone).
  */
-export function NavList({ unreadAlerts = 0, onNavigate }: NavListProps) {
+export function NavList({ counts = {}, onNavigate }: NavListProps) {
   const pathname = usePathname();
   const labels = messages.appShell.items;
+  const countOf = (key: NavKey) => (key === 'confirmations' || key === 'alerts' ? (counts[key] ?? 0) : 0);
 
   return (
     <ul className="flex flex-col gap-1">
       {NAV_ITEMS.map(({ key, href, icon }) => {
         const current = isCurrent(pathname, href);
-        const count = key === 'alerts' && unreadAlerts > 0 ? unreadAlerts : null;
+        const count = countOf(key) > 0 ? countOf(key) : null;
         return (
           <li key={key}>
             <Link
@@ -48,7 +55,9 @@ export function NavList({ unreadAlerts = 0, onNavigate }: NavListProps) {
               {count !== null ? (
                 <>
                   <CountBadge count={count} />
-                  <span className="sr-only">, {messages.appShell.unreadAlerts(count)}</span>
+                  <span className="sr-only">
+                    , {key === 'alerts' ? messages.appShell.unreadAlerts(count) : messages.appShell.awaitingConfirmation(count)}
+                  </span>
                 </>
               ) : null}
             </Link>

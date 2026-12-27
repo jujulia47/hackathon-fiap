@@ -13,3 +13,5 @@ export const NEW_TASK_PATH = '/tasks/new';
 export const taskPath = (taskId: string) => `/tasks/${taskId}`;
 /** The confirmation queue (block 4). */
 export const CONFIRMATIONS_PATH = '/confirmations';
+/** The alerts center (block 4). */
+export const ALERTS_PATH = '/alerts';

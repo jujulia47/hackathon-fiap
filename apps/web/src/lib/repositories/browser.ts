@@ -1,8 +1,10 @@
 // Composition for Client Components: the repositories the RTK Query api calls, on the browser
 // Supabase client. Created on first use, in the browser only (queries never run on the server).
 import type {
+  AlertRepository,
   ConfirmationRepository,
   DeviceRepository,
+  FamilyLiveRepository,
   FamilyRepository,
   InviteRepository,
   OccurrenceRepository,
@@ -10,7 +12,9 @@ import type {
 } from '@hackathon/core';
 import {
   createSupabaseBrowserClient,
+  SupabaseAlertRepository,
   SupabaseDeviceRepository,
+  SupabaseFamilyLiveRepository,
   SupabaseFamilyRepository,
   SupabaseInviteRepository,
   SupabaseOccurrenceRepository,
@@ -26,6 +30,10 @@ export interface Repositories {
   /** The confirmation queue (B4-1): the same Supabase repository as the occurrences. */
   confirmations: ConfirmationRepository;
   devices: DeviceRepository;
+  /** The alerts center (B4-2). */
+  alerts: AlertRepository;
+  /** The family's Realtime channel (B4-2, ADR-009). */
+  live: FamilyLiveRepository;
 }
 
 let repositories: Repositories | undefined;
@@ -41,6 +49,8 @@ export function getBrowserRepositories(): Repositories {
       occurrences,
       confirmations: occurrences,
       devices: new SupabaseDeviceRepository(client),
+      alerts: new SupabaseAlertRepository(client),
+      live: new SupabaseFamilyLiveRepository(client),
     };
   }
   return repositories;

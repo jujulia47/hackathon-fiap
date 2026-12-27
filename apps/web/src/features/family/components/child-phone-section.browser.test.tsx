@@ -3,9 +3,17 @@ import { act, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/components/ui/toast';
 import { PAIRING_POLL_MS } from '@/features/family/hooks/use-pairing-code';
-import { makeStore, StoreProvider, type AppStore } from '@/lib/store';
+import { api, makeStore, StoreProvider, type AppStore } from '@/lib/store';
 import { messages } from '@/messages/pt-BR';
-import { FAKE_CHILD, FAKE_PAIRING_CODE, fakeDevice, fakeRepositories, type FakeOptions } from '@/testing/fake-repositories';
+import {
+  FAKE_CHILD,
+  FAKE_CONTEXT,
+  FAKE_PAIRING_CODE,
+  FakeFamilyLive,
+  fakeDevice,
+  fakeRepositories,
+  type FakeOptions,
+} from '@/testing/fake-repositories';
 import { ChildPhoneSection } from './child-phone-section';
 
 const text = messages.children.phone;
@@ -151,5 +159,42 @@ describe('ChildPhoneSection', () => {
     expect(reads.mock.calls.length).toBe(whileOpen);
     expect(document.body).not.toHaveTextContent('123 456');
     expect(JSON.stringify(store.getState())).not.toContain(FAKE_PAIRING_CODE);
+  });
+
+  it('with the family channel live: no polling; a change of the devices reads the status and shows the phone', async () => {
+    const live = new FakeFamilyLive();
+    // Reads after the code: the one the new code causes, then the one the channel's change causes.
+    renderSection({ live, pairAfterReads: { reads: 2, platform: 'ios' } });
+    // The shell's subscription to the channel (LiveAppShell), and the context it needs.
+    const channel = store.dispatch(api.endpoints.familyLive.initiate(FAKE_CONTEXT.family.id));
+    store.dispatch(api.endpoints.getMyContext.initiate());
+    await openPairing();
+    const reads = vi.spyOn(repositories.devices, 'getPairingStatus');
+    await advance(10 * PAIRING_POLL_MS);
+    expect(reads).not.toHaveBeenCalled();
+    expect(dialog()).toHaveTextContent('123 456');
+
+    act(() => live.emit('devices'));
+    await settle();
+    expect(reads).toHaveBeenCalledOnce();
+    expect(within(dialog()).getByRole('heading', { name: dialogText.connectedTitle })).toBeVisible();
+
+    // The channel falls: the dialog would poll again (it is connected now, so it does not).
+    act(() => live.setStatus('error'));
+    await advance(3 * PAIRING_POLL_MS);
+    expect(reads).toHaveBeenCalledOnce();
+    channel.unsubscribe();
+  });
+
+  it('the channel down: the open dialog polls as a fallback', async () => {
+    const live = new FakeFamilyLive('error');
+    renderSection({ live });
+    const channel = store.dispatch(api.endpoints.familyLive.initiate(FAKE_CONTEXT.family.id));
+    store.dispatch(api.endpoints.getMyContext.initiate());
+    await openPairing();
+    const reads = vi.spyOn(repositories.devices, 'getPairingStatus');
+    await advance(3 * PAIRING_POLL_MS);
+    expect(reads.mock.calls.length).toBeGreaterThanOrEqual(3);
+    channel.unsubscribe();
   });
 });

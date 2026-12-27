@@ -1,4 +1,12 @@
-import type { AvatarColor, ChildMode, DevicePlatform, Mark, RuleErrorCode, TaskCategory } from '@hackathon/core';
+import type {
+  AvatarColor,
+  ChildMode,
+  DevicePlatform,
+  Mark,
+  RuleErrorCode,
+  SystemNoticeKind,
+  TaskCategory,
+} from '@hackathon/core';
 
 // 0 = Sunday ... 6 = Saturday, as in the core.
 const SHORT_DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
@@ -95,6 +103,7 @@ export const messages = {
     myAccount: 'Minha conta',
     signOut: 'Sair',
     unreadAlerts: (count: number) => (count === 1 ? '1 alerta não lido' : `${count} alertas não lidos`),
+    awaitingConfirmation: (count: number) => `${count} aguardando confirmação`,
     items: {
       dashboard: 'Painel',
       confirmations: 'Confirmações',
@@ -823,6 +832,74 @@ export const messages = {
       noteTooLong: (max: number) => `Use até ${max} caracteres.`,
       sent: (title: string, child: string) => `Revisão pedida: "${title}" voltou para ${child}.`,
     },
+    /**
+     * Why an item left the queue while the page was open (B4-2): said in the Toast's live region.
+     * "Bruno confirmou Arrumar a mochila."
+     */
+    left: {
+      approvedBy: (name: string, title: string) => `${name} confirmou ${title}.`,
+      approvedByMe: (title: string) => `Você confirmou ${title} em outra aba.`,
+      approvedBySomeone: (title: string) => `Outro responsável confirmou ${title}.`,
+      autoApproved: (title: string) => `${title} foi confirmada automaticamente depois de 24 horas.`,
+      revisionRequested: (title: string, child: string) => `Pediram revisão de ${title}: voltou para ${child}.`,
+      canceled: (title: string) => `${title} foi cancelada.`,
+      gone: (title: string) => `${title} saiu da fila.`,
+      many: (count: number) => `${count} tarefas saíram da fila.`,
+    },
+  },
+  alerts: {
+    metadataTitle: 'Alertas · Hackathon FIAP',
+    title: 'Alertas',
+    intro: 'Pedidos de ajuda das crianças e o que o sistema fez sozinho, do mais novo para o mais antigo.',
+    loading: 'Carregando os alertas…',
+    loadError: 'Não deu para carregar os alertas',
+    emptyTitle: 'Tudo tranquilo por aqui',
+    emptyDescription: 'Quando uma criança pedir ajuda ou o sistema mudar algo sozinho, aparece aqui.',
+    help: {
+      title: 'Pedidos de ajuda',
+      empty: 'Nenhum pedido de ajuda aberto.',
+      /** "Luísa pediu ajuda em Arrumar a mochila". */
+      line: (child: string, title: string) => `${child} pediu ajuda em ${title}`,
+      step: (position: number) => `No passo ${position + 1}`,
+      attend: 'Marcar como atendido',
+      /** Read after the visible words, for screen readers: which request ("… o pedido de Luísa em Arrumar a mochila"). */
+      attendTarget: (child: string, title: string) => `o pedido de ${child} em ${title}`,
+      attending: 'Marcando…',
+      attended: (child: string) => `Pronto: ${child} vai ver "A ajuda chegou!".`,
+    },
+    system: {
+      title: 'O que o sistema fez',
+      empty: 'O sistema não mudou nada sozinho por enquanto.',
+      markAllRead: 'Marcar todas como lidas',
+      marking: 'Marcando…',
+      markedAll: 'Todas marcadas como lidas.',
+      markRead: 'Marcar como lida',
+      /** Read after the visible words, for screen readers: which notice. */
+      markReadTarget: (line: string) => `: ${line}`,
+      unread: 'Não lida',
+      read: 'Lida',
+      someone: 'uma criança',
+      someTask: 'Uma tarefa',
+      /** One sentence per kind (SYSTEM_NOTICE_KINDS). */
+      kinds: {
+        auto_approved: (child: string, title: string) => `${title} de ${child} foi confirmada automaticamente depois de 24 horas.`,
+        expired: (child: string, title: string) => `${title} de ${child} ficou como não realizada no fim do dia.`,
+        returned_to_todo: (child: string, title: string) => `${title} de ${child} estava pausada e voltou para a lista.`,
+        canceled_by_routine: (child: string, title: string) => `${title} de ${child} saiu do dia porque a rotina mudou.`,
+        reactivated: (child: string, title: string) => `${title} de ${child} voltou para o dia porque a rotina mudou.`,
+        confirmation_released: (child: string, title: string) => `${title} de ${child} deixou de pedir confirmação.`,
+        confirmation_restored: (child: string, title: string) => `${title} de ${child} voltou a pedir confirmação.`,
+        device_disconnected: (child: string) => `O celular de ${child} foi desconectado por falta de uso.`,
+      } satisfies Record<SystemNoticeKind, (child: string, title: string) => string>,
+    },
+    /** "agora", "há 5 minutos", "há 2 horas", "há 3 dias". */
+    elapsed: {
+      now: 'agora',
+      minute: (count: number) => (count === 1 ? 'há 1 minuto' : `há ${count} minutos`),
+      hour: (count: number) => (count === 1 ? 'há 1 hora' : `há ${count} horas`),
+      day: (count: number) => (count === 1 ? 'há 1 dia' : `há ${count} dias`),
+    },
+    actionErrorTitle: 'Não deu para concluir',
   },
   errorScreen: {
     signedIn: {

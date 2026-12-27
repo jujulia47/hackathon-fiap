@@ -12,7 +12,7 @@ describe('proxy routes: protected unless listed as public', () => {
   });
 
   it('protects the routes that exist', () => {
-    for (const path of ['/dashboard', '/onboarding', '/onboarding/invite', '/children', '/children/abc', '/family', '/tasks', '/tasks/new', '/confirmations']) {
+    for (const path of ['/dashboard', '/onboarding', '/onboarding/invite', '/children', '/children/abc', '/family', '/tasks', '/tasks/new', '/confirmations', '/alerts']) {
       expect(isProtected(path), path).toBe(true);
     }
   });

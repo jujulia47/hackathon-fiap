@@ -4,6 +4,12 @@ import {
   approveConfirmation,
   approveConfirmations,
   requestConfirmationRevision,
+  toSystemNotices,
+  type ConfirmationOutcome,
+  type FamilyChannelStatus,
+  type FamilyLiveSource,
+  type OpenHelpRequest,
+  type SystemNotice,
   type AcceptInviteInput,
   type AddChildInput,
   type BatchApprovalSummary,
@@ -54,7 +60,40 @@ async function call<T>(
   return result.ok ? { data: result.value } : { error: toSerializableError(result.error) };
 }
 
-export const TAG_TYPES = ['Family', 'Members', 'Invites', 'Tasks', 'Skills', 'Occurrences', 'Confirmations', 'Devices'] as const;
+export const TAG_TYPES = [
+  'Family',
+  'Members',
+  'Invites',
+  'Tasks',
+  'Skills',
+  'Occurrences',
+  'Confirmations',
+  'Devices',
+  'Alerts',
+] as const;
+
+type TagType = (typeof TAG_TYPES)[number];
+
+/**
+ * What each table of the family's channel makes stale (ADR-009: the channel only says which table
+ * changed; the screens read again through the repositories). Task titles show in the occurrences,
+ * the queue and the alerts; a help request changes the mark the queue shows.
+ */
+export const TAGS_BY_SOURCE: Record<FamilyLiveSource, readonly TagType[]> = {
+  occurrences: ['Occurrences', 'Confirmations'],
+  tasks: ['Tasks', 'Occurrences', 'Confirmations', 'Alerts'],
+  help_requests: ['Alerts', 'Confirmations'],
+  audit_log: ['Alerts'],
+  devices: ['Devices', 'Members'],
+};
+
+/** Every tag the channel keeps fresh: read again when it (re)connects, since missed changes are not replayed. */
+export const LIVE_TAGS: readonly TagType[] = [...new Set(Object.values(TAGS_BY_SOURCE).flat())];
+
+/** The family's channel as the screens see it: connecting, live, or down (the screens fall back on polling). */
+export interface FamilyLiveState {
+  status: 'connecting' | FamilyChannelStatus;
+}
 
 export const api = createApi({
   reducerPath: 'api',
@@ -121,7 +160,8 @@ export const api = createApi({
     }),
 
     // The child's phone ------------------------------------------------------------
-    // Each child is its own cache entry. The pairing dialog polls it while a code is open.
+    // Each child is its own cache entry. The pairing dialog reads it again when the family's channel
+    // says a device changed, and polls it only while the channel is down.
     getPairingStatus: build.query<PairingStatus, string>({
       queryFn: (childId, queryApi) => call(queryApi, (r) => r.devices.getPairingStatus(childId)),
       providesTags: (_status, _error, childId) => [{ type: 'Devices', id: childId }],
@@ -170,6 +210,32 @@ export const api = createApi({
       providesTags: ['Occurrences'],
     }),
 
+    // Realtime (B4-2, ADR-009) ---------------------------------------------------------------
+    // One channel per family, opened by the first subscriber of this entry (the shell) and closed
+    // when the last one leaves (keepUnusedDataFor 0). Each change invalidates the tags of its table;
+    // each (re)connection invalidates them all. The entry's data is the channel's status.
+    familyLive: build.query<FamilyLiveState, string>({
+      queryFn: () => ({ data: { status: 'connecting' } }),
+      keepUnusedDataFor: 0,
+      async onCacheEntryAdded(familyId, { cacheDataLoaded, cacheEntryRemoved, updateCachedData, dispatch, extra }) {
+        try {
+          await cacheDataLoaded;
+        } catch {
+          return;
+        }
+        const subscription = (extra as GetRepositories)().live.subscribeToFamily(
+          familyId,
+          (source) => dispatch(api.util.invalidateTags([...TAGS_BY_SOURCE[source]])),
+          (status: FamilyChannelStatus) => {
+            updateCachedData(() => ({ status }));
+            if (status === 'subscribed') dispatch(api.util.invalidateTags([...LIVE_TAGS]));
+          },
+        );
+        await cacheEntryRemoved;
+        await subscription.unsubscribe();
+      },
+    }),
+
     // The confirmation queue (B4-1) ------------------------------------------------------
     // Approving or asking for a revision changes the queue and the week of the dashboard. Each
     // approval says what happened per item (approved, already approved by someone, not found); only
@@ -189,6 +255,33 @@ export const api = createApi({
     requestRevision: build.mutation<Occurrence, RequestRevisionInput>({
       queryFn: (input, queryApi) => call(queryApi, (r) => requestConfirmationRevision(r.confirmations, input)),
       invalidatesTags: ['Confirmations', 'Occurrences'],
+    }),
+    // Where items that left the live queue went (who approved, the system, a revision). Not cached:
+    // the queue asks once per change it sees.
+    listConfirmationOutcomes: build.mutation<ConfirmationOutcome[], string[]>({
+      queryFn: (occurrenceIds, queryApi) => call(queryApi, (r) => r.confirmations.listConfirmationOutcomes(occurrenceIds)),
+    }),
+
+    // The alerts center (B4-2) ------------------------------------------------------------
+    listOpenHelpRequests: build.query<OpenHelpRequest[], void>({
+      queryFn: (_arg, queryApi) => call(queryApi, (r) => r.alerts.listOpenHelpRequests()),
+      providesTags: ['Alerts'],
+    }),
+    /** Only the kinds the center knows (toSystemNotices), newest first. */
+    listSystemNotices: build.query<SystemNotice[], void>({
+      queryFn: async (_arg, queryApi) => {
+        const result = await call(queryApi, (r) => r.alerts.listSystemNotices());
+        return 'data' in result ? { data: toSystemNotices(result.data) } : result;
+      },
+      providesTags: ['Alerts'],
+    }),
+    markNoticesRead: build.mutation<number, string[]>({
+      queryFn: (auditIds, queryApi) => call(queryApi, (r) => r.alerts.markNoticesRead(auditIds)),
+      invalidatesTags: ['Alerts'],
+    }),
+    attendHelpRequest: build.mutation<void, string>({
+      queryFn: (helpRequestId, queryApi) => call(queryApi, (r) => r.alerts.attendHelpRequest(helpRequestId)),
+      invalidatesTags: ['Alerts'],
     }),
   }),
 });
@@ -219,4 +312,10 @@ export const {
   useApproveConfirmationMutation,
   useApproveConfirmationsMutation,
   useRequestRevisionMutation,
+  useListConfirmationOutcomesMutation,
+  useFamilyLiveQuery,
+  useListOpenHelpRequestsQuery,
+  useListSystemNoticesQuery,
+  useMarkNoticesReadMutation,
+  useAttendHelpRequestMutation,
 } = api;

@@ -7,6 +7,7 @@ import { expect, type Page } from '@playwright/test';
 import type { LocalDate, Occurrence, RepositoryError, Result, SaveTaskInput, Task } from '@hackathon/core';
 import {
   createSupabaseServerClient,
+  SupabaseDeviceRepository,
   SupabaseFamilyRepository,
   SupabaseOccurrenceRepository,
   SupabaseTaskRepository,
@@ -37,6 +38,7 @@ export async function guardianSession(page: Page) {
   const family = new SupabaseFamilyRepository(client);
   const tasks = new SupabaseTaskRepository(client);
   const occurrences = new SupabaseOccurrenceRepository(client);
+  const devices = new SupabaseDeviceRepository(client);
 
   return {
     createFamily: async (familyName: string, displayName: string) =>
@@ -58,5 +60,37 @@ export async function guardianSession(page: Page) {
     },
     /** Through approve_occurrence, as another tab of the guardians would. */
     approveOccurrence: async (occurrenceId: string): Promise<Occurrence> => value(await occurrences.approveOccurrence(occurrenceId)),
+    /** A pairing code for the child's phone, as "Conectar celular" creates it (6 digits). */
+    createPairingCode: async (childId: string): Promise<string> => value(await devices.createPairingCode(childId)).code,
+    /**
+     * Waits until Realtime delivers changes to this guardian (ADR-009: right after a db reset the
+     * first changes are lost, not late): listens to the tasks and saves one until a change arrives.
+     */
+    warmUpRealtime: async (childId: string, timeoutMs = 60_000) => {
+      let heard = false;
+      const channel = client.channel(`e2e-warm-up:${childId}`).on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, () => {
+        heard = true;
+      });
+      await new Promise<void>((resolveJoin, reject) =>
+        channel.subscribe((status) => {
+          if (status === 'SUBSCRIBED') resolveJoin();
+          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(new Error(`warm-up channel ${status}`));
+        }),
+      );
+      const deadline = Date.now() + timeoutMs;
+      let count = 0;
+      try {
+        while (!heard) {
+          if (Date.now() > deadline) throw new Error(`Realtime delivered nothing in ${timeoutMs}ms`);
+          count += 1;
+          value(
+            await tasks.saveTask({ childId, title: `Aquecer ${count}`, icon: 'star', category: 'home', daysOfWeek: [], dueDate: '2099-01-01', timeOfDay: '23:00' }),
+          );
+          for (let waited = 0; waited < 2_000 && !heard; waited += 100) await new Promise((wait) => setTimeout(wait, 100));
+        }
+      } finally {
+        await client.removeChannel(channel);
+      }
+    },
   };
 }

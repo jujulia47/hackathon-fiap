@@ -1,7 +1,8 @@
 import { fail, ok, ruleError, type MyContext } from '@hackathon/core';
+import { FakeFamilyLive, fakeRepositories as fakeScreenRepositories } from '@/testing/fake-repositories';
 import { describe, expect, it, vi } from 'vitest';
 import type { Repositories } from '@/lib/repositories/browser';
-import { api } from './api';
+import { LIVE_TAGS, TAGS_BY_SOURCE, api } from './api';
 import { makeStore, type AppStore } from './store';
 
 const CONTEXT: MyContext = {
@@ -90,5 +91,59 @@ describe('api', () => {
     await mutate(store);
     expect(api.endpoints.getMyContext.select()(store.getState()).data).toEqual(CONTEXT);
     subscription.unsubscribe();
+  });
+});
+
+describe('familyLive (B4-2, ADR-009)', () => {
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it('one channel per family while someone subscribes; closed when the last one leaves', async () => {
+    const live = new FakeFamilyLive();
+    const store = makeStore(() => fakeScreenRepositories({ live }));
+    const first = store.dispatch(api.endpoints.familyLive.initiate('family-1'));
+    const second = store.dispatch(api.endpoints.familyLive.initiate('family-1'));
+    await first;
+    await flush();
+    expect(live.subscribers).toBe(1);
+    expect(api.endpoints.familyLive.select('family-1')(store.getState()).data).toEqual({ status: 'subscribed' });
+
+    first.unsubscribe();
+    second.unsubscribe();
+    // keepUnusedDataFor 0: the entry goes on the next tick, and the channel with it.
+    await vi.waitFor(() => expect(live.subscribers).toBe(0));
+  });
+
+  it('a change invalidates the tags of its table; a (re)connection invalidates them all', async () => {
+    const live = new FakeFamilyLive();
+    const store = makeStore(() => fakeScreenRepositories({ live }));
+    const channel = store.dispatch(api.endpoints.familyLive.initiate('family-1'));
+    await channel;
+    await flush();
+    const spy = vi.spyOn(api.util, 'invalidateTags');
+    live.emit('help_requests');
+    expect(spy).toHaveBeenLastCalledWith([...TAGS_BY_SOURCE.help_requests]);
+    live.setStatus('error');
+    expect(api.endpoints.familyLive.select('family-1')(store.getState()).data).toEqual({ status: 'error' });
+    live.setStatus('subscribed');
+    expect(spy).toHaveBeenLastCalledWith([...LIVE_TAGS]);
+    expect(LIVE_TAGS).toEqual(expect.arrayContaining(['Occurrences', 'Confirmations', 'Tasks', 'Alerts', 'Devices', 'Members']));
+    spy.mockRestore();
+    channel.unsubscribe();
+  });
+
+  it('a change of the occurrences reads the queue again', async () => {
+    const live = new FakeFamilyLive();
+    const repositories = fakeScreenRepositories({ live });
+    const reads = vi.spyOn(repositories.confirmations, 'listAwaitingConfirmation');
+    const store = makeStore(() => repositories);
+    const channel = store.dispatch(api.endpoints.familyLive.initiate('family-1'));
+    const queue = store.dispatch(api.endpoints.listAwaitingConfirmation.initiate());
+    await queue;
+    await vi.waitFor(() => expect(reads.mock.calls.length).toBeGreaterThanOrEqual(1));
+    const before = reads.mock.calls.length;
+    live.emit('occurrences');
+    await vi.waitFor(() => expect(reads.mock.calls.length).toBe(before + 1));
+    queue.unsubscribe();
+    channel.unsubscribe();
   });
 });

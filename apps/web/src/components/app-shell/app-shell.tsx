@@ -8,7 +8,7 @@ import { buttonClass, Button } from '@/components/ui/button';
 import { cx } from '@/components/ui/class-names';
 import { Dialog } from '@/components/ui/dialog';
 import { AccountMenu, type AccountMenuProps } from './account-menu';
-import { NavList } from './nav-list';
+import { NavList, type NavCounts } from './nav-list';
 
 export const MAIN_CONTENT_ID = 'conteudo';
 
@@ -17,7 +17,8 @@ export interface AppShellProps {
   familyName: string;
   user: { name: string; avatarColor?: string };
   signOutAction: AccountMenuProps['signOutAction'];
-  unreadAlerts?: number;
+  /** The counts next to Confirmações and Alertas. */
+  counts?: NavCounts;
   children: ReactNode;
 }
 
@@ -26,7 +27,7 @@ export interface AppShellProps {
  * The navigation is a sidebar from lg up; below it, a "Menu" button opens it in a side Dialog.
  * Breakpoint exception: lg (1024px) and sm are Tailwind's, since the Design System has no breakpoints.
  */
-export function AppShell({ familyName, user, signOutAction, unreadAlerts, children }: AppShellProps) {
+export function AppShell({ familyName, user, signOutAction, counts, children }: AppShellProps) {
   const pathname = usePathname();
   // The page where the mobile menu was opened: going to another page (a link, back or forward)
   // closes it without an effect.
@@ -62,7 +63,7 @@ export function AppShell({ familyName, user, signOutAction, unreadAlerts, childr
       </header>
       <div className="flex flex-1">
         <nav aria-label={text.navigation} className="hidden w-sidebar shrink-0 bg-surface-sunken p-4 lg:block">
-          <NavList unreadAlerts={unreadAlerts} />
+          <NavList counts={counts} />
         </nav>
         {/* tabIndex -1: the skip link moves focus here; no ring for that programmatic focus. */}
         <main
@@ -75,7 +76,7 @@ export function AppShell({ familyName, user, signOutAction, unreadAlerts, childr
       </div>
       <Dialog variant="side" open={menuOpen} onClose={closeMenu} title={text.menuTitle}>
         <nav aria-label={text.navigation}>
-          <NavList unreadAlerts={unreadAlerts} onNavigate={closeMenu} />
+          <NavList counts={counts} onNavigate={closeMenu} />
         </nav>
       </Dialog>
     </div>

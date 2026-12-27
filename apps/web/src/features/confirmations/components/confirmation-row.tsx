@@ -58,7 +58,7 @@ export function ConfirmationRow({
   const mark = MARK_BADGES[item.expectedMark];
   const title = item.task.title;
   return (
-    <li className={cx('flex flex-col gap-3 sm:flex-row sm:items-center', cardSurface)}>
+    <li data-occurrence-id={item.id} className={cx('flex flex-col gap-3 sm:flex-row sm:items-center', cardSurface)}>
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <CategorySquare category={item.task.category} icon={taskIconName(item.task)} className="mt-2" />
         <div className="flex min-w-0 flex-col gap-2">

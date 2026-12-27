@@ -62,7 +62,7 @@ test('Ana connects Luísa’s phone with the code on the screen, sees it connect
   expect(context?.profile.displayName).toBe('Luísa Teste');
   expect(await phone.taskIds()).toEqual([task.id]);
 
-  // The dialog finds out on its next read (every 3 seconds).
+  // The dialog finds out through the family's channel (or its 3-second polling while the channel is down).
   await expect(dialog.getByRole('heading', { name: dialogText.connectedTitle })).toBeVisible({ timeout: 10_000 });
   await expect(dialog).toContainText(dialogText.connectedPlatform(phoneText.platforms.android));
   await dialog.getByRole('button', { name: dialogText.done }).click();

@@ -11,7 +11,7 @@ const meta = preview.meta({
     familyName: 'Família Souza',
     user: { name: 'Marina Souza', avatarColor: 'forest' },
     signOutAction: fn(),
-    unreadAlerts: 3,
+    counts: { confirmations: 2, alerts: 3 },
     children: (
       <>
         <h1 className="font-display text-title-xl">Olá, Marina</h1>
@@ -52,7 +52,7 @@ export const AccountMenuOpen = meta.story({
 
 export const OtherPage = meta.story({
   name: 'Em Tarefas, sem alertas',
-  args: { unreadAlerts: undefined },
+  args: { counts: undefined },
   parameters: { nextjs: { appDirectory: true, navigation: { pathname: '/tasks/123' } } },
 });
 

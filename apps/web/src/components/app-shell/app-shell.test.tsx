@@ -6,9 +6,9 @@ import { isCurrent } from './nav-items';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard' }));
 
-function renderShell(unreadAlerts?: number) {
+function renderShell(counts?: { confirmations?: number; alerts?: number }) {
   return render(
-    <AppShell familyName="Família Souza" user={{ name: 'Ana Souza' }} signOutAction={vi.fn()} unreadAlerts={unreadAlerts}>
+    <AppShell familyName="Família Souza" user={{ name: 'Ana Souza' }} signOutAction={vi.fn()} counts={counts}>
       <h1>Olá</h1>
     </AppShell>,
   );
@@ -33,11 +33,18 @@ describe('AppShell', () => {
     expect(screen.getByRole('link', { name: 'Tarefas' })).toHaveAttribute('href', '/tasks');
   });
 
-  it('the alert count is a number plus text for screen readers', () => {
-    renderShell(3);
-    // The visible 3 is aria-hidden; the name carries the count as text.
+  it('the counts are a number plus text for screen readers; none for 0', () => {
+    renderShell({ confirmations: 2, alerts: 3 });
+    // The visible numbers are aria-hidden; the name carries the count as text.
     const alerts = screen.getByRole('link', { name: 'Alertas, 3 alertas não lidos' });
     expect(alerts).toHaveTextContent('3');
+    expect(screen.getByRole('link', { name: 'Confirmações, 2 aguardando confirmação' })).toHaveTextContent('2');
+  });
+
+  it('without counts, the links are only their names', () => {
+    renderShell({ confirmations: 0 });
+    expect(screen.getByRole('link', { name: 'Confirmações' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Alertas' })).toBeInTheDocument();
   });
 
   it('account menu: opens, closes with Esc and returns focus to its button', async () => {
