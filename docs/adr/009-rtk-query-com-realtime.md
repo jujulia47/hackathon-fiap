@@ -9,3 +9,9 @@
 - **Celular:** o Meu dia e a tarefa guiada estão em tempo real.
 - **CI:** sobe o Realtime com o resto do Supabase e espera o ping dele antes dos testes. Logo depois de um `db reset` o Realtime perde as primeiras mudanças, então os testes de integração chamam `warmUpRealtime` antes.
 - **Web:** o tempo real entra no bloco 4.
+**Complemento do B4-2 (26/12/2026), a web:**
+- **Um canal por família:** o endpoint `familyLive` do RTK Query abre um canal com `occurrences`, `tasks`, `help_requests`, `audit_log` e `devices`. Quem assina é o shell da área dos responsáveis (`LiveAppShell`); o canal fecha quando o shell sai (`keepUnusedDataFor: 0`). Cada tabela invalida as suas tags (`TAGS_BY_SOURCE`), e cada (re)conexão invalida todas, porque o que mudou com o canal caído não é reenviado.
+- **Publicação:** entram `audit_log` (o que o sistema fez, para a central de alertas) e `devices` (o pareamento deixa de consultar a cada 3 s; a consulta fica como reserva enquanto o canal não está vivo). A RLS e os privilégios de coluna valem para quem assina: `devices.auth_user_id` não chega à web (teste de integração).
+- **Só INSERT e UPDATE:** o Realtime não consegue conferir uma linha apagada contra a RLS nem contra o filtro, então uma exclusão em qualquer família chegaria a todos os assinantes. O app não apaga essas linhas.
+- **Token antes de entrar:** no navegador a sessão vem dos cookies de forma assíncrona. O canal só entra depois de `realtime.setAuth()`; se entrasse antes, entraria como anônimo e a RLS não deixaria passar nada.
+- **E2E:** os testes que dependem do tempo real chamam `warmUpRealtime` da sessão do responsável antes.
