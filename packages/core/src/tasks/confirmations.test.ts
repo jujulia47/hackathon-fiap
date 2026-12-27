@@ -2,11 +2,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { infrastructureError, ruleError } from '../errors/repository-errors';
 import { fail, ok } from '../errors/result';
 import { DEFAULT_RULES_CONFIG } from '../rules-config';
-import type { BatchApprovalItem, ConfirmationItem, ConfirmationRepository } from './confirmation-repository';
+import type {
+  BatchApprovalItem,
+  ConfirmationItem,
+  ConfirmationOutcome,
+  ConfirmationRepository,
+} from './confirmation-repository';
 import {
   approveConfirmation,
   approveConfirmations,
+  confirmationExit,
   groupConfirmationsByChild,
+  leftTheQueue,
   requestConfirmationRevision,
   summarizeBatchApproval,
 } from './confirmations';
@@ -145,5 +152,41 @@ describe('groupConfirmationsByChild', () => {
       ['lia', ['l1']],
       ['bia', ['b1', 'b2']],
     ]);
+  });
+});
+
+describe('confirmationExit', () => {
+  const outcome = (status: ConfirmationOutcome['status'], approvedBy: string | null = null): ConfirmationOutcome => ({
+    occurrenceId: 'o1',
+    status,
+    approvedBy,
+  });
+
+  it('still awaiting: it did not leave', () => {
+    expect(confirmationExit(outcome('awaiting_confirmation'), 'ana')).toBeNull();
+  });
+
+  it('approved by another guardian, by me (another tab) or by the system', () => {
+    expect(confirmationExit(outcome('done', 'bruno'), 'ana')).toEqual({ reason: 'approved_by_guardian', guardianId: 'bruno' });
+    expect(confirmationExit(outcome('done', 'ana'), 'ana')).toEqual({ reason: 'approved_by_me' });
+    expect(confirmationExit(outcome('done', null), 'ana')).toEqual({ reason: 'auto_approved' });
+  });
+
+  it('revision, cancel, gone and any other state', () => {
+    expect(confirmationExit(outcome('in_review'), 'ana')).toEqual({ reason: 'revision_requested' });
+    expect(confirmationExit(outcome('canceled'), 'ana')).toEqual({ reason: 'canceled' });
+    expect(confirmationExit(undefined, 'ana')).toEqual({ reason: 'gone' });
+    expect(confirmationExit(outcome('todo'), 'ana')).toEqual({ reason: 'gone' });
+  });
+
+  it('without knowing who I am, a guardian approval is someone else’s', () => {
+    expect(confirmationExit(outcome('done', 'ana'), null)).toEqual({ reason: 'approved_by_guardian', guardianId: 'ana' });
+  });
+});
+
+describe('leftTheQueue', () => {
+  it('the ids that were there and are not any more, in their old order', () => {
+    expect(leftTheQueue([{ id: 'a' }, { id: 'b' }, { id: 'c' }], [{ id: 'c' }, { id: 'd' }])).toEqual(['a', 'b']);
+    expect(leftTheQueue([], [{ id: 'a' }])).toEqual([]);
   });
 });

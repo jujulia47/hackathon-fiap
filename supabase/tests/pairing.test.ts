@@ -244,17 +244,14 @@ describe('pair_device', () => {
     expect(await userIdOfProfile(luisa.id)).toBe(newPhone.userId);
 
     const devices = await devicesOf(luisa.id);
-    expect(devices.map((device) => [device.platform, device.revoked_reason])).toEqual([
-      ['android', 'replaced'],
-      ['ios', null],
-    ]);
-    const { data: alerts } = await ana
-      .from('alerts')
-      .select('payload')
-      .eq('kind', 'device_paired')
-      .order('created_at', { ascending: false })
-      .limit(1);
-    expect(alerts?.[0]?.payload).toEqual({ platform: 'ios', replaced: true });
+    // No ordering by time: the WSL/Docker clock can step back.
+    const pairs = devices.map((device) => [device.platform, device.revoked_reason]);
+    expect(pairs).toHaveLength(2);
+    expect(pairs).toEqual(expect.arrayContaining([['android', 'replaced'], ['ios', null]]));
+    const { data: alerts } = await ana.from('alerts').select('payload').eq('kind', 'device_paired').eq('child_id', luisa.id);
+    expect(alerts?.map((alert) => alert.payload)).toEqual(
+      expect.arrayContaining([{ platform: 'ios', replaced: true }]),
+    );
     phone = newPhone;
   });
 

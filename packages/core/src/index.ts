@@ -162,18 +162,40 @@ export type {
 export type {
   BatchApprovalItem,
   ConfirmationItem,
+  ConfirmationOutcome,
   ConfirmationRepository,
   RequestRevisionInput,
 } from './tasks/confirmation-repository';
 export {
   approveConfirmation,
   approveConfirmations,
+  confirmationExit,
   groupConfirmationsByChild,
+  leftTheQueue,
   requestConfirmationRevision,
   summarizeBatchApproval,
   type BatchApprovalSummary,
+  type ConfirmationExit,
   type ConfirmationGroup,
 } from './tasks/confirmations';
+export type { AlertRepository, OpenHelpRequest, SystemNoticeEntry } from './alerts/alert-repository';
+export {
+  SYSTEM_NOTICE_KINDS,
+  elapsedSince,
+  systemNoticeKind,
+  toSystemNotices,
+  unreadAlertCount,
+  type Elapsed,
+  type ElapsedUnit,
+  type SystemNotice,
+  type SystemNoticeKind,
+} from './alerts/alerts';
+export {
+  FAMILY_LIVE_SOURCES,
+  type FamilyChannelStatus,
+  type FamilyLiveRepository,
+  type FamilyLiveSource,
+} from './family/family-live-repository';
 export {
   COMPLETION_MESSAGES,
   completionMessage,

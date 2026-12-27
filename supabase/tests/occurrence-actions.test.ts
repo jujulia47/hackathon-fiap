@@ -119,7 +119,7 @@ describe('happy path without confirmation', () => {
       .from('audit_log')
       .select('action, actor_id, entity, before, after')
       .eq('entity_id', occurrenceId)
-      .order('created_at');
+      .order('seq');
     expect(audit.error).toBeNull();
     expect(audit.data?.map((entry) => [entry.action, entry.actor_id, entry.entity])).toEqual([
       ['start', family.child.profileId, 'occurrence'],

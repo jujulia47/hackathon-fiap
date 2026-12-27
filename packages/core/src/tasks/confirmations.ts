@@ -8,6 +8,7 @@ import { DEFAULT_RULES_CONFIG, type RulesConfig } from '../rules-config';
 import type {
   BatchApprovalItem,
   ConfirmationItem,
+  ConfirmationOutcome,
   ConfirmationRepository,
   RequestRevisionInput,
 } from './confirmation-repository';
@@ -120,3 +121,43 @@ export function groupConfirmationsByChild<Child extends { id: string }>(
   });
 }
 
+
+/** Why an item left the queue while the guardian was looking at it (B4-2, the live queue). */
+export type ConfirmationExit =
+  | { reason: 'approved_by_guardian'; guardianId: string }
+  /** By this guardian, in another tab or device. */
+  | { reason: 'approved_by_me' }
+  /** By the system, after waiting the confirmation window (24h). */
+  | { reason: 'auto_approved' }
+  | { reason: 'revision_requested' }
+  | { reason: 'canceled' }
+  /** Removed, or no longer readable, or in a state the queue does not explain. */
+  | { reason: 'gone' };
+
+/**
+ * Why the occurrence left the queue, from where it stands now; null when it is still awaiting
+ * confirmation (it did not leave). Without an outcome (not readable any more) it is gone.
+ */
+export function confirmationExit(outcome: ConfirmationOutcome | undefined, myProfileId: string | null): ConfirmationExit | null {
+  if (!outcome) return { reason: 'gone' };
+  switch (outcome.status) {
+    case 'awaiting_confirmation':
+      return null;
+    case 'done':
+      if (outcome.approvedBy === null) return { reason: 'auto_approved' };
+      if (outcome.approvedBy === myProfileId) return { reason: 'approved_by_me' };
+      return { reason: 'approved_by_guardian', guardianId: outcome.approvedBy };
+    case 'in_review':
+      return { reason: 'revision_requested' };
+    case 'canceled':
+      return { reason: 'canceled' };
+    default:
+      return { reason: 'gone' };
+  }
+}
+
+/** The ids that were in the queue before and are not in it now, in their old order. */
+export function leftTheQueue(before: readonly { id: string }[], now: readonly { id: string }[]): string[] {
+  const still = new Set(now.map((item) => item.id));
+  return before.filter((item) => !still.has(item.id)).map((item) => item.id);
+}

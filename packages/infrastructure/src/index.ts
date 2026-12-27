@@ -7,7 +7,9 @@ export { createSupabaseMobileClient, type MobileClientOptions, type SessionStora
 export { createSupabaseServerClient, type ServerClientOptions } from './supabase/server-client';
 export type { DatabaseClient } from './supabase/client';
 export { runQuery, toRepositoryError } from './supabase/errors';
+export { SupabaseAlertRepository } from './supabase/alerts/supabase-alert-repository';
 export { SupabaseDeviceRepository } from './supabase/devices/supabase-device-repository';
+export { SupabaseFamilyLiveRepository } from './supabase/family/supabase-family-live-repository';
 export { SupabaseFamilyRepository } from './supabase/family/supabase-family-repository';
 export { SupabaseInviteRepository } from './supabase/invites/supabase-invite-repository';
 export { SupabaseOccurrenceRepository } from './supabase/tasks/supabase-occurrence-repository';

@@ -39,7 +39,7 @@ async function auditOf(entityId: string) {
     .from('audit_log')
     .select('action, entity, actor_id, before, after')
     .eq('entity_id', entityId)
-    .order('created_at');
+    .order('seq');
   if (error) throw error;
   return data;
 }

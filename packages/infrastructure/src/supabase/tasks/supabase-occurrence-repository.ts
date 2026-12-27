@@ -5,6 +5,7 @@ import {
   type ChildDayRepository,
   type ChildDaySubscription,
   type ConfirmationItem,
+  type ConfirmationOutcome,
   type ConfirmationRepository,
   type HelpRequest,
   type MarkStepInput,
@@ -21,6 +22,7 @@ import {
 } from '@hackathon/core';
 import type { DatabaseClient } from '../client';
 import { requireFound, runQuery } from '../errors';
+import { channelCloser, channelTopic, reportStatus } from '../realtime';
 import {
   CONFIRMATION_COLUMNS,
   OCCURRENCE_DETAIL_COLUMNS,
@@ -37,19 +39,6 @@ import {
   type OccurrenceListRow,
   type OccurrenceRow,
 } from './occurrence-mappers';
-
-// No crypto.randomUUID: the phone's engine (Hermes) does not have it.
-let channelCount = 0;
-
-type ChannelStatusListener = ((status: ChildDayChannelStatus) => void) | undefined;
-
-/** The status of a Supabase channel, as the core names it. */
-function reportStatus(onStatus: ChannelStatusListener) {
-  return (status: string) => {
-    if (status === 'SUBSCRIBED') onStatus?.('subscribed');
-    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') onStatus?.('error');
-  };
-}
 
 export class SupabaseOccurrenceRepository
   implements
@@ -89,12 +78,11 @@ export class SupabaseOccurrenceRepository
   ): ChildDaySubscription {
     const filter = `child_id=eq.${childId}`;
     const channel = this.client
-      // A topic per subscription: closing one never closes another (the app reopens it on return).
-      .channel(`child-day:${childId}:${++channelCount}`)
+      .channel(channelTopic(`child-day:${childId}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'occurrences', filter }, () => onChange())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks', filter }, () => onChange())
       .subscribe(reportStatus(onStatus));
-    return this.closer(channel);
+    return channelCloser(this.client, channel);
   }
 
   getOccurrence(occurrenceId: string): RepositoryResult<OccurrenceDetail> {
@@ -159,7 +147,7 @@ export class SupabaseOccurrenceRepository
     onStatus?: (status: ChildDayChannelStatus) => void,
   ): ChildDaySubscription {
     const channel = this.client
-      .channel(`occurrence:${occurrenceId}:${++channelCount}`)
+      .channel(channelTopic(`occurrence:${occurrenceId}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'occurrences', filter: `id=eq.${occurrenceId}` }, () =>
         onChange(),
       )
@@ -169,7 +157,7 @@ export class SupabaseOccurrenceRepository
         () => onChange(),
       )
       .subscribe(reportStatus(onStatus));
-    return this.closer(channel);
+    return channelCloser(this.client, channel);
   }
 
   // The confirmation queue (B4-1) -------------------------------------------------------------
@@ -203,23 +191,20 @@ export class SupabaseOccurrenceRepository
     return this.act(() => this.client.rpc('request_revision', { occurrence_id: occurrenceId, note }));
   }
 
+  /** Where these occurrences stand now (B4-2: why an item left the live queue). */
+  async listConfirmationOutcomes(occurrenceIds: string[]): RepositoryResult<ConfirmationOutcome[]> {
+    if (occurrenceIds.length === 0) return ok([]);
+    return runQuery(
+      () => this.client.from('occurrences').select('id, status, approved_by').in('id', occurrenceIds),
+      (rows) => rows.map((row) => ({ occurrenceId: row.id, status: row.status, approvedBy: row.approved_by })),
+    );
+  }
+
   /** An action's function returns the occurrence's row (without the computed mark). */
   private act(call: () => PromiseLike<{ data: unknown; error: unknown }>): RepositoryResult<Occurrence> {
     return runQuery(
       call as () => PromiseLike<{ data: OccurrenceRow; error: null } | { data: null; error: unknown }>,
       toOccurrence,
     );
-  }
-
-  /** unsubscribe of a channel; calling it twice is harmless. */
-  private closer(channel: ReturnType<DatabaseClient['channel']>): ChildDaySubscription {
-    let closed = false;
-    return {
-      unsubscribe: async () => {
-        if (closed) return;
-        closed = true;
-        await this.client.removeChannel(channel);
-      },
-    };
   }
 }

@@ -63,14 +63,14 @@ isOneToOne: false
                   ]
                 },"audit_log": {
                   Row: {
-                    "action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"entity": string,"entity_id": string,"family_id": string,"id": string,"undone_by": string | null
+                    "action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"entity": string,"entity_id": string,"family_id": string,"id": string,"seq": number,"undone_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity": string,"entity_id": string,"family_id": string,"id"?: string,"undone_by"?: string | null
+                    "action": string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity": string,"entity_id": string,"family_id": string,"id"?: string,"seq"?: never,"undone_by"?: string | null
                   }
                   Update: {
-                    "action"?: string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity"?: string,"entity_id"?: string,"family_id"?: string,"id"?: string,"undone_by"?: string | null
+                    "action"?: string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity"?: string,"entity_id"?: string,"family_id"?: string,"id"?: string,"seq"?: never,"undone_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -90,6 +90,32 @@ isOneToOne: false
       columns: ["undone_by"]
 isOneToOne: false
       referencedRelation: "audit_log"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log_reads": {
+                  Row: {
+                    "audit_id": string,"profile_id": string,"read_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audit_id": string,"profile_id": string,"read_at"?: string
+                  }
+                  Update: {
+                    "audit_id"?: string,"profile_id"?: string,"read_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_log_reads_audit_id_fkey"
+      columns: ["audit_id"]
+isOneToOne: false
+      referencedRelation: "audit_log"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "audit_log_reads_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1048,6 +1074,11 @@ isOneToOne: false
 "last_open_date":
 { Args: { "day": string,"review_started_on": string,"status": Database["public"]['Enums']["occurrence_status"] }; Returns: string
                            },
+"list_system_notices":
+{ Args: { "max_count"?: number }; Returns: {
+              "action": string,"child_id": string,"created_at": string,"entity": string,"entity_id": string,"id": string,"read": boolean,"seq": number,"task_id": string,"task_title": string
+            }[]
+                           },
 "lock_child_for":
 { Args: { "actor": Database["public"]['CompositeTypes']["occurrence_actor"],"target_id": string }; Returns: {
               "avatar_color": string,
@@ -1151,6 +1182,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"mark_notices_read":
+{ Args: { "audit_ids": (string)[] }; Returns: number
+                           },
 "mark_step":
 { Args: { "done": boolean,"occurrence_id": string,"step_position": number }; Returns: {
               "approved_at": string | null,

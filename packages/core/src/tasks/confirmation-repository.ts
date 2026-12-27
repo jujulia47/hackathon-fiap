@@ -5,6 +5,7 @@ import type { AlreadyApprovedDetail } from '../errors/error-details';
 import type { RepositoryResult } from '../errors/repository-errors';
 import type { Mark } from './mark';
 import type { Occurrence, OccurrenceListItem } from './occurrence-repository';
+import type { OccurrenceStatus } from './occurrence-status';
 import type { RuleErrorCode } from './rule-errors';
 
 /** An occurrence awaiting confirmation, with the mark it gets when approved (alone, reminded, helped). */
@@ -30,6 +31,14 @@ export interface RequestRevisionInput {
   note: string;
 }
 
+/** Where an occurrence stands now: enough to say why it left the queue (confirmationExit). */
+export interface ConfirmationOutcome {
+  occurrenceId: string;
+  status: OccurrenceStatus;
+  /** The guardian who approved it; null when the system did (24h) or it is not approved. */
+  approvedBy: string | null;
+}
+
 export interface ConfirmationRepository {
   /** The family's occurrences awaiting confirmation, oldest completion first. */
   listAwaitingConfirmation(): RepositoryResult<ConfirmationItem[]>;
@@ -38,4 +47,6 @@ export interface ConfirmationRepository {
   approveOccurrences(occurrenceIds: string[]): RepositoryResult<BatchApprovalItem[]>;
   /** Back to the child as "Vamos ajustar?", with the note. */
   requestRevision(input: RequestRevisionInput): RepositoryResult<Occurrence>;
+  /** The state of these occurrences now; ids the guardian cannot read (gone) are left out. */
+  listConfirmationOutcomes(occurrenceIds: string[]): RepositoryResult<ConfirmationOutcome[]>;
 }
