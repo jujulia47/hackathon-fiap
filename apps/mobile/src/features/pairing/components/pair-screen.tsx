@@ -26,6 +26,8 @@ export function codeFromParam(param: string | string[] | undefined): string {
 function pairErrorMessage(error: RepositoryError): string {
   // The phone already belongs to a child (a link opened again on a paired phone).
   if (error.kind === 'rule' && error.code === 'invalid_transition') return text.alreadyPaired;
+  // A guardian's phone (B4-8): pair_device refuses a session that is not anonymous.
+  if (error.kind === 'rule' && error.code === 'not_allowed_for_actor') return text.guardianPhone;
   return errorMessage(error);
 }
 

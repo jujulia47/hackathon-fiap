@@ -12,6 +12,7 @@ import {
   type ChoiceDay,
   type OccurrenceListItem,
 } from '@hackathon/core';
+import { useRouter } from 'expo-router';
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { IconButton } from '@/components/ui/icon-button';
 import { LoadingState } from '@/components/ui/loading-state';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { Text } from '@/components/ui/text';
@@ -227,6 +229,8 @@ type MyDayProps = {
   name: string;
   timeZone: string;
   mode: ChildMode;
+  /** A guardian's phone in "Usar como [filho]" (ADR-019): the way out, and no reminders' permission. */
+  childModeOf?: string;
 };
 
 /**
@@ -234,8 +238,9 @@ type MyDayProps = {
  * day's progress, the "Agora" card and the rest of the day by period, on the period's page. Updates
  * by itself (Realtime), on pull-to-refresh and when the day turns.
  */
-export function MyDay({ childId, name, timeZone, mode }: MyDayProps) {
+export function MyDay({ childId, name, timeZone, mode, childModeOf }: MyDayProps) {
   const theme = useTheme();
+  const router = useRouter();
   const now = useMinuteClock();
   const day = localDateIn(now, timeZone);
   const query = useGetChildDayQuery({ childId, day });
@@ -345,11 +350,21 @@ export function MyDay({ childId, name, timeZone, mode }: MyDayProps) {
           </View>
           {/* The bar of "Meu dia": the balance, live; a tap opens "Meus cristais" (B4-7). */}
           <CrystalBalanceButton childId={childId} />
+          {childModeOf ? (
+            <IconButton
+              testID="child-mode-exit"
+              icon="lock"
+              variant="ghost"
+              accessibilityLabel={messages.childMode.exitButton}
+              onPress={() => router.push('/child-mode-exit')}
+            />
+          ) : null}
         </View>
         {/* Decoration: out in low stimulus and in the simple mode (preferencias.md); the tone stays. */}
         {theme.lowStimulus || theme.simpleMode ? null : <MyDayBanner period={period} mode={mode} />}
         {content()}
-        <RemindersIntro hasTimedTask={hasTimedTask} />
+        {/* The reminders are of the child's own phone, never of a guardian's in the child's mode. */}
+        {childModeOf ? null : <RemindersIntro hasTimedTask={hasTimedTask} />}
         <DevTools />
       </ScrollView>
     </SafeAreaView>
@@ -363,7 +378,15 @@ export function MyDayScreen() {
   const { profile, family, mode } = start.data.context;
   // "Bom dia, Luísa!": the first name, as people call a child.
   const firstName = profile.displayName.split(' ')[0] ?? profile.displayName;
-  return <MyDay childId={profile.id} name={firstName} timeZone={family.timezone} mode={mode ?? 'child'} />;
+  return (
+    <MyDay
+      childId={profile.id}
+      name={firstName}
+      timeZone={family.timezone}
+      mode={mode ?? 'child'}
+      childModeOf={start.data.actingGuardian?.id}
+    />
+  );
 }
 
 const styles = StyleSheet.create({

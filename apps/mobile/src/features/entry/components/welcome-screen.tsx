@@ -22,7 +22,10 @@ function DevCatalogLink() {
   return null;
 }
 
-/** /welcome: a phone with no session. The guardian's way in on the phone comes in block 4. */
+/**
+ * /welcome: a phone with no session. "Quem vai usar este celular?": the child connects with the code
+ * (or the QR); the guardian signs in with email and password (B4-8). A phone is one or the other.
+ */
 export function WelcomeScreen() {
   const router = useRouter();
   return (
@@ -31,8 +34,14 @@ export function WelcomeScreen() {
         {text.title}
       </Text>
       <Text variant="body-lg">{text.description}</Text>
-      <Button size="lg" block onPress={() => router.push('/pair')}>
-        {text.haveCode}
+      <Text variant="title-md" accessibilityRole="header">
+        {text.who}
+      </Text>
+      <Button size="lg" block icon="child" onPress={() => router.push('/pair')}>
+        {text.child}
+      </Button>
+      <Button size="lg" block variant="secondary" icon="person" onPress={() => router.push('/guardian-login')}>
+        {text.guardian}
       </Button>
       <DevCatalogLink />
     </EntryScreen>

@@ -7,7 +7,17 @@ import {
   ruleError,
   CRYSTAL_STATEMENT_PAGE_SIZE,
   nextCrystalCursor,
+  type AuthErrorCode,
+  type BatchApprovalItem,
   type ChildDayChannelStatus,
+  type ChildMember,
+  type ConfirmationItem,
+  type FamilyChannelStatus,
+  type FamilyLiveSource,
+  type FamilyMember,
+  type OpenHelpRequest,
+  type RequestRevisionInput,
+  type SystemNoticeEntry,
   type ChoiceDay,
   type ChoiceDayState,
   type ChooseOptionInput,
@@ -40,6 +50,76 @@ export const FAKE_CHILD_CONTEXT: MyContext = {
   mode: 'child',
 };
 
+/** Ana, Luísa's guardian, on her own phone (B4-8). */
+export const FAKE_GUARDIAN_CONTEXT: MyContext = {
+  profile: { id: 'guardian-1', kind: 'guardian', displayName: 'Ana Souza', avatarColor: 'teal' },
+  family: FAKE_CHILD_CONTEXT.family,
+  mode: null,
+};
+
+/** A child of the family, as listMembers gives it: Luísa unless told otherwise. */
+export function fakeChildMember(overrides: Partial<ChildMember> = {}): ChildMember {
+  return {
+    kind: 'child',
+    id: 'child-1',
+    displayName: 'Luísa Souza',
+    avatarColor: 'gold',
+    mode: 'child',
+    birthMonth: '2017-03-01',
+    autoReleaseConfirmation: false,
+    paired: true,
+    ...overrides,
+  };
+}
+
+/** Luísa's family: Ana, Luísa and Caio. */
+export const FAKE_MEMBERS: FamilyMember[] = [
+  { kind: 'guardian', id: 'guardian-1', displayName: 'Ana Souza', avatarColor: 'teal' },
+  fakeChildMember(),
+  fakeChildMember({ id: 'child-2', displayName: 'Caio Souza', avatarColor: 'forest', mode: 'teen', paired: false }),
+];
+
+/** Something Luísa completed and waits for a guardian: "Preparar a mochila", 15 crystals, at 19h of 22/12. */
+export function fakeConfirmation(overrides: Partial<ConfirmationItem> & { id: string }): ConfirmationItem {
+  return {
+    ...fakeOccurrence({ crystals: 15, needsConfirmation: true, ...overrides }),
+    status: 'awaiting_confirmation',
+    awaitingConfirmationSince: '2026-12-22T22:00:00Z',
+    expectedMark: 'independent',
+    ...overrides,
+    task: { title: 'Preparar a mochila', icon: 'backpack', category: 'school', stepCount: 3, ...overrides.task },
+  } as ConfirmationItem;
+}
+
+/** Luísa's help request on "Preparar a mochila", step 2, at 12h50 of 22/12. */
+export function fakeHelpRequest(overrides: Partial<OpenHelpRequest> & { id: string }): OpenHelpRequest {
+  return {
+    occurrenceId: 'occ-1',
+    childId: 'child-1',
+    task: { title: 'Preparar a mochila', icon: 'backpack', category: 'school' },
+    stepPosition: 1,
+    createdAt: '2026-12-22T12:50:00Z',
+    ...overrides,
+  };
+}
+
+/** An entry of "O que mudou": the 24h approval of Luísa's "Arrumar a cama", not read. */
+export function fakeNoticeEntry(overrides: Partial<SystemNoticeEntry> & { id: string }): SystemNoticeEntry {
+  return {
+    seq: 1,
+    action: 'approve',
+    entity: 'occurrence',
+    entityId: 'occ-9',
+    createdAt: '2026-12-22T11:00:00Z',
+    actor: null,
+    childId: 'child-1',
+    task: { id: 'task-9', title: 'Arrumar a cama' },
+    read: false,
+    scheduledAt: null,
+    ...overrides,
+  };
+}
+
 export interface FakeOptions {
   /** The user of the saved session (null: none), or an error (offline). */
   userId?: string | null | RepositoryError;
@@ -55,6 +135,19 @@ export interface FakeOptions {
   choiceDays?: ChoiceDay[];
   /** The crystals (B4-7): the balance, on the way, and the statement newest first (or an error). */
   crystals?: { balance?: number; onTheWay?: number; entries?: CrystalEntry[] } | RepositoryError;
+  /** The family's members (listMembers). */
+  members?: FamilyMember[] | RepositoryError;
+  /** The child the phone was left in "Usar como" (B4-8), or null. */
+  childMode?: string | null;
+  /** What the guardian's sign-in answers: null when it works, else the AuthError's code. */
+  signIn?: AuthErrorCode | null;
+  /** What checking the guardian's password answers (leaving the child's mode). */
+  passwordCheck?: AuthErrorCode | null;
+  /** The confirmation queue (B4-8). */
+  queue?: ConfirmationItem[] | RepositoryError;
+  /** The open help requests and "O que mudou" (B4-8). */
+  helpRequests?: OpenHelpRequest[];
+  notices?: SystemNoticeEntry[];
 }
 
 /** An entry of Luísa's statement: a credit of "Arrumar a cama", by herself, unless told otherwise. */
@@ -373,6 +466,94 @@ function fakeChildDayChannel() {
   };
 }
 
+/** The guardian's confirmation queue in memory, with the database's answers per id. */
+function fakeQueue(initial: FakeOptions['queue']) {
+  const failure = isError(initial) ? initial : null;
+  let items: ConfirmationItem[] = isError(initial) ? [] : [...(initial ?? [])];
+  const take = (id: string): BatchApprovalItem => {
+    const found = items.some((item) => item.id === id);
+    items = items.filter((item) => item.id !== id);
+    return found ? { occurrenceId: id, result: 'approved' } : { occurrenceId: id, result: 'failed', code: 'not_found' };
+  };
+  return {
+    listAwaitingConfirmation: jest.fn(() => answer<ConfirmationItem[]>(failure ?? items.map((item) => ({ ...item })))),
+    approveOccurrences: jest.fn((ids: string[]) => answer<BatchApprovalItem[]>(ids.map(take))),
+    approveOccurrence: jest.fn((id: string) => {
+      const item = items.find((candidate) => candidate.id === id);
+      if (!item) return answer<Occurrence>(ruleError('not_found'));
+      take(id);
+      const { task: _task, ...occurrence } = { ...item, status: 'done' as const };
+      return answer<Occurrence>(occurrence as unknown as Occurrence);
+    }),
+    requestRevision: jest.fn(({ occurrenceId, note }: RequestRevisionInput) => {
+      const item = items.find((candidate) => candidate.id === occurrenceId);
+      if (!item) return answer<Occurrence>(ruleError('not_found'));
+      items = items.filter((candidate) => candidate.id !== occurrenceId);
+      const { task: _task, ...occurrence } = { ...item, status: 'in_review' as const, revisionNote: note };
+      return answer<Occurrence>(occurrence as unknown as Occurrence);
+    }),
+    listConfirmationOutcomes: jest.fn(() => answer([])),
+    /** Something happened elsewhere (another guardian, the 24h approval): the queue is now this. */
+    replace: (next: ConfirmationItem[]) => {
+      items = [...next];
+    },
+  };
+}
+
+/** The guardian's alerts in memory: attending and marking change them, as the database would. */
+function fakeAlerts(helpRequests: OpenHelpRequest[], notices: SystemNoticeEntry[]) {
+  let help = [...helpRequests];
+  const entries = notices.map((notice) => ({ ...notice }));
+  return {
+    listOpenHelpRequests: jest.fn(() => answer<OpenHelpRequest[]>(help.map((request) => ({ ...request })))),
+    listSystemNotices: jest.fn(() => answer<SystemNoticeEntry[]>(entries.map((entry) => ({ ...entry })))),
+    markNoticesRead: jest.fn((ids: string[]) => {
+      let marked = 0;
+      for (const entry of entries) {
+        if (ids.includes(entry.id) && !entry.read) {
+          entry.read = true;
+          marked += 1;
+        }
+      }
+      return answer<number>(marked);
+    }),
+    attendHelpRequest: jest.fn((id: string) => {
+      help = help.filter((request) => request.id !== id);
+      return answer<void>(undefined);
+    }),
+    /** A new help request arrives (a child asked on her phone). */
+    add: (request: OpenHelpRequest) => {
+      help = [...help, request];
+    },
+  };
+}
+
+/** The family's Realtime channel in memory: change(source) reaches the open subscriptions. */
+function fakeFamilyChannel() {
+  type Listener = { onChange: (source: FamilyLiveSource) => void; onStatus?: (status: FamilyChannelStatus) => void; open: boolean };
+  const listeners: Listener[] = [];
+  const subscribeToFamily = jest.fn(
+    (_familyId: string, onChange: (source: FamilyLiveSource) => void, onStatus?: (status: FamilyChannelStatus) => void) => {
+      const listener: Listener = { onChange, onStatus, open: true };
+      listeners.push(listener);
+      void Promise.resolve().then(() => listener.open && onStatus?.('subscribed'));
+      return {
+        unsubscribe: jest.fn(() => {
+          listener.open = false;
+          return Promise.resolve();
+        }),
+      };
+    },
+  );
+  return {
+    repository: { subscribeToFamily },
+    change: (source: FamilyLiveSource) => listeners.filter((listener) => listener.open).forEach((listener) => listener.onChange(source)),
+    get open() {
+      return listeners.filter((listener) => listener.open).length;
+    },
+  };
+}
+
 export function fakeRepositories({
   userId = null,
   context = FAKE_CHILD_CONTEXT,
@@ -381,16 +562,42 @@ export function fakeRepositories({
   details = [],
   choiceDays = [],
   crystals = {},
+  members = FAKE_MEMBERS,
+  childMode = null,
+  signIn = null,
+  passwordCheck = null,
+  queue = [],
+  helpRequests = [],
+  notices = [],
 }: FakeOptions = {}) {
   // The day's rows, copied: choosing an option changes them, as the database would.
   const dayRows = isError(day) ? day : (JSON.parse(JSON.stringify(day)) as OccurrenceListItem[]);
   const session = {
     userId: jest.fn(() => answer<string | null>(userId)),
     signInAnonymously: jest.fn(() => answer<string>('anonymous-1')),
+    signInWithPassword: jest.fn((_input: { email: string; password: string }) => Promise.resolve(signIn)),
+    checkPassword: jest.fn((_password: string) => Promise.resolve(passwordCheck)),
     signOut: jest.fn(() => Promise.resolve()),
     setAutoRefresh: jest.fn(),
   };
-  const family = { getMyContext: jest.fn(() => answer<MyContext | null>(context)) };
+  const family = {
+    getMyContext: jest.fn(() => answer<MyContext | null>(context)),
+    listMembers: jest.fn(() => answer<FamilyMember[]>(members)),
+  };
+  const childModeState = { childId: childMode };
+  const childModeStore = {
+    load: jest.fn(() => Promise.resolve(childModeState.childId)),
+    set: jest.fn((childId: string | null) => {
+      childModeState.childId = childId;
+      return Promise.resolve();
+    }),
+    get current() {
+      return childModeState.childId;
+    },
+  };
+  const { replace: replaceQueue, ...confirmations } = fakeQueue(queue);
+  const { add: addHelpRequest, ...alerts } = fakeAlerts(helpRequests, notices);
+  const familyChannel = fakeFamilyChannel();
   const devices = {
     pairDevice: jest.fn((_input: { code: string; platform: string }) => answer<MyContext>(pair)),
     touchDevice: jest.fn(() => answer<void>(undefined)),
@@ -408,11 +615,25 @@ export function fakeRepositories({
     subscribeToOccurrence: occurrenceChannel.subscribeToChildDay,
     ...actions,
     ...fakeChoiceDays(choiceDays, () => dayRows),
+    ...confirmations,
   };
   const crystalFakes = fakeCrystals(crystals);
-  const repositories = { session, family, devices, tasks: {}, occurrences, crystals: crystalFakes.repository };
+  const repositories = {
+    session,
+    family,
+    devices,
+    tasks: {},
+    occurrences,
+    crystals: crystalFakes.repository,
+    alerts,
+    live: familyChannel.repository,
+    childMode: childModeStore,
+  };
   return {
     ...repositories,
+    familyChannel,
+    replaceQueue,
+    addHelpRequest,
     crystalsChannel: crystalFakes.channel,
     receiveCrystals: crystalFakes.receive,
     channel,

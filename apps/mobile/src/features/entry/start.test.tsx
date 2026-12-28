@@ -48,14 +48,16 @@ describe('opening the app', () => {
     expect(await screen.findByText(messages.pair.title)).toBeOnTheScreen();
   });
 
-  it('without a session: the welcome, with "Tenho um código"', async () => {
+  it('without a session: the welcome asks who uses the phone; "Sou criança" opens the code', async () => {
     const fakes = fakeRepositories({ userId: null });
     await renderApp(ROUTES, fakes.all);
     expect(await screen.findByText(messages.welcome.title)).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: messages.welcome.who })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: messages.welcome.guardian })).toBeOnTheScreen();
     expect(screen).toHavePathname('/welcome');
     expect(fakes.family.getMyContext).not.toHaveBeenCalled();
 
-    await fireEvent.press(screen.getByRole('button', { name: messages.welcome.haveCode }));
+    await fireEvent.press(screen.getByRole('button', { name: messages.welcome.child }));
     expect(await screen.findByText(messages.pair.title)).toBeOnTheScreen();
     expect(screen).toHavePathname('/pair');
   });

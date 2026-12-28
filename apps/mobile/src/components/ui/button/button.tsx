@@ -57,6 +57,11 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style' | 'disabled'
    * then reserved from the start, so the button keeps its size when loading begins.
    */
   loadingText?: string;
+  /**
+   * A fuller accessible name, when the visible text alone does not say which item (a row of a list):
+   * it starts with the visible text ("Confirmar Arrumar a cama de Luísa"). The children otherwise.
+   */
+  accessibilityLabel?: string;
 };
 
 /** Design System button: 6 variants, pressed (moves down 1px), disabled and loading states, 48dp minimum. */
@@ -71,6 +76,7 @@ export function Button({
   loading = false,
   loadingText,
   onPress,
+  accessibilityLabel,
   ...rest
 }: ButtonProps) {
   const theme = useTheme();
@@ -97,7 +103,7 @@ export function Button({
     <Pressable
       {...rest}
       accessibilityRole="button"
-      accessibilityLabel={loading ? busyText : children}
+      accessibilityLabel={loading ? busyText : (accessibilityLabel ?? children)}
       accessibilityState={{ disabled, busy: loading }}
       disabled={inactive}
       onPress={onPress}

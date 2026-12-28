@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { isAuthError, validatePassword, type AuthErrorCode } from '@hackathon/core';
+import { checkSignIn, isAuthError, signInFailure, validatePassword, type AuthErrorCode } from '@hackathon/core';
 import { createServerAuthRepository, createServerRepositories } from '@/lib/auth/server';
 import { DASHBOARD_PATH, ONBOARDING_PATH } from '@/lib/paths';
 import type { FieldErrorCode, SignInState, SignUpField, SignUpState } from './form-state';
@@ -55,24 +55,17 @@ async function homeOfSignedInUser(): Promise<string> {
 }
 
 export async function signInAction(_previous: SignInState, formData: FormData): Promise<SignInState> {
-  const email = readText(formData, 'email').trim();
-  const password = readText(formData, 'password');
-  const values = { email };
-
-  // Only presence checks: the password policy applies when a password is created, not when it is used.
-  const fieldErrors: SignInState['fieldErrors'] = {};
-  if (!email) fieldErrors.email = ['email_required'];
-  if (!password) fieldErrors.password = ['password_required'];
-  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, formError: null, values };
+  // Only presence checks, the same as the phone's login (checkSignIn in the core).
+  const check = checkSignIn({ email: readText(formData, 'email'), password: readText(formData, 'password') });
+  const values = { email: check.email };
+  if (!check.valid) return { fieldErrors: check.fieldErrors, formError: null, values };
 
   try {
     const repository = await createServerAuthRepository();
-    await repository.signIn({ email, password });
+    await repository.signIn({ email: check.email, password: readText(formData, 'password') });
   } catch (error) {
-    const code = toErrorCode(error);
     // One message for every credential problem, so the form never tells whether the email exists.
-    const formError = code === 'rate_limited' || code === 'unknown' ? code : 'invalid_credentials';
-    return { fieldErrors: {}, formError, values };
+    return { fieldErrors: {}, formError: signInFailure(toErrorCode(error)), values };
   }
   // Straight to the right place, never a redirect chain through /dashboard (see signUpAction).
   redirect(await homeOfSignedInUser());
