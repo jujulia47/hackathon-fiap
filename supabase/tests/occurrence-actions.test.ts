@@ -253,33 +253,109 @@ describe('postpone', () => {
     expect(done.mark).toBe('reminded');
   });
 
-  it('rejects a time in the past or on another day, without using the limit', async () => {
+  it('rejects a time in the past or on another day (postpone_time_invalid), without using the limit', async () => {
     const occurrenceId = await createOccurrence(await createTask());
     const past = await call(child, 'postpone_occurrence', {
       occurrence_id: occurrenceId,
       new_time: minutesFromNow(-5),
     });
-    expectRuleError(past.error, 'invalid_input');
+    expectRuleError(past.error, 'postpone_time_invalid');
     const tomorrow = await call(child, 'postpone_occurrence', {
       occurrence_id: occurrenceId,
       new_time: minutesFromNow(30 * 60),
     });
-    expectRuleError(tomorrow.error, 'invalid_input');
+    expectRuleError(tomorrow.error, 'postpone_time_invalid');
+    // The guardians too: no limit, but the same day.
+    const byGuardian = await call(guardian, 'postpone_occurrence', {
+      occurrence_id: occurrenceId,
+      new_time: minutesFromNow(30 * 60),
+    });
+    expectRuleError(byGuardian.error, 'postpone_time_invalid');
 
     await act(child, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(60) });
   });
 
-  it('one-off task: no daily limit before the due date, nothing after it', async () => {
+  it("an occurrence of another day cannot be postponed (only today's)", async () => {
+    const occurrenceId = await createOccurrence(await createTask(), { day: addDays(today, 1) });
+    const { error } = await call(guardian, 'postpone_occurrence', {
+      occurrence_id: occurrenceId,
+      new_time: minutesFromNow(60),
+    });
+    expectRuleError(error, 'postpone_time_invalid');
+  });
+
+  it('one-off task: no daily limit before the due date, and the time stays today', async () => {
     const dueDate = addDays(today, 3);
-    const occurrenceId = await createOccurrence(await createTask({ dueDate }), { day: dueDate });
+    const occurrenceId = await createOccurrence(await createTask({ dueDate }));
     for (const minutes of [60, 90, 120]) {
       await act(child, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(minutes) });
     }
-    const afterDue = await call(child, 'postpone_occurrence', {
+    const nextDay = await call(child, 'postpone_occurrence', {
       occurrence_id: occurrenceId,
-      new_time: minutesFromNow(5 * 24 * 60),
+      new_time: minutesFromNow(30 * 60),
     });
-    expectRuleError(afterDue.error, 'invalid_input');
+    expectRuleError(nextDay.error, 'postpone_time_invalid');
+  });
+
+  it('one-off task on its due date: the daily limit applies', async () => {
+    const occurrenceId = await createOccurrence(await createTask({ dueDate: today }));
+    await act(child, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(60) });
+    const { error } = await call(child, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(90) });
+    expectRuleError(error, 'postpone_limit_reached');
+  });
+
+  it('a paused occurrence can be postponed: back to todo, and it counts toward the limit', async () => {
+    const occurrenceId = await createOccurrence(await createTask());
+    await act(child, 'start_occurrence', { occurrence_id: occurrenceId });
+    await act(child, 'pause_occurrence', { occurrence_id: occurrenceId });
+    const postponed = await act(child, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(60) });
+    expect([postponed.status, postponed.child_postpone_count]).toEqual(['todo', 1]);
+    const { error } = await call(child, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(90) });
+    expectRuleError(error, 'postpone_limit_reached');
+  });
+
+  it('a double tap is one postpone: the same time again changes nothing and does not spend the limit twice', async () => {
+    const occurrenceId = await createOccurrence(await createTask({ childId: family.teen.profileId }), {
+      childId: family.teen.profileId,
+    });
+    const newTime = minutesFromNow(60);
+    const [first, second] = await Promise.all([
+      act(teen, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: newTime }),
+      act(teen, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: newTime }),
+    ]);
+    expect([first.child_postpone_count, second.child_postpone_count]).toEqual([1, 1]);
+    const audit = await admin.from('audit_log').select('id').eq('entity_id', occurrenceId).eq('action', 'postpone');
+    expect(audit.data).toHaveLength(1);
+    // The teen still has the second postpone of the day.
+    const again = await act(teen, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(90) });
+    expect(again.child_postpone_count).toBe(2);
+  });
+
+  it("another family's guardian, or a sibling, gets not_found", async () => {
+    const occurrenceId = await createOccurrence(await createTask());
+    const other = await call(otherGuardian, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(60) });
+    expectRuleError(other.error, 'not_found');
+    const sibling = await call(teen, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(60) });
+    expectRuleError(sibling.error, 'not_found');
+  });
+
+  it("a guardian's postpone reaches the other guardians in O que mudou, with the new time; never their own nor the child's", async () => {
+    const task = await createTask();
+    const occurrenceId = await createOccurrence(task);
+    const newTime = minutesFromNow(60);
+    await act(guardian, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: newTime });
+    const byChildId = await createOccurrence(await createTask());
+    await act(child, 'postpone_occurrence', { occurrence_id: byChildId, new_time: minutesFromNow(60) });
+
+    type Notice = { action: string; entity_id: string; actor_name: string; task_id: string; scheduled_at: string | null };
+    const seen = await act<Notice[]>(secondGuardian, 'list_system_notices', { max_count: 100 });
+    const notice = seen.find((entry) => entry.action === 'postpone' && entry.entity_id === occurrenceId);
+    expect(notice).toMatchObject({ task_id: task, actor_name: expect.any(String) });
+    expect(new Date(notice!.scheduled_at!).getTime()).toBe(new Date(newTime).getTime());
+    expect(seen.some((entry) => entry.entity_id === byChildId)).toBe(false);
+
+    const own = await act<Notice[]>(guardian, 'list_system_notices', { max_count: 100 });
+    expect(own.some((entry) => entry.action === 'postpone')).toBe(false);
   });
 });
 

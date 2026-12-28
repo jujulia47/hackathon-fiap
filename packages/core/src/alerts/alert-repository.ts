@@ -39,6 +39,8 @@ export interface SystemNoticeEntry {
   task: { id: string; title: string } | null;
   /** Whether the calling guardian already read it. */
   read: boolean;
+  /** An occurrence's time after the change (ISO): the new time of a postpone. Null otherwise. */
+  scheduledAt: string | null;
 }
 
 export interface AlertRepository {

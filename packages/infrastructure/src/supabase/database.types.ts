@@ -1152,6 +1152,9 @@ isOneToOne: false
 "is_anonymous_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_guardian_notice":
+{ Args: { "entry": Omit<Database["public"]['Tables']["audit_log"]['Row'], Database["public"]['Tables']["audit_log"]['ComputedFields']>,"reader": string }; Returns: boolean
+                           },
 "is_valid_days_of_week":
 { Args: { "days": (number)[] }; Returns: boolean
                            },
@@ -1160,7 +1163,7 @@ isOneToOne: false
                            },
 "list_system_notices":
 { Args: { "max_count"?: number }; Returns: {
-              "action": string,"actor_id": string,"actor_name": string,"child_id": string,"created_at": string,"entity": string,"entity_id": string,"id": string,"read": boolean,"seq": number,"task_id": string,"task_title": string
+              "action": string,"actor_id": string,"actor_name": string,"child_id": string,"created_at": string,"entity": string,"entity_id": string,"id": string,"read": boolean,"scheduled_at": string,"seq": number,"task_id": string,"task_title": string
             }[]
                            },
 "lock_child_for":

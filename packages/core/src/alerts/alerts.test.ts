@@ -13,6 +13,7 @@ const entry = (id: string, action: string, entity: string, read = false): System
   childId: null,
   task: null,
   read,
+  scheduledAt: null,
 });
 
 describe('systemNoticeKind', () => {

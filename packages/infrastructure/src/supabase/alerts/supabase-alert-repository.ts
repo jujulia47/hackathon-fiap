@@ -26,6 +26,8 @@ interface NoticeRow {
   task_id: string | null;
   task_title: string | null;
   read: boolean;
+  /** The occurrence's time after the change (B4-5: a guardian's postpone). */
+  scheduled_at: string | null;
 }
 
 function toOpenHelpRequest(row: OpenHelpRow): OpenHelpRequest {
@@ -51,6 +53,7 @@ function toSystemNoticeEntry(row: NoticeRow): SystemNoticeEntry {
     childId: row.child_id,
     task: row.task_id && row.task_title !== null ? { id: row.task_id, title: row.task_title } : null,
     read: row.read,
+    scheduledAt: row.scheduled_at,
   };
 }
 

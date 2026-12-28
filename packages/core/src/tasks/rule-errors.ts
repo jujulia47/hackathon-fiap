@@ -23,6 +23,9 @@ export const RULE_ERROR_CODES = [
   'choice_locked',
   // "Escolha 1 de 3": an option starts only once the child chose it.
   'choice_required',
+  // Postponing (B4-5): the new time is not today in the family's day, or already passed. Detail:
+  // { day, time_zone }.
+  'postpone_time_invalid',
 ] as const;
 
 export type RuleErrorCode = (typeof RULE_ERROR_CODES)[number];

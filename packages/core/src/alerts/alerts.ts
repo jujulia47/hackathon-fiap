@@ -18,6 +18,8 @@ export const SYSTEM_NOTICE_KINDS = {
   device_disconnected: { action: 'revoke_inactive_device', entity: 'device' },
   /** By another guardian (B4-3): "Ana corrigiu a aprovação de Arrumar a mochila". */
   approval_corrected: { action: 'correct', entity: 'occurrence' },
+  /** By another guardian (B4-5): "Ana mudou o horário de hoje de Arrumar a mochila para 16h30". */
+  time_changed: { action: 'postpone', entity: 'occurrence' },
 } as const satisfies Record<string, { action: string; entity: string }>;
 
 export type SystemNoticeKind = keyof typeof SYSTEM_NOTICE_KINDS;

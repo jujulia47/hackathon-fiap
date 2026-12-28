@@ -25,6 +25,8 @@ import {
   type OccurrenceLiveRepository,
   type OccurrenceRange,
   type OccurrenceRepository,
+  type PostponeOccurrenceInput,
+  type PostponeRepository,
   type RepositoryResult,
   type RequestHelpInput,
   type RequestRevisionInput,
@@ -58,7 +60,8 @@ export class SupabaseOccurrenceRepository
     OccurrenceLiveRepository,
     ConfirmationRepository,
     CorrectionRepository,
-    ChoiceDayRepository
+    ChoiceDayRepository,
+    PostponeRepository
 {
   constructor(private readonly client: DatabaseClient) {}
 
@@ -121,6 +124,11 @@ export class SupabaseOccurrenceRepository
 
   startOccurrence(occurrenceId: string): RepositoryResult<Occurrence> {
     return this.act(() => this.client.rpc('start_occurrence', { occurrence_id: occurrenceId }));
+  }
+
+  /** The child within the limit by mode, a guardian without one; today only (B4-5). */
+  postponeOccurrence({ occurrenceId, newTime }: PostponeOccurrenceInput): RepositoryResult<Occurrence> {
+    return this.act(() => this.client.rpc('postpone_occurrence', { occurrence_id: occurrenceId, new_time: newTime }));
   }
 
   pauseOccurrence(occurrenceId: string): RepositoryResult<Occurrence> {

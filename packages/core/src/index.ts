@@ -51,6 +51,25 @@ export {
   type PostponeDecision,
   type PostponeInput,
 } from './tasks/postpone-policy';
+export {
+  LATEST_POSTPONE_TIME,
+  MEAL_TIMES,
+  POSTPONABLE_STATUSES,
+  POSTPONE_STEP_MINUTES,
+  checkPostponeTime,
+  childPostponeState,
+  customPostponeBounds,
+  instantAt,
+  localDateTimeIn,
+  postponeSuggestions,
+  type ChildPostponeState,
+  type LocalTime,
+  type PostponeOccurrenceInput,
+  type PostponeRepository,
+  type PostponeSuggestion,
+  type PostponeSuggestionKind,
+  type PostponeTimeProblem,
+} from './tasks/postpone-times';
 export { MARKS, markFor, type Mark, type MarkSignals } from './tasks/mark';
 export { RULE_ERROR_CODES, isRuleErrorCode, type RuleErrorCode } from './tasks/rule-errors';
 export { normalizeRevisionNote, type RevisionNoteResult } from './tasks/revision-note';
