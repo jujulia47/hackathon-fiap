@@ -67,6 +67,8 @@ export interface RulesConfig {
   /** Fewest and most tasks of a choice group ("Escolha a ordem", "Escolha 1 de 3"). */
   choiceGroupMinOptions: number;
   choiceGroupMaxOptions: number;
+  /** A paused task's reminder ("Quer retomar ou adiar?"), this many minutes after the pause (B4-6). */
+  pausedReminderMinutes: number;
 }
 
 export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
@@ -102,4 +104,5 @@ export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
   orphanAnonymousHours: 24,
   choiceGroupMinOptions: 2,
   choiceGroupMaxOptions: 3,
+  pausedReminderMinutes: 30,
 });
