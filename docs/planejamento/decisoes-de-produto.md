@@ -42,14 +42,14 @@ Uma tarefa recorrente gera ocorrências; cada ocorrência tem o próprio estado.
 ```mermaid
 stateDiagram-v2
     [*] --> AFazer
-    AFazer --> AFazer: adiar (criança 1x, adolescente 2x)
+    AFazer --> AFazer: adiar (por tarefa no dia: criança 1x, adolescente 2x)
     AFazer --> EmAndamento: iniciar
     AFazer --> NaoRealizada: fim do dia / "hoje não vou fazer" (adolescente)
     AFazer --> Cancelada: responsável cancela
     EmAndamento --> Pausada: parar
     Pausada --> EmAndamento: retomar
     Pausada --> AFazer: sem decisão após lembrete (horário original)
-    Pausada --> AFazer: adiar (conta no limite)
+    Pausada --> AFazer: adiar (conta no limite da tarefa no dia)
     Pausada --> NaoRealizada: fim do dia
     EmAndamento --> Concluida: concluir (sem confirmação)
     EmAndamento --> AguardandoConfirmacao: concluir (com confirmação)
@@ -216,14 +216,15 @@ Diagrama em raias: `docs/diagramas/jornada.svg` (vai para o repositório). Três
 | Quem cria as tarefas | Os pais. A criança escolhe a ordem ou 1 de 3 | Os pais, e ele propõe tarefas e metas. Proposta aceita gera o carimbo Minha proposta (sem cristais); na aprovação os pais marcam se querem conferir |
 | Lembretes | O app lembra no horário | O app lembra, e ele também configura os próprios |
 | Confirmação | Definida na criação; a maioria pede confirmação | Definida na criação ou aprovação; a maioria conclui sozinha |
-| Não feita no horário | "Quer escolher outro horário?" — 1 adiamento no dia | Adia ou marca "hoje não vou fazer" (motivo opcional) — até 2 adiamentos no dia |
+| Não feita no horário | "Quer escolher outro horário?" — 1 adiamento por tarefa no dia | Adia ou marca "hoje não vou fazer" (motivo opcional) — até 2 adiamentos por tarefa no dia |
 | Passou do limite | Ocorrência vira "não realizada", sem cristais | Igual |
 | Repetidas não realizadas | Nível desce; a conferência liberada pelo app volta (a tirada pelos pais vira sugestão); app sugere aos pais rever a tarefa | Ele propõe um novo combinado aos pais; se não renegociar, igual à criança |
 | Pedido de ajuda | Avisa os pais, sem penalidade | Pode ver dica/etapas antes ou chamar os pais, sem penalidade |
 | Progresso | Mapa com névoa e voz | Atlas com resumo da semana |
 
 - **Por que 1 × 2 adiamentos:** na criança, a noção de tempo e o planejamento ainda estão se formando, e poucas escolhas claras ajudam (liberdade com limites). O adolescente tem agenda mais cheia e mais autonomia de gestão. Números padrão e ajustáveis.
-- Tarefa sem recorrência: pode adiar até a data de entrega.
+- O limite de adiamento é por tarefa no dia (por ocorrência), não pelo dia inteiro: a criança adia cada tarefa 1 vez, o adolescente 2. Adiamento feito pelos pais não conta.
+- Tarefa sem recorrência: o adiamento também é só para hoje. Passar para outro dia é editar a tarefa, o que é dos pais.
 
 ## Responsáveis e permissões
 - Todos os responsáveis têm as **mesmas permissões** (requisito dos dois documentos): podem editar, cancelar e aprovar tudo.
