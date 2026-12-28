@@ -65,8 +65,12 @@ export type TransitionResult =
   | { ok: true; status: OccurrenceStatus }
   | { ok: false; error: TransitionError };
 
-/** Why an occurrence was canceled. 'task_changed': the task stopped being due today. */
-export type CanceledReason = 'task_changed';
+/**
+ * Why an occurrence was canceled. 'task_changed': the task stopped being due today. 'not_chosen':
+ * another option of its "Escolha 1 de 3" group was chosen that day (B4-4); it leaves the day and
+ * never becomes not_done.
+ */
+export type CanceledReason = 'task_changed' | 'not_chosen';
 
 /** What the rules need to know about the occurrence. Each field is only read by some actions. */
 export interface OccurrenceState {

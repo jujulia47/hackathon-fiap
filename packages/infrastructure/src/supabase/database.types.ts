@@ -191,16 +191,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"choice_groups": {
+                },"choice_group_days": {
                   Row: {
-                    "child_id": string,"created_at": string,"family_id": string,"id": string,"kind": Database["public"]['Enums']["choice_group_kind"],"title": string,"updated_at": string
+                    "child_id": string,"child_order": (string)[] | null,"chosen_at": string | null,"chosen_occurrence_id": string | null,"closed_at": string | null,"created_at": string,"day": string,"family_id": string,"group_id": string,"id": string,"ordered_at": string | null,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "child_id": string,"created_at"?: string,"family_id": string,"id"?: string,"kind": Database["public"]['Enums']["choice_group_kind"],"title": string,"updated_at"?: string
+                    "child_id": string,"child_order"?: (string)[] | null,"chosen_at"?: string | null,"chosen_occurrence_id"?: string | null,"closed_at"?: string | null,"created_at"?: string,"day": string,"family_id": string,"group_id": string,"id"?: string,"ordered_at"?: string | null,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "child_id"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["choice_group_kind"],"title"?: string,"updated_at"?: string
+                    "child_id"?: string,"child_order"?: (string)[] | null,"chosen_at"?: string | null,"chosen_occurrence_id"?: string | null,"closed_at"?: string | null,"created_at"?: string,"day"?: string,"family_id"?: string,"group_id"?: string,"id"?: string,"ordered_at"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "choice_group_days_child_id_fkey"
+      columns: ["child_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "choice_group_days_chosen_occurrence_id_fkey"
+      columns: ["chosen_occurrence_id"]
+isOneToOne: false
+      referencedRelation: "occurrences"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "choice_group_days_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "choice_group_days_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "choice_groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"choice_groups": {
+                  Row: {
+                    "child_id": string,"created_at": string,"days_of_week": (number)[] | null,"family_id": string,"id": string,"kind": Database["public"]['Enums']["choice_group_kind"],"status": Database["public"]['Enums']["task_status"],"time_of_day": string | null,"title": string,"updated_at": string,"updated_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "child_id": string,"created_at"?: string,"days_of_week"?: (number)[] | null,"family_id": string,"id"?: string,"kind": Database["public"]['Enums']["choice_group_kind"],"status"?: Database["public"]['Enums']["task_status"],"time_of_day"?: string | null,"title": string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "child_id"?: string,"created_at"?: string,"days_of_week"?: (number)[] | null,"family_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["choice_group_kind"],"status"?: Database["public"]['Enums']["task_status"],"time_of_day"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
@@ -214,6 +252,12 @@ isOneToOne: false
       columns: ["family_id"]
 isOneToOne: false
       referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "choice_groups_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -413,14 +457,14 @@ isOneToOne: false
                   ]
                 },"occurrences": {
                   Row: {
-                    "approved_at": string | null,"approved_by": string | null,"awaiting_confirmation_since": string | null,"canceled_reason": string | null,"child_id": string,"child_postpone_count": number,"completed_step_positions": (number)[],"correction_count": number,"created_at": string,"crystals": number,"day": string,"done_at": string | null,"family_id": string,"id": string,"mark": Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation": boolean,"paused_at": string | null,"postpone_count": number,"reminders_sent": number,"review_started_on": string | null,"revision_count": number,"revision_note": string | null,"scheduled_at": string,"status": Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at": string,"version": number,"occurrence_mark_for": Database["public"]['Enums']["occurrence_mark"] | null
+                    "approved_at": string | null,"approved_by": string | null,"awaiting_confirmation_since": string | null,"canceled_reason": string | null,"child_id": string,"child_postpone_count": number,"completed_step_positions": (number)[],"correction_count": number,"created_at": string,"crystals": number,"day": string,"done_at": string | null,"family_id": string,"id": string,"mark": Database["public"]['Enums']["occurrence_mark"] | null,"missed_choice": boolean,"needs_confirmation": boolean,"paused_at": string | null,"postpone_count": number,"reminders_sent": number,"review_started_on": string | null,"revision_count": number,"revision_note": string | null,"scheduled_at": string,"status": Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at": string,"version": number,"occurrence_mark_for": Database["public"]['Enums']["occurrence_mark"] | null
                   }
                   ComputedFields: "occurrence_mark_for"
                   Insert: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"canceled_reason"?: string | null,"child_id": string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals": number,"day": string,"done_at"?: string | null,"family_id": string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation": boolean,"paused_at"?: string | null,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at": string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at"?: string,"version"?: number
+                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"canceled_reason"?: string | null,"child_id": string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals": number,"day": string,"done_at"?: string | null,"family_id": string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"missed_choice"?: boolean,"needs_confirmation": boolean,"paused_at"?: string | null,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at": string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"canceled_reason"?: string | null,"child_id"?: string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals"?: number,"day"?: string,"done_at"?: string | null,"family_id"?: string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"needs_confirmation"?: boolean,"paused_at"?: string | null,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id"?: string,"updated_at"?: string,"version"?: number
+                    "approved_at"?: string | null,"approved_by"?: string | null,"awaiting_confirmation_since"?: string | null,"canceled_reason"?: string | null,"child_id"?: string,"child_postpone_count"?: number,"completed_step_positions"?: (number)[],"correction_count"?: number,"created_at"?: string,"crystals"?: number,"day"?: string,"done_at"?: string | null,"family_id"?: string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"missed_choice"?: boolean,"needs_confirmation"?: boolean,"paused_at"?: string | null,"postpone_count"?: number,"reminders_sent"?: number,"review_started_on"?: string | null,"revision_count"?: number,"revision_note"?: string | null,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["occurrence_status"],"task_id"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -577,14 +621,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "category": Database["public"]['Enums']["task_category"],"child_id": string,"choice_group_id": string | null,"confirmation_released_by": Database["public"]['Enums']["confirmation_released_by"] | null,"created_at": string,"created_by": string,"crystals": number,"days_of_week": (number)[],"due_date": string | null,"family_id": string,"icon": string,"id": string,"needs_confirmation": boolean,"status": Database["public"]['Enums']["task_status"],"time_of_day": string,"timer_minutes": number | null,"title": string,"updated_at": string,"updated_by": string | null,"version": number
+                    "category": Database["public"]['Enums']["task_category"],"child_id": string,"choice_group_id": string | null,"choice_position": number | null,"confirmation_released_by": Database["public"]['Enums']["confirmation_released_by"] | null,"created_at": string,"created_by": string,"crystals": number,"days_of_week": (number)[],"due_date": string | null,"family_id": string,"icon": string,"id": string,"needs_confirmation": boolean,"status": Database["public"]['Enums']["task_status"],"time_of_day": string,"timer_minutes": number | null,"title": string,"updated_at": string,"updated_by": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": Database["public"]['Enums']["task_category"],"child_id": string,"choice_group_id"?: string | null,"confirmation_released_by"?: Database["public"]['Enums']["confirmation_released_by"] | null,"created_at"?: string,"created_by": string,"crystals"?: number,"days_of_week"?: (number)[],"due_date"?: string | null,"family_id": string,"icon": string,"id"?: string,"needs_confirmation"?: boolean,"status"?: Database["public"]['Enums']["task_status"],"time_of_day": string,"timer_minutes"?: number | null,"title": string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                    "category": Database["public"]['Enums']["task_category"],"child_id": string,"choice_group_id"?: string | null,"choice_position"?: number | null,"confirmation_released_by"?: Database["public"]['Enums']["confirmation_released_by"] | null,"created_at"?: string,"created_by": string,"crystals"?: number,"days_of_week"?: (number)[],"due_date"?: string | null,"family_id": string,"icon": string,"id"?: string,"needs_confirmation"?: boolean,"status"?: Database["public"]['Enums']["task_status"],"time_of_day": string,"timer_minutes"?: number | null,"title": string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
                   }
                   Update: {
-                    "category"?: Database["public"]['Enums']["task_category"],"child_id"?: string,"choice_group_id"?: string | null,"confirmation_released_by"?: Database["public"]['Enums']["confirmation_released_by"] | null,"created_at"?: string,"created_by"?: string,"crystals"?: number,"days_of_week"?: (number)[],"due_date"?: string | null,"family_id"?: string,"icon"?: string,"id"?: string,"needs_confirmation"?: boolean,"status"?: Database["public"]['Enums']["task_status"],"time_of_day"?: string,"timer_minutes"?: number | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                    "category"?: Database["public"]['Enums']["task_category"],"child_id"?: string,"choice_group_id"?: string | null,"choice_position"?: number | null,"confirmation_released_by"?: Database["public"]['Enums']["confirmation_released_by"] | null,"created_at"?: string,"created_by"?: string,"crystals"?: number,"days_of_week"?: (number)[],"due_date"?: string | null,"family_id"?: string,"icon"?: string,"id"?: string,"needs_confirmation"?: boolean,"status"?: Database["public"]['Enums']["task_status"],"time_of_day"?: string,"timer_minutes"?: number | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
@@ -644,6 +688,7 @@ isOneToOne: false
               "category": Database["public"]['Enums']["task_category"],
 "child_id": string,
 "choice_group_id": string | null,
+"choice_position": number | null,
 "confirmation_released_by": Database["public"]['Enums']["confirmation_released_by"] | null,
 "created_at": string,
 "created_by": string,
@@ -704,6 +749,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -746,6 +792,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -782,6 +829,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -872,6 +920,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -894,6 +943,68 @@ isOneToOne: false
 "child_snapshot":
 { Args: { "child_id": string }; Returns: Json
                            },
+"choice_day_options":
+{ Args: { "day": string,"group_id": string }; Returns: {
+              "approved_at": string | null,
+"approved_by": string | null,
+"awaiting_confirmation_since": string | null,
+"canceled_reason": string | null,
+"child_id": string,
+"child_postpone_count": number,
+"completed_step_positions": (number)[],
+"correction_count": number,
+"created_at": string,
+"crystals": number,
+"day": string,
+"done_at": string | null,
+"family_id": string,
+"id": string,
+"mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
+"needs_confirmation": boolean,
+"paused_at": string | null,
+"postpone_count": number,
+"reminders_sent": number,
+"review_started_on": string | null,
+"revision_count": number,
+"revision_note": string | null,
+"scheduled_at": string,
+"status": Database["public"]['Enums']["occurrence_status"],
+"task_id": string,
+"updated_at": string,
+"version": number
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "occurrences"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"choice_group_snapshot":
+{ Args: { "group_id": string }; Returns: Json
+                           },
+"choose_option":
+{ Args: { "group_day_id": string,"occurrence_id": string }; Returns: {
+              "child_id": string,
+"child_order": (string)[] | null,
+"chosen_at": string | null,
+"chosen_occurrence_id": string | null,
+"closed_at": string | null,
+"created_at": string,
+"day": string,
+"family_id": string,
+"group_id": string,
+"id": string,
+"ordered_at": string | null,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "choice_group_days"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "clean_cron_history":
 { Args: { "as_of"?: string }; Returns: number
                            },
@@ -923,6 +1034,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1070,6 +1182,28 @@ isOneToOne: false
 "lock_child_ledger":
 { Args: { "child_id": string }; Returns: undefined
                            },
+"lock_choice_day_for_child":
+{ Args: { "target_id": string }; Returns: {
+              "child_id": string,
+"child_order": (string)[] | null,
+"chosen_at": string | null,
+"chosen_occurrence_id": string | null,
+"closed_at": string | null,
+"created_at": string,
+"day": string,
+"family_id": string,
+"group_id": string,
+"id": string,
+"ordered_at": string | null,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "choice_group_days"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "lock_occurrence_for":
 { Args: { "actor": Database["public"]['CompositeTypes']["occurrence_actor"],"target_id": string }; Returns: {
               "approved_at": string | null,
@@ -1087,6 +1221,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1111,6 +1246,7 @@ isOneToOne: false
               "category": Database["public"]['Enums']["task_category"],
 "child_id": string,
 "choice_group_id": string | null,
+"choice_position": number | null,
 "confirmation_released_by": Database["public"]['Enums']["confirmation_released_by"] | null,
 "created_at": string,
 "created_by": string,
@@ -1174,6 +1310,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1210,6 +1347,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1276,6 +1414,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1312,6 +1451,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1342,6 +1482,9 @@ isOneToOne: false
                            },
 "recalculate_skill_levels":
 { Args: { "occurrence_id": string }; Returns: undefined
+                           },
+"remove_choice_group":
+{ Args: { "expected_version": number,"group_id": string }; Returns: Json
                            },
 "request_help":
 { Args: { "occurrence_id": string,"step_position"?: number }; Returns: {
@@ -1376,6 +1519,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1420,6 +1564,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1469,11 +1614,15 @@ isOneToOne: false
 "run_family_jobs":
 { Args: { "as_of"?: string,"family_id": string }; Returns: Json
                            },
+"save_choice_group":
+{ Args: { "choice_group": Json,"expected_version"?: number }; Returns: Json
+                           },
 "save_task":
 { Args: { "expected_version"?: number,"task": Json }; Returns: {
               "category": Database["public"]['Enums']["task_category"],
 "child_id": string,
 "choice_group_id": string | null,
+"choice_position": number | null,
 "confirmation_released_by": Database["public"]['Enums']["confirmation_released_by"] | null,
 "created_at": string,
 "created_by": string,
@@ -1498,11 +1647,34 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_order":
+{ Args: { "group_day_id": string,"occurrence_ids": (string)[] }; Returns: {
+              "child_id": string,
+"child_order": (string)[] | null,
+"chosen_at": string | null,
+"chosen_occurrence_id": string | null,
+"closed_at": string | null,
+"created_at": string,
+"day": string,
+"family_id": string,
+"group_id": string,
+"id": string,
+"ordered_at": string | null,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "choice_group_days"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_task_status":
 { Args: { "expected_version": number,"status": Database["public"]['Enums']["task_status"],"task_id": string }; Returns: {
               "category": Database["public"]['Enums']["task_category"],
 "child_id": string,
 "choice_group_id": string | null,
+"choice_position": number | null,
 "confirmation_released_by": Database["public"]['Enums']["confirmation_released_by"] | null,
 "created_at": string,
 "created_by": string,
@@ -1544,6 +1716,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1580,6 +1753,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1616,6 +1790,7 @@ isOneToOne: false
 "family_id": string,
 "id": string,
 "mark": Database["public"]['Enums']["occurrence_mark"] | null,
+"missed_choice": boolean,
 "needs_confirmation": boolean,
 "paused_at": string | null,
 "postpone_count": number,
@@ -1637,6 +1812,9 @@ isOneToOne: false
       } },
 "suggest_once":
 { Args: { "kind": Database["public"]['Enums']["alert_kind"],"since": string,"skill_id": string,"target": Omit<Database["public"]['Tables']["tasks"]['Row'], Database["public"]['Tables']["tasks"]['ComputedFields']> }; Returns: undefined
+                           },
+"sync_today_choice_group":
+{ Args: { "actor_id"?: string,"as_of"?: string,"group_id": string }; Returns: undefined
                            },
 "sync_today_occurrence":
 { Args: { "actor_id"?: string,"as_of"?: string,"task_id": string }; Returns: undefined

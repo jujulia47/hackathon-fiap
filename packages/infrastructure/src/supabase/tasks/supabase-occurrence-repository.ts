@@ -1,6 +1,11 @@
 import {
   ok,
   type BatchApprovalItem,
+  type ChoiceDay,
+  type ChoiceDayRepository,
+  type ChoiceDayState,
+  type ChooseOptionInput,
+  type SetOrderInput,
   type ChildDayChannelStatus,
   type ChildDayRepository,
   type ChildDaySubscription,
@@ -27,6 +32,7 @@ import {
 import type { DatabaseClient } from '../client';
 import { requireFound, runQuery } from '../errors';
 import { channelTopic, onRowChanges, openAuthorizedChannel } from '../realtime';
+import { CHOICE_DAY_COLUMNS, toChoiceDay, toChoiceDayState, type ChoiceDayRow } from './choice-group-mappers';
 import {
   CONFIRMATION_COLUMNS,
   OCCURRENCE_DETAIL_COLUMNS,
@@ -51,7 +57,8 @@ export class SupabaseOccurrenceRepository
     OccurrenceActionsRepository,
     OccurrenceLiveRepository,
     ConfirmationRepository,
-    CorrectionRepository
+    CorrectionRepository,
+    ChoiceDayRepository
 {
   constructor(private readonly client: DatabaseClient) {}
 
@@ -86,7 +93,13 @@ export class SupabaseOccurrenceRepository
     return openAuthorizedChannel(
       this.client,
       channelTopic(`child-day:${childId}`),
-      (channel) => onRowChanges(onRowChanges(channel, 'occurrences', filter, onChange), 'tasks', filter, onChange),
+      (channel) =>
+        onRowChanges(
+          onRowChanges(onRowChanges(channel, 'occurrences', filter, onChange), 'tasks', filter, onChange),
+          'choice_group_days',
+          filter,
+          onChange,
+        ),
       onStatus,
     );
   }
@@ -225,6 +238,29 @@ export class SupabaseOccurrenceRepository
         return { occurrence: toOccurrence(occurrence), reversed, absorbed };
       },
     );
+  }
+
+  async listChoiceDays({ childIds, from, to }: OccurrenceRange): RepositoryResult<ChoiceDay[]> {
+    if (childIds.length === 0) return ok([]);
+    return runQuery(
+      () =>
+        this.client
+          .from('choice_group_days')
+          .select(CHOICE_DAY_COLUMNS)
+          .in('child_id', childIds)
+          .gte('day', from)
+          .lte('day', to)
+          .overrideTypes<ChoiceDayRow[], { merge: false }>(),
+      (rows) => rows.map(toChoiceDay),
+    );
+  }
+
+  chooseOption({ choiceDayId, occurrenceId }: ChooseOptionInput): RepositoryResult<ChoiceDayState> {
+    return runQuery(() => this.client.rpc('choose_option', { group_day_id: choiceDayId, occurrence_id: occurrenceId }), toChoiceDayState);
+  }
+
+  setOrder({ choiceDayId, occurrenceIds }: SetOrderInput): RepositoryResult<ChoiceDayState> {
+    return runQuery(() => this.client.rpc('set_order', { group_day_id: choiceDayId, occurrence_ids: occurrenceIds }), toChoiceDayState);
   }
 
   /** An action's function returns the occurrence's row (without the computed mark). */

@@ -21,3 +21,8 @@ export const checkDisplayName = (value: string, config: RulesConfig = DEFAULT_RU
 
 export const checkFamilyName = (value: string, config: RulesConfig = DEFAULT_RULES_CONFIG) =>
   checkName(value, config.familyNameMaxLength);
+
+/** The first word of a name, how the screens call a child in a sentence ("Luísa Souza" -> "Luísa"). */
+export function firstName(name: string): string {
+  return trimName(name).split(' ')[0] ?? '';
+}

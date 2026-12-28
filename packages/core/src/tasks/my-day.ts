@@ -16,7 +16,8 @@ const byTime = <T extends DayOccurrence>(a: T, b: T) => time(a) - time(b);
  * The occurrence of the "Agora" card, in this order:
  * 1. one already started: in progress, or paused (in progress first; then the earliest);
  * 2. one in review, waiting for the child's adjustment (the earliest);
- * 3. the most recent todo whose time has already come ("Ainda dá tempo");
+ * 3. the most recent todo whose time has already come ("Ainda dá tempo"); at the same time, the
+ *    first in the list;
  * 4. the next todo of the day.
  * Canceled, done, not done and awaiting confirmation never take it: there is nothing for the child
  * to do there. Null when nothing is left.
@@ -33,7 +34,12 @@ export function pickNowOccurrence<T extends DayOccurrence>(occurrences: readonly
 
   const todo = sorted.filter((occurrence) => occurrence.status === 'todo');
   const due = todo.filter((occurrence) => time(occurrence) <= now.getTime());
-  if (due.length > 0) return due[due.length - 1]!;
+  if (due.length > 0) {
+    // The most recent time; at the same time, the first in the list (the order a group's tasks
+    // were put in, B4-4: arrangeChildDay sorts them, and these sorts are stable).
+    const latest = time(due[due.length - 1]!);
+    return due.find((occurrence) => time(occurrence) === latest)!;
+  }
   return todo.find((occurrence) => time(occurrence) > now.getTime()) ?? null;
 }
 

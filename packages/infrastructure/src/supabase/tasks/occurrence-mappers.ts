@@ -43,6 +43,7 @@ export function toOccurrence(row: OccurrenceRow): Occurrence {
     reviewStartedOn: row.review_started_on,
     // A check in the database allows only the reasons of the core.
     canceledReason: row.canceled_reason as CanceledReason | null,
+    missedChoice: row.missed_choice,
     version: row.version,
   };
 }
@@ -50,10 +51,10 @@ export function toOccurrence(row: OccurrenceRow): Occurrence {
 // The task through occurrences_task_id_fkey, in the same query: what the lists show of it, with how
 // many steps it has (an aggregate of task_steps, read under its own RLS).
 export const OCCURRENCE_LIST_COLUMNS =
-  '*, task:tasks!occurrences_task_id_fkey(title, icon, category, steps:task_steps(count))';
+  '*, task:tasks!occurrences_task_id_fkey(title, icon, category, choice_group_id, choice_position, steps:task_steps(count))';
 
 export type OccurrenceListRow = OccurrenceRow & {
-  task: Pick<Tables<'tasks'>, 'title' | 'icon' | 'category'> & { steps: { count: number }[] };
+  task: Pick<Tables<'tasks'>, 'title' | 'icon' | 'category' | 'choice_group_id' | 'choice_position'> & { steps: { count: number }[] };
 };
 
 export function toOccurrenceListItem(row: OccurrenceListRow): OccurrenceListItem {
@@ -64,6 +65,8 @@ export function toOccurrenceListItem(row: OccurrenceListRow): OccurrenceListItem
       icon: row.task.icon,
       category: row.task.category,
       stepCount: row.task.steps[0]?.count ?? 0,
+      choiceGroupId: row.task.choice_group_id,
+      choicePosition: row.task.choice_position,
     },
   };
 }

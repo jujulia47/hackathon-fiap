@@ -19,6 +19,10 @@ export const RULE_ERROR_CODES = [
   // Someone corrected the approval first (B4-3). Detail: { corrected_by, corrected_by_name,
   // corrected_at, note }.
   'already_corrected',
+  // "Escolha 1 de 3" (B4-4): the chosen option already started, so the choice no longer changes.
+  'choice_locked',
+  // "Escolha 1 de 3": an option starts only once the child chose it.
+  'choice_required',
 ] as const;
 
 export type RuleErrorCode = (typeof RULE_ERROR_CODES)[number];

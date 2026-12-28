@@ -64,6 +64,9 @@ export interface RulesConfig {
   deviceTouchIntervalMinutes: number;
   /** An anonymous user (a phone) that is no child's for this many hours is deleted by the daily cleanup. */
   orphanAnonymousHours: number;
+  /** Fewest and most tasks of a choice group ("Escolha a ordem", "Escolha 1 de 3"). */
+  choiceGroupMinOptions: number;
+  choiceGroupMaxOptions: number;
 }
 
 export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
@@ -97,4 +100,6 @@ export const DEFAULT_RULES_CONFIG: Readonly<RulesConfig> = Object.freeze({
   deviceInactiveDays: 30,
   deviceTouchIntervalMinutes: 60,
   orphanAnonymousHours: 24,
+  choiceGroupMinOptions: 2,
+  choiceGroupMaxOptions: 3,
 });

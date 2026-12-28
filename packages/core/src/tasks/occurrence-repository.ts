@@ -31,12 +31,25 @@ export interface Occurrence {
   pausedAt: string | null;
   reviewStartedOn: LocalDate | null;
   canceledReason: CanceledReason | null;
+  /**
+   * An "Escolha 1 de 3" group closed without a choice: this option became the group's not_done
+   * (it counts only in its primary skill). Left out by screens and fakes that do not need it.
+   */
+  missedChoice?: boolean;
   version: number;
 }
 
 /** An occurrence as the screens list it: with what the task looks like, read in the same query. */
 export interface OccurrenceListItem extends Occurrence {
-  task: { title: string; icon: string; category: TaskCategory; stepCount: number };
+  task: {
+    title: string;
+    icon: string;
+    category: TaskCategory;
+    stepCount: number;
+    /** The choice group of the task (B4-4), and the option's place in it; left out when not in one. */
+    choiceGroupId?: string | null;
+    choicePosition?: number | null;
+  };
 }
 
 export interface OccurrenceRange {

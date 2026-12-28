@@ -262,7 +262,7 @@ export {
   type TaskDraftProblem,
   type TaskRepeat,
 } from './tasks/task-draft';
-export { checkDisplayName, checkFamilyName, checkName, trimName, type NameProblem } from './profiles/names';
+export { checkDisplayName, checkFamilyName, checkName, firstName, trimName, type NameProblem } from './profiles/names';
 export {
   CHILD_MODE_MAX_AGE,
   ageInYears,
@@ -288,3 +288,30 @@ export {
   type Theme,
   type ThemePreference,
 } from './preferences/preferences';
+export {
+  CHOICE_GROUP_KINDS,
+  arrangeChildDay,
+  checkChoiceGroupDraft,
+  countableOccurrences,
+  moveInOrder,
+  orderedOptions,
+  type ChildDayEntry,
+  type ChoiceDay,
+  type ChoiceDayRepository,
+  type ChoiceDayState,
+  type ChoiceEntry,
+  type ChoiceGroup,
+  type ChoiceGroupDraft,
+  type ChoiceGroupFilter,
+  type ChoiceGroupKind,
+  type ChoiceGroupOption,
+  type ChoiceGroupProblem,
+  type ChoiceGroupProblems,
+  type ChoiceGroupRepository,
+  type ChoiceOptionInput,
+  type ChooseOptionInput,
+  type NewChoiceTask,
+  type OccurrenceEntry,
+  type SaveChoiceGroupInput,
+  type SetOrderInput,
+} from './tasks/choice-groups';

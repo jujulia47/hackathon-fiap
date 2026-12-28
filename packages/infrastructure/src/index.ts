@@ -12,5 +12,6 @@ export { SupabaseDeviceRepository } from './supabase/devices/supabase-device-rep
 export { SupabaseFamilyLiveRepository } from './supabase/family/supabase-family-live-repository';
 export { SupabaseFamilyRepository } from './supabase/family/supabase-family-repository';
 export { SupabaseInviteRepository } from './supabase/invites/supabase-invite-repository';
+export { SupabaseChoiceGroupRepository } from './supabase/tasks/supabase-choice-group-repository';
 export { SupabaseOccurrenceRepository } from './supabase/tasks/supabase-occurrence-repository';
 export { SupabaseTaskRepository } from './supabase/tasks/supabase-task-repository';

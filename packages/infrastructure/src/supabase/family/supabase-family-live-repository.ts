@@ -8,7 +8,7 @@ import {
 import type { DatabaseClient } from '../client';
 import { channelTopic, onRowChanges, openAuthorizedChannel } from '../realtime';
 
-/** help_requests has no family_id: only its RLS (through the occurrence) narrows what arrives. */
+/** help_requests and devices have no family_id: only their RLS narrows what arrives. */
 const UNFILTERED: ReadonlySet<FamilyLiveSource> = new Set(['help_requests', 'devices']);
 
 /**
