@@ -32,6 +32,7 @@ import {
   type RequestRevisionInput,
 } from '@hackathon/core';
 import type { DatabaseClient } from '../client';
+import type { Json, Tables } from '../database.types';
 import { requireFound, runQuery } from '../errors';
 import { channelTopic, onRowChanges, openAuthorizedChannel } from '../realtime';
 import { CHOICE_DAY_COLUMNS, toChoiceDay, toChoiceDayState, type ChoiceDayRow } from './choice-group-mappers';
@@ -47,10 +48,35 @@ import {
   toOccurrenceListItem,
   type BatchApprovalRow,
   type ConfirmationRow,
+  type HelpRequestRow,
   type OccurrenceDetailRow,
   type OccurrenceListRow,
   type OccurrenceRow,
 } from './occurrence-mappers';
+
+/** The child's own actions: the functions act_as_child runs as the child (ADR-019). */
+export type ChildAction =
+  | 'start_occurrence'
+  | 'pause_occurrence'
+  | 'resume_occurrence'
+  | 'complete_occurrence'
+  | 'adjust_occurrence'
+  | 'postpone_occurrence'
+  | 'mark_step'
+  | 'request_help'
+  | 'choose_option'
+  | 'set_order';
+
+export interface OccurrenceRepositoryOptions {
+  /**
+   * "Usar como [filho]" on a guardian's phone (ADR-019): the child the actions are done as, read on
+   * every action (null: the session's own user, as always). Reads need nothing: the guardian's RLS
+   * already reads the family's children.
+   */
+  actingChildId?: () => string | null;
+}
+
+type ChoiceDayRpcAnswer = { data: Tables<'choice_group_days'>; error: null } | { data: null; error: unknown };
 
 export class SupabaseOccurrenceRepository
   implements
@@ -63,7 +89,10 @@ export class SupabaseOccurrenceRepository
     ChoiceDayRepository,
     PostponeRepository
 {
-  constructor(private readonly client: DatabaseClient) {}
+  constructor(
+    private readonly client: DatabaseClient,
+    private readonly options: OccurrenceRepositoryOptions = {},
+  ) {}
 
   async listOccurrences({ childIds, from, to }: OccurrenceRange): RepositoryResult<OccurrenceListItem[]> {
     if (childIds.length === 0) return ok([]);
@@ -123,43 +152,43 @@ export class SupabaseOccurrenceRepository
   }
 
   startOccurrence(occurrenceId: string): RepositoryResult<Occurrence> {
-    return this.act(() => this.client.rpc('start_occurrence', { occurrence_id: occurrenceId }));
+    return this.act(() => this.childRpc('start_occurrence', { occurrence_id: occurrenceId }));
   }
 
   /** The child within the limit by mode, a guardian without one; today only (B4-5). */
   postponeOccurrence({ occurrenceId, newTime }: PostponeOccurrenceInput): RepositoryResult<Occurrence> {
-    return this.act(() => this.client.rpc('postpone_occurrence', { occurrence_id: occurrenceId, new_time: newTime }));
+    return this.act(() => this.childRpc('postpone_occurrence', { occurrence_id: occurrenceId, new_time: newTime }));
   }
 
   pauseOccurrence(occurrenceId: string): RepositoryResult<Occurrence> {
-    return this.act(() => this.client.rpc('pause_occurrence', { occurrence_id: occurrenceId }));
+    return this.act(() => this.childRpc('pause_occurrence', { occurrence_id: occurrenceId }));
   }
 
   resumeOccurrence(occurrenceId: string): RepositoryResult<Occurrence> {
-    return this.act(() => this.client.rpc('resume_occurrence', { occurrence_id: occurrenceId }));
+    return this.act(() => this.childRpc('resume_occurrence', { occurrence_id: occurrenceId }));
   }
 
   completeOccurrence(occurrenceId: string): RepositoryResult<Occurrence> {
-    return this.act(() => this.client.rpc('complete_occurrence', { occurrence_id: occurrenceId }));
+    return this.act(() => this.childRpc('complete_occurrence', { occurrence_id: occurrenceId }));
   }
 
   adjustOccurrence(occurrenceId: string): RepositoryResult<Occurrence> {
-    return this.act(() => this.client.rpc('adjust_occurrence', { occurrence_id: occurrenceId }));
+    return this.act(() => this.childRpc('adjust_occurrence', { occurrence_id: occurrenceId }));
   }
 
   markStep({ occurrenceId, position, done }: MarkStepInput): RepositoryResult<Occurrence> {
     return this.act(() =>
-      this.client.rpc('mark_step', { occurrence_id: occurrenceId, step_position: position, done }),
+      this.childRpc('mark_step', { occurrence_id: occurrenceId, step_position: position, done }),
     );
   }
 
   requestHelp({ occurrenceId, stepPosition }: RequestHelpInput): RepositoryResult<HelpRequest> {
     return runQuery(
       () =>
-        this.client.rpc('request_help', {
+        this.childRpc('request_help', {
           occurrence_id: occurrenceId,
           ...(stepPosition === null ? {} : { step_position: stepPosition }),
-        }),
+        }) as PromiseLike<{ data: HelpRequestRow; error: null } | { data: null; error: unknown }>,
       toHelpRequest,
     );
   }
@@ -264,11 +293,24 @@ export class SupabaseOccurrenceRepository
   }
 
   chooseOption({ choiceDayId, occurrenceId }: ChooseOptionInput): RepositoryResult<ChoiceDayState> {
-    return runQuery(() => this.client.rpc('choose_option', { group_day_id: choiceDayId, occurrence_id: occurrenceId }), toChoiceDayState);
+    return runQuery(() => this.childRpc('choose_option', { group_day_id: choiceDayId, occurrence_id: occurrenceId }) as PromiseLike<ChoiceDayRpcAnswer>, toChoiceDayState);
   }
 
   setOrder({ choiceDayId, occurrenceIds }: SetOrderInput): RepositoryResult<ChoiceDayState> {
-    return runQuery(() => this.client.rpc('set_order', { group_day_id: choiceDayId, occurrence_ids: occurrenceIds }), toChoiceDayState);
+    return runQuery(() => this.childRpc('set_order', { group_day_id: choiceDayId, occurrence_ids: occurrenceIds }) as PromiseLike<ChoiceDayRpcAnswer>, toChoiceDayState);
+  }
+
+  /**
+   * One of the child's own actions. With a child to act as ("Usar como", ADR-019), the guardian's
+   * session calls act_as_child, which runs the same function as that child; otherwise the function
+   * itself, with the session's own user.
+   */
+  private childRpc(action: ChildAction, args: Record<string, Json | undefined>): PromiseLike<{ data: unknown; error: unknown }> {
+    const childId = this.options.actingChildId?.() ?? null;
+    if (childId === null) {
+      return (this.client.rpc as (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>)(action, args);
+    }
+    return this.client.rpc('act_as_child', { child_id: childId, action, args });
   }
 
   /** An action's function returns the occurrence's row (without the computed mark). */

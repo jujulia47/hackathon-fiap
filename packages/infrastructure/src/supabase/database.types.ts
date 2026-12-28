@@ -63,17 +63,23 @@ isOneToOne: false
                   ]
                 },"audit_log": {
                   Row: {
-                    "action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"entity": string,"entity_id": string,"family_id": string,"id": string,"seq": number,"undone_by": string | null
+                    "acting_guardian_id": string | null,"action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"entity": string,"entity_id": string,"family_id": string,"id": string,"seq": number,"undone_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity": string,"entity_id": string,"family_id": string,"id"?: string,"seq"?: never,"undone_by"?: string | null
+                    "acting_guardian_id"?: string | null,"action": string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity": string,"entity_id": string,"family_id": string,"id"?: string,"seq"?: never,"undone_by"?: string | null
                   }
                   Update: {
-                    "action"?: string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity"?: string,"entity_id"?: string,"family_id"?: string,"id"?: string,"seq"?: never,"undone_by"?: string | null
+                    "acting_guardian_id"?: string | null,"action"?: string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity"?: string,"entity_id"?: string,"family_id"?: string,"id"?: string,"seq"?: never,"undone_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "audit_log_acting_guardian_id_fkey"
+      columns: ["acting_guardian_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "audit_log_actor_id_fkey"
       columns: ["actor_id"]
 isOneToOne: false
@@ -715,6 +721,15 @@ isOneToOne: false
       } },
 "accept_invite":
 { Args: { "avatar_color": string,"code": string,"display_name": string }; Returns: Json
+                           },
+"act_as_child":
+{ Args: { "action": string,"args"?: Json,"child_id": string }; Returns: Json
+                           },
+"acting_child_id":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"acting_guardian_id":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "add_child":
 { Args: { "avatar_color": string,"birth_month": string,"display_name": string,"mode": Database["public"]['Enums']["child_mode"] }; Returns: {

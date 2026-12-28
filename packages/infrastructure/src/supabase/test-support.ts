@@ -20,7 +20,8 @@ const clientOptions = { auth: { persistSession: false, autoRefreshToken: false }
 export const admin = createClient<Database>(url, requireEnv('SUPABASE_SECRET_KEY'), clientOptions);
 
 const runId = randomUUID().slice(0, 8);
-const password = `test-${randomUUID()}`;
+/** The password of every user signedInClient creates (the tests of the password check use it). */
+export const password = `test-${randomUUID()}`;
 const userIds: string[] = [];
 const familyIds: string[] = [];
 let userCount = 0;

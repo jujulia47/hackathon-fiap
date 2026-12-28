@@ -16,6 +16,14 @@ export {
   type PasswordContext,
   type PasswordProblem,
 } from './auth/password-policy';
+export { checkSignIn, signInFailure, type SignInCheck, type SignInFieldProblem } from './auth/sign-in';
+export {
+  childModeContext,
+  childModeExits,
+  childrenToActAs,
+  type BiometricsState,
+  type ChildModeExit,
+} from './acting/child-mode';
 export { DEFAULT_RULES_CONFIG, type RulesConfig } from './rules-config';
 export {
   addDays,
