@@ -5,6 +5,7 @@
 import {
   createSupabaseServerClient,
   signInAnonymously,
+  SupabaseCrystalRepository,
   SupabaseDeviceRepository,
   SupabaseOccurrenceRepository,
   SupabaseTaskRepository,
@@ -30,10 +31,13 @@ export async function phoneSession() {
   const devices = new SupabaseDeviceRepository(client);
   const tasks = new SupabaseTaskRepository(client);
   const occurrences = new SupabaseOccurrenceRepository(client);
+  const crystals = new SupabaseCrystalRepository(client);
 
   return {
     /** The day's list, the child's actions on an occurrence and its Realtime, as on the phone. */
     occurrences,
+    /** The balance, on the way and the statement, and their Realtime, as "Meus cristais" (B4-7). */
+    crystals,
     /** pair_device with the code as read on the screen ("123 456"): the phone becomes the child. */
     pair: async (code: string) => value(await devices.pairDevice({ code, platform: 'android' })),
     /** The ids of the tasks this phone reads (none once it is no longer the child's). */

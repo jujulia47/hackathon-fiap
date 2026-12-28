@@ -7,6 +7,7 @@ import {
   setSessionAutoRefresh,
   signInAnonymously,
   signOutHere,
+  SupabaseCrystalRepository,
   SupabaseDeviceRepository,
   SupabaseFamilyRepository,
   SupabaseOccurrenceRepository,
@@ -27,6 +28,7 @@ export function getSupabaseRepositories(): Repositories {
       devices: new SupabaseDeviceRepository(client),
       tasks: new SupabaseTaskRepository(client),
       occurrences: new SupabaseOccurrenceRepository(client),
+      crystals: new SupabaseCrystalRepository(client),
       session: {
         userId: () => currentUserId(client),
         signInAnonymously: async () => {

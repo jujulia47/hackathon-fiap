@@ -5,6 +5,7 @@ import type {
   ChoiceDayRepository,
   ChoiceGroupRepository,
   ConfirmationRepository,
+  CrystalRepository,
   CorrectionRepository,
   PostponeRepository,
   DeviceRepository,
@@ -18,6 +19,7 @@ import {
   createSupabaseBrowserClient,
   SupabaseAlertRepository,
   SupabaseChoiceGroupRepository,
+  SupabaseCrystalRepository,
   SupabaseDeviceRepository,
   SupabaseFamilyLiveRepository,
   SupabaseFamilyRepository,
@@ -46,6 +48,8 @@ export interface Repositories {
   alerts: AlertRepository;
   /** The family's Realtime channel (B4-2, ADR-009). */
   live: FamilyLiveRepository;
+  /** A child's balance, crystals on the way and statement (B4-7). */
+  crystals: CrystalRepository;
 }
 
 let repositories: Repositories | undefined;
@@ -67,6 +71,7 @@ export function getBrowserRepositories(): Repositories {
       devices: new SupabaseDeviceRepository(client),
       alerts: new SupabaseAlertRepository(client),
       live: new SupabaseFamilyLiveRepository(client),
+      crystals: new SupabaseCrystalRepository(client),
     };
   }
   return repositories;

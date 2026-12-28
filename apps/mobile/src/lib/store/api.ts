@@ -5,6 +5,9 @@ import {
   type ChoiceDay,
   type ChoiceDayState,
   type ChooseOptionInput,
+  type CrystalCursor,
+  type CrystalStatementPage,
+  type CrystalSummary,
   type DevicePlatform,
   type HelpRequest,
   type LocalDate,
@@ -34,7 +37,7 @@ async function call<T>(
   return result.ok ? { data: result.value } : { error: toSerializableError(result.error) };
 }
 
-export const TAG_TYPES = ['Family', 'Members', 'Invites', 'Tasks', 'Skills', 'Occurrences', 'Devices'] as const;
+export const TAG_TYPES = ['Family', 'Members', 'Invites', 'Tasks', 'Skills', 'Occurrences', 'Devices', 'Crystals'] as const;
 
 /**
  * The tags the phone's Realtime channels keep fresh (ADR-009): read again, all of them, when a
@@ -182,7 +185,8 @@ export const api = createApi({
         const { data } = await queryFulfilled.catch(() => ({ data: null }));
         if (data) dispatch(api.util.updateQueryData('getOccurrence', occurrenceId, (draft) => ({ ...draft, ...data })));
       },
-      invalidatesTags: ['Occurrences'],
+      // Completing moves crystals (to the balance or on the way): the chip reads them again at once.
+      invalidatesTags: ['Occurrences', 'Crystals'],
     }),
 
     /**
@@ -223,6 +227,26 @@ export const api = createApi({
       invalidatesTags: (_result, _error, { occurrenceId }) => [{ type: 'Occurrences', id: occurrenceId }],
     }),
 
+    /** The child's balance and crystals on the way (B4-7). The crystals' channel keeps it fresh. */
+    getCrystalSummary: build.query<CrystalSummary, string>({
+      queryFn: (childId, queryApi) => call(queryApi, ({ crystals }) => crystals.getCrystalSummary(childId)),
+      providesTags: ['Crystals'],
+    }),
+
+    /**
+     * "Meus cristais": the statement, newest first, a page at a time ("Ver mais"). Read again as a
+     * whole when the Crystals tag goes stale (a new entry), every page loaded so far.
+     */
+    getCrystalStatement: build.infiniteQuery<CrystalStatementPage, string, CrystalCursor | null>({
+      infiniteQueryOptions: {
+        initialPageParam: null,
+        getNextPageParam: (lastPage) => lastPage.next,
+      },
+      queryFn: ({ queryArg, pageParam }, queryApi) =>
+        call(queryApi, ({ crystals }) => crystals.listCrystalStatement({ childId: queryArg, before: pageParam })),
+      providesTags: ['Crystals'],
+    }),
+
     /** Forgets the session on this phone (development only, for now). */
     signOut: build.mutation<null, void>({
       queryFn: async (_arg, queryApi) => {
@@ -241,6 +265,8 @@ export const {
   useGetStartStateQuery,
   useGetChildDayQuery,
   useGetChildChoiceDaysQuery,
+  useGetCrystalSummaryQuery,
+  useGetCrystalStatementInfiniteQuery,
   useChooseOptionMutation,
   useSetOrderMutation,
   useGetOccurrenceQuery,

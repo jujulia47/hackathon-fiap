@@ -60,6 +60,8 @@ export async function guardianSession(page: Page) {
     },
     /** Through approve_occurrence, as another tab of the guardians would. */
     approveOccurrence: async (occurrenceId: string): Promise<Occurrence> => value(await occurrences.approveOccurrence(occurrenceId)),
+    /** Through correct_occurrence (B4-3), as the "Corrigir" dialog. */
+    correctOccurrence: async (occurrenceId: string, note: string) => value(await occurrences.correctOccurrence({ occurrenceId, note })),
     /** A pairing code for the child's phone, as "Conectar celular" creates it (6 digits). */
     createPairingCode: async (childId: string): Promise<string> => value(await devices.createPairingCode(childId)).code,
     /**

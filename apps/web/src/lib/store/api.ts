@@ -24,6 +24,9 @@ import {
   type SaveChoiceGroupInput,
   type ConfirmationItem,
   type CreatedInvite,
+  type CrystalCursor,
+  type CrystalStatementPage,
+  type CrystalSummary,
   type CreatedPairingCode,
   type CreateFamilyInput,
   type Family,
@@ -80,6 +83,7 @@ export const TAG_TYPES = [
   'Devices',
   'Alerts',
   'ChoiceGroups',
+  'Crystals',
 ] as const;
 
 type TagType = (typeof TAG_TYPES)[number];
@@ -90,13 +94,16 @@ type TagType = (typeof TAG_TYPES)[number];
  * the queue and the alerts; a help request changes the mark the queue shows.
  */
 export const TAGS_BY_SOURCE: Record<FamilyLiveSource, readonly TagType[]> = {
-  occurrences: ['Occurrences', 'Confirmations'],
+  // An occurrence waiting for confirmation is crystals on the way (B4-7).
+  occurrences: ['Occurrences', 'Confirmations', 'Crystals'],
   tasks: ['Tasks', 'Occurrences', 'Confirmations', 'Alerts', 'ChoiceGroups'],
   help_requests: ['Alerts', 'Confirmations'],
   audit_log: ['Alerts'],
   devices: ['Devices', 'Members'],
   // The child chose or ordered (B4-4): the week shows it.
   choice_group_days: ['ChoiceGroups', 'Occurrences'],
+  // A new entry of a child's statement (B4-7): the balance and the statement read again.
+  ledger_entries: ['Crystals'],
 };
 
 /** Every tag the channel keeps fresh: read again when it (re)connects, since missed changes are not replayed. */
@@ -276,11 +283,11 @@ export const api = createApi({
     }),
     approveConfirmation: build.mutation<BatchApprovalSummary, string>({
       queryFn: (occurrenceId, queryApi) => call(queryApi, (r) => approveConfirmation(r.confirmations, occurrenceId)),
-      invalidatesTags: ['Confirmations', 'Occurrences'],
+      invalidatesTags: ['Confirmations', 'Occurrences', 'Crystals'],
     }),
     approveConfirmations: build.mutation<BatchApprovalSummary, string[]>({
       queryFn: (occurrenceIds, queryApi) => call(queryApi, (r) => approveConfirmations(r.confirmations, occurrenceIds)),
-      invalidatesTags: ['Confirmations', 'Occurrences'],
+      invalidatesTags: ['Confirmations', 'Occurrences', 'Crystals'],
     }),
     requestRevision: build.mutation<Occurrence, RequestRevisionInput>({
       queryFn: (input, queryApi) => call(queryApi, (r) => requestConfirmationRevision(r.confirmations, input)),
@@ -290,6 +297,22 @@ export const api = createApi({
     // the queue asks once per change it sees.
     listConfirmationOutcomes: build.mutation<ConfirmationOutcome[], string[]>({
       queryFn: (occurrenceIds, queryApi) => call(queryApi, (r) => r.confirmations.listConfirmationOutcomes(occurrenceIds)),
+    }),
+
+    // Crystals (B4-7) ------------------------------------------------------------------------
+    // A child's balance and crystals on the way; the family's channel (ledger_entries, occurrences)
+    // keeps it fresh.
+    getCrystalSummary: build.query<CrystalSummary, string>({
+      queryFn: (childId, queryApi) => call(queryApi, (r) => r.crystals.getCrystalSummary(childId)),
+      providesTags: ['Crystals'],
+    }),
+    // The statement, newest first, a page at a time ("Ver mais"); every loaded page is read again
+    // when the Crystals tag goes stale.
+    getCrystalStatement: build.infiniteQuery<CrystalStatementPage, string, CrystalCursor | null>({
+      infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (lastPage) => lastPage.next },
+      queryFn: ({ queryArg, pageParam }, queryApi) =>
+        call(queryApi, (r) => r.crystals.listCrystalStatement({ childId: queryArg, before: pageParam })),
+      providesTags: ['Crystals'],
     }),
 
     // Correcting an approval (B4-3) ---------------------------------------------------------
@@ -303,7 +326,7 @@ export const api = createApi({
     // already_corrected is an outcome (who corrected first); other rules and the network are errors.
     correctApproval: build.mutation<CorrectionResult, CorrectOccurrenceInput>({
       queryFn: (input, queryApi) => call(queryApi, (r) => correctApproval(r.corrections, input)),
-      invalidatesTags: ['Occurrences', 'Confirmations', 'Alerts'],
+      invalidatesTags: ['Occurrences', 'Confirmations', 'Alerts', 'Crystals'],
     }),
 
     // "Mudar horário de hoje" (B4-5): today's new time, no limit for a guardian. The child's phone
@@ -376,4 +399,6 @@ export const {
   useGetCorrectionPreviewQuery,
   useCorrectApprovalMutation,
   usePostponeOccurrenceMutation,
+  useGetCrystalSummaryQuery,
+  useGetCrystalStatementInfiniteQuery,
 } = api;

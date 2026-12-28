@@ -327,6 +327,47 @@ export const messages = {
       submitting: 'Salvando…',
       saved: 'Alterações salvas',
     },
+    // The "Cristais" section of the child's profile (B4-7): balance, on the way and the full statement.
+    crystals: {
+      title: 'Cristais',
+      description: 'O saldo é a soma do extrato. Nada nele é editado: um engano se desfaz com um estorno.',
+      balance: 'Saldo',
+      onTheWay: 'A caminho',
+      onTheWayHint: (name: string) => `Tarefas de ${name} esperando a sua confirmação. Ainda não dá para gastar.`,
+      loading: 'Carregando os cristais…',
+      loadError: 'Não deu para carregar os cristais',
+      statement: 'Extrato',
+      empty: 'Nenhum cristal ainda',
+      emptyDescription: (name: string) => `Quando ${name} concluir uma tarefa com cristais, ela aparece aqui.`,
+      more: 'Ver mais',
+      loadingMore: 'Carregando mais…',
+      lines: {
+        redemption: 'Troca na loja',
+        reversal: (task: string) => `Estorno: ${task}`,
+        reversalNoTask: 'Estorno',
+        absorbed: 'Ajuste absorvido pela família',
+        adjustment: 'Ajuste da família',
+      },
+      absorbedExplanation: (name: string, amount: number) =>
+        `O saldo de ${name} não cobria o estorno. A família absorveu ${amount} para o saldo não ficar negativo.`,
+      authors: {
+        credit: {
+          child: (name: string) => `Concluída por ${name}`,
+          guardian: (name: string) => `Aprovada por ${name}`,
+          system: 'Confirmada automaticamente',
+        },
+        other: {
+          child: (name: string) => `Por ${name}`,
+          guardian: (name: string) => `Por ${name}`,
+          system: 'Sistema',
+        },
+      },
+      dateTime: (date: string, time: string) => `${date} às ${time}`,
+      amountLabel: (amount: number) => {
+        const crystals = Math.abs(amount) === 1 ? '1 cristal' : `${Math.abs(amount)} cristais`;
+        return amount < 0 ? `menos ${crystals}` : `mais ${crystals}`;
+      },
+    },
     // The "Celular" section of the child's profile.
     phone: {
       title: 'Celular',

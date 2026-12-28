@@ -196,6 +196,40 @@ export const messages = {
       allow: 'Ativar avisos',
     },
   },
+  // "Meus cristais" (B4-7): the balance, on the way and the statement, in the child's words.
+  crystals: {
+    title: 'Meus cristais',
+    back: 'Voltar para o Meu dia',
+    /** The chip in "Meu dia": the balance, and where it leads. */
+    open: (amount: number) => `Seus cristais: ${amount}. Abrir Meus cristais`,
+    balance: 'Seu saldo',
+    onTheWayHint: 'Chegam quando quem cuida de você confirmar a tarefa.',
+    history: 'O que aconteceu',
+    loading: 'Carregando seus cristais…',
+    loadError: 'Não deu para abrir seus cristais',
+    empty: {
+      title: 'Seus cristais vão aparecer aqui',
+      description: 'Cada tarefa feita traz cristais. Eles aparecem nesta lista.',
+    },
+    more: 'Ver mais',
+    loadingMore: 'Carregando mais…',
+    lines: {
+      correction: 'Ajuste da revisão',
+      redemption: 'Troca na loja',
+      adjustment: 'Ajuste da família',
+    },
+    familyCovered: (amount: number) => `Sua família cobriu ${amount}`,
+    when: {
+      today: (hour: string) => `hoje, ${hour}`,
+      yesterday: (hour: string) => `ontem, ${hour}`,
+      other: (date: string, hour: string) => `${date}, ${hour}`,
+    },
+    /** What a screen reader says for the amount: the sign in words. */
+    amountLabel: (amount: number) => {
+      const crystals = Math.abs(amount) === 1 ? '1 cristal' : `${Math.abs(amount)} cristais`;
+      return amount < 0 ? `menos ${crystals}` : `mais ${crystals}`;
+    },
+  },
   // The guided task (/task/[id]): steps, suggested time, help, focus mode and the read-only states.
   task: {
     back: 'Voltar para o Meu dia',

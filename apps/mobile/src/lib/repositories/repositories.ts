@@ -1,6 +1,7 @@
 import type {
   ChildDayRepository,
   ChoiceDayRepository,
+  CrystalRepository,
   DeviceRepository,
   FamilyRepository,
   OccurrenceActionsRepository,
@@ -33,6 +34,8 @@ export interface Repositories {
    * their changes in real time (ADR-009).
    */
   occurrences: OccurrenceRepository & ChildDayRepository & OccurrenceActionsRepository & OccurrenceLiveRepository & ChoiceDayRepository & PostponeRepository;
+  /** The child's balance, crystals on the way and statement, live (B4-7). */
+  crystals: CrystalRepository;
   session: PhoneSession;
 }
 

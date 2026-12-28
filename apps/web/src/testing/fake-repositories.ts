@@ -1,13 +1,19 @@
 // In-memory repositories for the stories and tests of the guardians' screens: no Supabase, and each
 // call answers as the story needs (at once, never, or with an error).
 import {
+  CRYSTAL_STATEMENT_PAGE_SIZE,
   DEFAULT_RULES_CONFIG,
+  nextCrystalCursor,
   correctionSplit,
   fail,
   ok,
   type AlreadyApprovedDetail,
   type AlreadyCorrectedDetail,
   type CorrectOccurrenceInput,
+  type CrystalEntry,
+  type CrystalStatementPage,
+  type CrystalStatementQuery,
+  type CrystalSummary,
   type CorrectionOutcome,
   type CorrectionPreview,
   type BatchApprovalItem,
@@ -294,6 +300,22 @@ export function fakeDevice(overrides: Partial<PairedDevice> = {}): PairedDevice 
   };
 }
 
+/** An entry of a child's statement: a credit of "Arrumar a cama", completed by the child, unless told otherwise. */
+export function fakeCrystalEntry(overrides: Partial<CrystalEntry> & { id: string }): CrystalEntry {
+  return {
+    kind: 'credit',
+    amount: 10,
+    createdAt: '2026-12-22T10:30:00Z',
+    occurrenceId: `occ-${overrides.id}`,
+    taskTitle: 'Arrumar a cama',
+    reason: null,
+    reversesId: null,
+    linkedId: null,
+    author: { kind: 'child', name: FAKE_CHILD.displayName },
+    ...overrides,
+  };
+}
+
 export interface FakeOptions {
   /** How the mutations answer. */
   mutations?: FakeBehavior;
@@ -344,6 +366,10 @@ export interface FakeOptions {
   alertQueries?: FakeBehavior;
   /** The family's channel (default: one that is live at once). */
   live?: FakeFamilyLive;
+  /** Each child's crystals (B4-7), by child id: the balance, on the way, the statement newest first. */
+  crystals?: Record<string, { balance?: number; onTheWay?: number; entries?: CrystalEntry[] }>;
+  /** How the crystal queries answer (default: as queries). */
+  crystalQueries?: FakeBehavior;
   /** Receives every mutation call, for the tests. */
   onCall?: (method: string, input: unknown) => void;
 }
@@ -380,6 +406,8 @@ export function fakeRepositories({
   notices: initialNotices = [],
   alertQueries,
   live = new FakeFamilyLive(),
+  crystals: crystalsByChild = {},
+  crystalQueries,
   onCall,
 }: FakeOptions = {}): Repositories {
   const list = [...members];
@@ -667,5 +695,19 @@ export function fakeRepositories({
         helpList = helpList.filter((help) => help.id !== helpRequestId);
       }),
   };
-  return { family, invites, tasks, occurrences, corrections, postpones, choiceGroups, choiceDays, confirmations, devices, alerts, live } as unknown as Repositories;
+  // The crystals: the statement read page by page (keyset on the list's order).
+  const crystalBehavior = crystalQueries ?? queries;
+  const crystalsOf = (childId: string) => crystalsByChild[childId] ?? {};
+  const crystals = {
+    getCrystalSummary: (childId: string) =>
+      answer(crystalBehavior, (): CrystalSummary => ({ balance: crystalsOf(childId).balance ?? 0, onTheWay: crystalsOf(childId).onTheWay ?? 0 })),
+    listCrystalStatement: ({ childId, before = null, limit = CRYSTAL_STATEMENT_PAGE_SIZE }: CrystalStatementQuery) =>
+      answer(crystalBehavior, (): CrystalStatementPage => {
+        const all = crystalsOf(childId).entries ?? [];
+        const start = before ? all.findIndex((entry) => entry.id === before.id) + 1 : 0;
+        const entries = all.slice(start, start + limit);
+        return { entries, next: nextCrystalCursor(entries, limit) };
+      }),
+  };
+  return { family, invites, tasks, occurrences, corrections, postpones, choiceGroups, choiceDays, confirmations, devices, alerts, live, crystals } as unknown as Repositories;
 }

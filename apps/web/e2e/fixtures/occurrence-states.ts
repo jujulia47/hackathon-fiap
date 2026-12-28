@@ -91,3 +91,26 @@ export async function setOccurrenceStates(taskId: string, states: readonly Occur
     body: JSON.stringify(rows),
   });
 }
+
+/**
+ * A redemption of the store (block 5, not built yet): the child spent crystals. Only the ledger row,
+ * as the store's function will write it, so a correction can find a balance that does not cover it.
+ */
+export async function addRedemption(childId: string, amount: number, reason: string): Promise<void> {
+  const child = (await (await rest(`profiles?id=eq.${childId}&select=family_id`)).json()) as { family_id: string }[];
+  const found = child[0];
+  if (!found) throw new Error(`occurrence-states: child ${childId} not found`);
+  await rest('ledger_entries', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      family_id: found.family_id,
+      child_id: childId,
+      amount: -Math.abs(amount),
+      kind: 'redemption',
+      author_id: childId,
+      reason,
+      idempotency_key: `e2e-redemption-${childId}-${Date.now()}`,
+    }),
+  });
+}

@@ -28,6 +28,7 @@ import { ChoiceCard, ChosenNote, OrderCard } from '@/features/child/components/c
 import { DayOccurrence, NowCard } from '@/features/child/components/day-occurrence';
 import { MyDayBanner } from '@/features/child/components/my-day-banner';
 import { useChildDayRealtime } from '@/features/child/hooks/use-child-day-realtime';
+import { CrystalBalanceButton } from '@/features/crystals/components/crystal-balance-button';
 import { RemindersIntro } from '@/features/reminders/components/reminders-intro';
 import { useMinuteClock } from '@/hooks/use-minute-clock';
 import { formatHour, hourAndMinute, localDateIn } from '@/lib/time/family-time';
@@ -335,11 +336,15 @@ export function MyDay({ childId, name, timeZone, mode }: MyDayProps) {
           padding: theme.spacing['space-6'],
         }}
       >
-        <View style={{ gap: theme.spacing['space-1'] }}>
-          <Text variant="title-xl">{text.greetings[greetingFor(period)](name)}</Text>
-          <Text testID="my-day-clock" variant="body-lg" color="ink-muted">
-            {text.clock(hour, formatHour(now, timeZone))}
-          </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing['space-3'] }}>
+          <View style={{ flex: 1, minWidth: 0, gap: theme.spacing['space-1'] }}>
+            <Text variant="title-xl">{text.greetings[greetingFor(period)](name)}</Text>
+            <Text testID="my-day-clock" variant="body-lg" color="ink-muted">
+              {text.clock(hour, formatHour(now, timeZone))}
+            </Text>
+          </View>
+          {/* The bar of "Meu dia": the balance, live; a tap opens "Meus cristais" (B4-7). */}
+          <CrystalBalanceButton childId={childId} />
         </View>
         {/* Decoration: out in low stimulus and in the simple mode (preferencias.md); the tone stays. */}
         {theme.lowStimulus || theme.simpleMode ? null : <MyDayBanner period={period} mode={mode} />}

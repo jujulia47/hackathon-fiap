@@ -5,10 +5,16 @@ import {
   fail,
   ok,
   ruleError,
+  CRYSTAL_STATEMENT_PAGE_SIZE,
+  nextCrystalCursor,
   type ChildDayChannelStatus,
   type ChoiceDay,
   type ChoiceDayState,
   type ChooseOptionInput,
+  type CrystalEntry,
+  type CrystalStatementPage,
+  type CrystalStatementQuery,
+  type CrystalSummary,
   type HelpRequest,
   type MarkStepInput,
   type MyContext,
@@ -47,6 +53,57 @@ export interface FakeOptions {
   details?: OccurrenceDetail[];
   /** The choice groups' days (B4-4); chooseOption and setOrder change them and the day in memory. */
   choiceDays?: ChoiceDay[];
+  /** The crystals (B4-7): the balance, on the way, and the statement newest first (or an error). */
+  crystals?: { balance?: number; onTheWay?: number; entries?: CrystalEntry[] } | RepositoryError;
+}
+
+/** An entry of Luísa's statement: a credit of "Arrumar a cama", by herself, unless told otherwise. */
+export function fakeCrystalEntry(overrides: Partial<CrystalEntry> & { id: string }): CrystalEntry {
+  return {
+    kind: 'credit',
+    amount: 10,
+    createdAt: '2026-12-22T10:30:00Z',
+    occurrenceId: `occ-${overrides.id}`,
+    taskTitle: 'Arrumar a cama',
+    reason: null,
+    reversesId: null,
+    linkedId: null,
+    author: { kind: 'child', name: 'Luísa Souza' },
+    ...overrides,
+  };
+}
+
+/**
+ * The crystals in memory: the statement read page by page (keyset on the list's order), the summary,
+ * and their channel. receive() adds a new entry on top, as a credit would, and tells the channel.
+ */
+function fakeCrystals(initial: FakeOptions['crystals']) {
+  const failure = isError(initial) ? initial : null;
+  const given: { balance?: number; onTheWay?: number; entries?: CrystalEntry[] } = isError(initial) ? {} : (initial ?? {});
+  const state = { balance: given.balance ?? 0, onTheWay: given.onTheWay ?? 0, entries: [...(given.entries ?? [])] };
+  const channel = fakeChildDayChannel();
+  const repository = {
+    getCrystalSummary: jest.fn((_childId: string) =>
+      answer<CrystalSummary>(failure ?? { balance: state.balance, onTheWay: state.onTheWay }),
+    ),
+    listCrystalStatement: jest.fn(({ before = null, limit = CRYSTAL_STATEMENT_PAGE_SIZE }: CrystalStatementQuery) => {
+      if (failure) return answer<CrystalStatementPage>(failure);
+      const start = before ? state.entries.findIndex((entry) => entry.id === before.id) + 1 : 0;
+      const entries = state.entries.slice(start, start + limit).map((entry) => ({ ...entry }));
+      return answer<CrystalStatementPage>({ entries, next: nextCrystalCursor(entries, limit) });
+    }),
+    subscribeToCrystals: channel.subscribeToChildDay,
+  };
+  return {
+    repository,
+    channel,
+    receive(entry: CrystalEntry, changes: { onTheWay?: number } = {}) {
+      state.entries.unshift(entry);
+      state.balance += entry.amount;
+      if (changes.onTheWay !== undefined) state.onTheWay = changes.onTheWay;
+      channel.change();
+    },
+  };
 }
 
 /** A choice group day of Luísa's 22/12: "Ajudar em casa", one of three, nothing chosen yet. */
@@ -323,6 +380,7 @@ export function fakeRepositories({
   day = [],
   details = [],
   choiceDays = [],
+  crystals = {},
 }: FakeOptions = {}) {
   // The day's rows, copied: choosing an option changes them, as the database would.
   const dayRows = isError(day) ? day : (JSON.parse(JSON.stringify(day)) as OccurrenceListItem[]);
@@ -351,9 +409,12 @@ export function fakeRepositories({
     ...actions,
     ...fakeChoiceDays(choiceDays, () => dayRows),
   };
-  const repositories = { session, family, devices, tasks: {}, occurrences };
+  const crystalFakes = fakeCrystals(crystals);
+  const repositories = { session, family, devices, tasks: {}, occurrences, crystals: crystalFakes.repository };
   return {
     ...repositories,
+    crystalsChannel: crystalFakes.channel,
+    receiveCrystals: crystalFakes.receive,
     channel,
     occurrenceChannel,
     guardian: { update, attendHelp },
