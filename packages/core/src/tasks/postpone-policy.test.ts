@@ -50,20 +50,9 @@ describe('checkPostpone', () => {
     });
   });
 
-  it('one-off task: no daily limit before the due date', () => {
-    const input = { actor: child, childPostponesToday: 7, today: '2026-12-18', dueDate: '2026-12-20' };
-    expect(checkPostpone(input).allowed).toBe(true);
-  });
-
-  it('one-off task: the daily limit applies on the due date', () => {
-    const onDueDate = { actor: child, today: '2026-12-20', dueDate: '2026-12-20' };
-    expect(checkPostpone({ ...onDueDate, childPostponesToday: 0 }).allowed).toBe(true);
-    expect(checkPostpone({ ...onDueDate, childPostponesToday: 1 }).allowed).toBe(false);
-  });
-
-  it('one-off task: no postpone after the due date', () => {
-    const input = { actor: teen, childPostponesToday: 0, today: '2026-12-21', dueDate: '2026-12-20' };
-    expect(checkPostpone(input)).toEqual({ allowed: false, reason: 'postpone_limit_reached' });
+  it('one-off task: the same limit as a recurring one (B4-7), there is no due date in the decision', () => {
+    expect(checkPostpone({ actor: child, childPostponesToday: 1 })).toEqual({ allowed: false, reason: 'postpone_limit_reached' });
+    expect(checkPostpone({ actor: teen, childPostponesToday: 1 }).allowed).toBe(true);
   });
 
   it('uses the limits from the config', () => {

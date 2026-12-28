@@ -13,7 +13,7 @@ const UNFILTERED: ReadonlySet<FamilyLiveSource> = new Set(['help_requests', 'dev
 
 /**
  * The guardians' web (B4-2): one channel for the family's occurrences, tasks, help requests, audit
- * log and devices. Realtime checks each change against the subscriber's select policies (and the
+ * log, devices, choice group days and ledger entries (B4-7). Realtime checks each change against the subscriber's select policies (and the
  * column grants), so the family filter only saves traffic; the tables without family_id rely on
  * the RLS alone. Each change (insert or update) says only which table changed. The channel joins
  * once Realtime has the user's token (openAuthorizedChannel): in the browser the session comes from

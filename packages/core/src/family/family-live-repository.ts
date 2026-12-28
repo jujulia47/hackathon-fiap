@@ -4,7 +4,7 @@
 import type { ChildDayChannelStatus, ChildDaySubscription } from '../tasks/occurrence-repository';
 
 /** The tables the family's channel listens to. */
-export const FAMILY_LIVE_SOURCES = ['occurrences', 'tasks', 'help_requests', 'audit_log', 'devices', 'choice_group_days'] as const;
+export const FAMILY_LIVE_SOURCES = ['occurrences', 'tasks', 'help_requests', 'audit_log', 'devices', 'choice_group_days', 'ledger_entries'] as const;
 export type FamilyLiveSource = (typeof FAMILY_LIVE_SOURCES)[number];
 
 export type FamilyChannelStatus = ChildDayChannelStatus;

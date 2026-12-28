@@ -349,3 +349,21 @@ export {
   type ReminderPlanInput,
   type ScheduledReminder,
 } from './reminders/reminders';
+export {
+  CRYSTAL_ENTRY_KINDS,
+  CRYSTAL_STATEMENT_PAGE_SIZE,
+  crystalLineAmount,
+  crystalLineDate,
+  groupCrystalStatement,
+  nextCrystalCursor,
+  signedCrystals,
+  type CrystalAuthor,
+  type CrystalCursor,
+  type CrystalEntry,
+  type CrystalEntryKind,
+  type CrystalLine,
+  type CrystalRepository,
+  type CrystalStatementPage,
+  type CrystalStatementQuery,
+  type CrystalSummary,
+} from './crystals/crystal-statement';

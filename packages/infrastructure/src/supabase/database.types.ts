@@ -857,6 +857,22 @@ isOneToOne: false
 "assert_avatar_color":
 { Args: { "value": string }; Returns: undefined
                            },
+"assert_can_read_child_crystals":
+{ Args: { "child_id": string }; Returns: {
+              "avatar_color": string,
+"created_at": string,
+"display_name": string,
+"family_id": string,
+"id": string,
+"kind": Database["public"]['Enums']["profile_kind"],
+"user_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "assert_child_of_family":
 { Args: { "child_id": string,"family_id": string }; Returns: undefined
                            },
@@ -1095,6 +1111,11 @@ isOneToOne: false
               "active": boolean,"command": string,"jobname": string,"schedule": string
             }[]
                            },
+"crystal_summary":
+{ Args: { "child_id": string }; Returns: {
+              "balance": number,"on_the_way": number
+            }[]
+                           },
 "current_actor":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['CompositeTypes']["occurrence_actor"]
                           SetofOptions: {
@@ -1160,6 +1181,11 @@ isOneToOne: false
                            },
 "last_open_date":
 { Args: { "day": string,"review_started_on": string,"status": Database["public"]['Enums']["occurrence_status"] }; Returns: string
+                           },
+"list_crystal_statement":
+{ Args: { "before_created_at"?: string,"before_id"?: string,"child_id": string,"max_count"?: number }; Returns: {
+              "amount": number,"author_kind": string,"author_name": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["ledger_kind"],"linked_id": string,"occurrence_id": string,"reason": string,"reverses_id": string,"task_title": string
+            }[]
                            },
 "list_system_notices":
 { Args: { "max_count"?: number }; Returns: {

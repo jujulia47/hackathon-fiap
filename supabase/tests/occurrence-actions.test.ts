@@ -284,24 +284,37 @@ describe('postpone', () => {
     expectRuleError(error, 'postpone_time_invalid');
   });
 
-  it('one-off task: no daily limit before the due date, and the time stays today', async () => {
-    const dueDate = addDays(today, 3);
-    const occurrenceId = await createOccurrence(await createTask({ dueDate }));
-    for (const minutes of [60, 90, 120]) {
-      await act(child, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(minutes) });
-    }
+  // B4-7: no exemption before the due date any more; the same limit per task in the day.
+  it('one-off task before its due date: the same limit as a recurring one (child 1), and the time stays today', async () => {
+    const occurrenceId = await createOccurrence(await createTask({ dueDate: addDays(today, 3) }));
     const nextDay = await call(child, 'postpone_occurrence', {
       occurrence_id: occurrenceId,
       new_time: minutesFromNow(30 * 60),
     });
     expectRuleError(nextDay.error, 'postpone_time_invalid');
-  });
-
-  it('one-off task on its due date: the daily limit applies', async () => {
-    const occurrenceId = await createOccurrence(await createTask({ dueDate: today }));
     await act(child, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(60) });
     const { error } = await call(child, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(90) });
     expectRuleError(error, 'postpone_limit_reached');
+  });
+
+  it('one-off task, teen: two postpones, the third hits the limit; on the due date the same', async () => {
+    for (const dueDate of [addDays(today, 2), today]) {
+      const occurrenceId = await createOccurrence(await createTask({ childId: family.teen.profileId, dueDate }), {
+        childId: family.teen.profileId,
+      });
+      await act(teen, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(60) });
+      await act(teen, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(90) });
+      const { error } = await call(teen, 'postpone_occurrence', { occurrence_id: occurrenceId, new_time: minutesFromNow(120) });
+      expectRuleError(error, 'postpone_limit_reached');
+    }
+  });
+
+  it('the limit is per task: postponing one task does not spend the limit of another', async () => {
+    const first = await createOccurrence(await createTask());
+    const second = await createOccurrence(await createTask({ dueDate: today }));
+    await act(child, 'postpone_occurrence', { occurrence_id: first, new_time: minutesFromNow(60) });
+    const other = await act(child, 'postpone_occurrence', { occurrence_id: second, new_time: minutesFromNow(60) });
+    expect(other.child_postpone_count).toBe(1);
   });
 
   it('a paused occurrence can be postponed: back to todo, and it counts toward the limit', async () => {

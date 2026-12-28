@@ -83,12 +83,8 @@ export interface OccurrenceState {
   doneAt?: Date | null;
   /** approve: when it was approved. Approving a done occurrence that has it gives already_approved. */
   approvedAt?: Date | null;
-  /** postpone by a child: postpones this child already made today. */
+  /** postpone by a child: postpones of this task this child already made today. */
   childPostponesToday?: number;
-  /** postpone of a one-off task: today in the family's timezone. */
-  today?: LocalDate;
-  /** postpone of a one-off task: its due date. Null or missing for recurring tasks. */
-  dueDate?: LocalDate | null;
   /** reactivate: why the occurrence was canceled. Null or missing when a guardian canceled it. */
   canceledReason?: CanceledReason | null;
 }
@@ -160,8 +156,6 @@ function conditionError(
       {
         actor,
         childPostponesToday: occurrence.childPostponesToday ?? 0,
-        today: occurrence.today,
-        dueDate: occurrence.dueDate,
       },
       config,
     );
