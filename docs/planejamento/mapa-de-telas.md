@@ -52,6 +52,8 @@ Telas que abrem a partir das abas: tarefa guiada (etapas, timer, voz, preciso de
 ### Área do responsável no mobile (mínimo exigido pela aula)
 - Alertas e pedidos de ajuda, com "marcar como atendido".
 - Confirmações: aprovar individual ou em lote, pedir revisão.
+- Filhos: o saldo de cada um e "Usar como [nome]" (ADR-019). Tarefas não são criadas no celular, só na web.
+- Abas com contadores em tempo real (o canal da família, o mesmo da web) e "Sair".
 
 ## Prioridade dos protótipos
 1. Meu dia (mobile)

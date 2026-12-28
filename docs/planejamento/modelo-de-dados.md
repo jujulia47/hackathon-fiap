@@ -122,6 +122,7 @@ erDiagram
     uuid id PK
     uuid family_id FK
     uuid actor_id FK "nulo = sistema"
+    uuid acting_guardian_id FK "Usar como: quem estava com o celular"
     text action
     text entity
     jsonb before

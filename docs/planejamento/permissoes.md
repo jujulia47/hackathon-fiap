@@ -85,5 +85,8 @@ Legenda: ✓ pode · — não pode · "só o seu" = apenas dados do próprio per
 | Criança faz `update` direto em `occurrences` | Recusado (só por função) |
 | Adolescente usa "hoje não vou fazer" | Aceito; criança no mesmo caso: recusado |
 | Sair do "Usar como" sem a senha do responsável | Recusado |
+| Responsável chama `act_as_child` para filho de outra família | `not_found` (ADR-019) |
+| Responsável chama `act_as_child` com uma ação de responsável (aprovar, pedir revisão) | `invalid_input` |
+| Criança ou usuário anônimo chama `act_as_child` | `not_allowed_for_actor` |
 | Responsável lê reflexão depois de conectar um aparelho novo e criar PIN novo | Reflexões antigas indisponíveis |
 | Remover o último responsável | Recusado |
