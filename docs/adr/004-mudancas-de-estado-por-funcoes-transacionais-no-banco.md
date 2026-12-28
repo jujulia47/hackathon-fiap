@@ -18,3 +18,8 @@
 - Trocar a escolha só antes de começar: com a escolhida fora de `todo`, `choose_option` responde `choice_locked`. Começar uma opção antes de escolher responde `choice_required` (gatilho em `occurrences`). As opções não escolhidas ficam canceladas com `canceled_reason = 'not_chosen'` e voltam numa troca; não contam como não realizadas.
 - O fechamento do dia trata o grupo sem escolha: a primeira opção (na ordem dos pais) vira `not_done` com `missed_choice`, conta só na habilidade principal dela, e as outras ficam `not_chosen`.
 - O agrupamento de uma tarefa (`choice_group_id`, `choice_position`) só muda por `save_choice_group`: um gatilho desfaz a mudança vinda de outro caminho, como o `save_task` do formulário de tarefa. Remover o grupo o cancela (não apaga) e pausa as tarefas dele.
+
+**Complemento do B4-5 (29/12/2026), o adiamento:**
+- `postpone_occurrence` aceita só um horário de hoje, depois de agora e antes do fim do dia da família, para a criança e para os pais; fora disso, `postpone_time_invalid`. A tarefa sem recorrência continua sem limite diário antes da data de entrega, mas o novo horário também é de hoje: a ocorrência não muda de dia.
+- Toque duplo: o mesmo horário, logo depois do adiamento da mesma pessoa, devolve a ocorrência como está, sem novo `audit_log` e sem gastar o limite de novo.
+- O adiamento feito por um responsável aparece para os outros responsáveis em "O que mudou" (`list_system_notices`, com o novo horário em `scheduled_at`), como a correção do B4-3; nunca o próprio nem o da criança.
