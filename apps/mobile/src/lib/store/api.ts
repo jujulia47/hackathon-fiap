@@ -2,6 +2,9 @@
 // repositories come from the store's extra argument, so tests pass fakes. Same tags as the web.
 import {
   ok,
+  type ChoiceDay,
+  type ChoiceDayState,
+  type ChooseOptionInput,
   type DevicePlatform,
   type HelpRequest,
   type LocalDate,
@@ -13,6 +16,7 @@ import {
   type RepositoryError,
   type RepositoryResult,
   type RequestHelpInput,
+  type SetOrderInput,
 } from '@hackathon/core';
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 
@@ -138,6 +142,28 @@ export const api = createApi({
       providesTags: ['Occurrences'],
     }),
 
+    /**
+     * The child's choice group days of that day (B4-4): which option was chosen, the child's order.
+     * The day's channel also listens to choice_group_days, so the Occurrences tag keeps it fresh.
+     */
+    getChildChoiceDays: build.query<ChoiceDay[], ChildDayArg>({
+      queryFn: ({ childId, day }, queryApi) =>
+        call(queryApi, ({ occurrences }) => occurrences.listChoiceDays({ childIds: [childId], from: day, to: day })),
+      providesTags: ['Occurrences'],
+    }),
+
+    /** "Você escolhe": the chosen option becomes the day's task, the others leave the list. */
+    chooseOption: build.mutation<ChoiceDayState, ChooseOptionInput>({
+      queryFn: (input, queryApi) => call(queryApi, ({ occurrences }) => occurrences.chooseOption(input)),
+      invalidatesTags: ['Occurrences'],
+    }),
+
+    /** "Escolha a ordem": the day's list follows the child's order. */
+    setOrder: build.mutation<ChoiceDayState, SetOrderInput>({
+      queryFn: (input, queryApi) => call(queryApi, ({ occurrences }) => occurrences.setOrder(input)),
+      invalidatesTags: ['Occurrences'],
+    }),
+
     /** One occurrence for the guided task: steps, suggested time and help requests. */
     getOccurrence: build.query<OccurrenceDetail, string>({
       queryFn: (occurrenceId, queryApi) => call(queryApi, ({ occurrences }) => occurrences.getOccurrence(occurrenceId)),
@@ -200,6 +226,9 @@ export const api = createApi({
 export const {
   useGetStartStateQuery,
   useGetChildDayQuery,
+  useGetChildChoiceDaysQuery,
+  useChooseOptionMutation,
+  useSetOrderMutation,
   useGetOccurrenceQuery,
   useOccurrenceActionMutation,
   useMarkStepMutation,

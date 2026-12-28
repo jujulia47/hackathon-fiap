@@ -1,10 +1,14 @@
 import {
+  arrangeChildDay,
+  countableOccurrences,
   dayPeriod,
   dayProgress,
   greetingFor,
   groupByPeriod,
   pickNowOccurrence,
+  type ChildDayEntry,
   type ChildMode,
+  type ChoiceDay,
   type OccurrenceListItem,
 } from '@hackathon/core';
 import { useState, type ComponentType, type ReactNode } from 'react';
@@ -19,12 +23,13 @@ import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { Text } from '@/components/ui/text';
+import { ChoiceCard, ChosenNote, OrderCard } from '@/features/child/components/choice-cards';
 import { DayOccurrence, NowCard } from '@/features/child/components/day-occurrence';
 import { MyDayBanner } from '@/features/child/components/my-day-banner';
 import { useChildDayRealtime } from '@/features/child/hooks/use-child-day-realtime';
 import { useMinuteClock } from '@/hooks/use-minute-clock';
 import { formatHour, hourAndMinute, localDateIn } from '@/lib/time/family-time';
-import { useGetChildDayQuery, useGetStartStateQuery } from '@/lib/store';
+import { useGetChildChoiceDaysQuery, useGetChildDayQuery, useGetStartStateQuery } from '@/lib/store';
 import { messages } from '@/messages/pt-BR';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -83,18 +88,62 @@ function DayProgressCard({ occurrences, mode }: { occurrences: OccurrenceListIte
   );
 }
 
-type DayListProps = { occurrences: OccurrenceListItem[]; timeZone: string };
+type Entry = ChildDayEntry<OccurrenceListItem>;
+
+/** What the entries of the day need to show a choice: the options to change to, who is changing. */
+type ChoiceContext = {
+  mode: ChildMode;
+  /** The choice day being changed ("Trocar" pressed), if any. */
+  changing: string | null;
+  setChanging: (id: string | null) => void;
+  /** Every option of a group day that can still be chosen (todo, or left aside as not_chosen). */
+  optionsOf: (choiceDay: ChoiceDay) => OccurrenceListItem[];
+};
+
+/**
+ * One entry of the day's list: a task, "Você escolhe" (a group nothing was chosen in yet), or a
+ * chosen option, with the group's name and "Trocar" until it starts.
+ */
+function DayEntry({ entry, timeZone, choice }: { entry: Entry; timeZone: string; choice: ChoiceContext }) {
+  if (entry.kind === 'choice') {
+    return <ChoiceCard choiceDay={entry.choiceDay} options={entry.options} mode={choice.mode} />;
+  }
+  const group = entry.group;
+  if (group?.kind === 'one_of_three') {
+    if (choice.changing === group.choiceDay.id && group.canChange) {
+      return (
+        <ChoiceCard
+          choiceDay={group.choiceDay}
+          options={choice.optionsOf(group.choiceDay)}
+          mode={choice.mode}
+          chosenId={entry.id}
+          onKeep={() => choice.setChanging(null)}
+          onChosen={() => choice.setChanging(null)}
+        />
+      );
+    }
+    return (
+      <View>
+        <DayOccurrence occurrence={entry.occurrence} timeZone={timeZone} />
+        <ChosenNote group={group.title} canChange={group.canChange} onChange={() => choice.setChanging(group.choiceDay.id)} />
+      </View>
+    );
+  }
+  return <DayOccurrence occurrence={entry.occurrence} timeZone={timeZone} />;
+}
+
+type DayListProps = { entries: Entry[]; timeZone: string; choice: ChoiceContext };
 
 /**
  * The day's list by period (morning, afternoon, end of day, night), each with the period's icon in
  * its header and its items in one card, separated by dividers (never a box inside a box). Empty
- * periods are left out.
+ * periods are left out. A choice group shows as one entry until the child chooses.
  */
-function DayList({ occurrences, timeZone }: DayListProps) {
+function DayList({ entries, timeZone, choice }: DayListProps) {
   const theme = useTheme();
   return (
     <View testID="day-line" style={{ gap: theme.spacing['space-6'] }}>
-      {groupByPeriod(occurrences, timeZone)
+      {groupByPeriod(entries, timeZone)
         .filter((group) => group.occurrences.length > 0)
         .map((group) => (
           <View key={group.period} testID={`day-group-${group.period}`} style={{ gap: theme.spacing['space-2'] }}>
@@ -102,17 +151,71 @@ function DayList({ occurrences, timeZone }: DayListProps) {
               <Icon name={group.period} size="icon-md" color="ink-muted" />
               <Text variant="title-md">{text.periods[group.period]}</Text>
             </View>
-            <AmbientCard>
-              {group.occurrences.map((occurrence, index) => (
-                <View key={occurrence.id}>
-                  {index > 0 ? <Divider /> : null}
-                  <DayOccurrence occurrence={occurrence} timeZone={timeZone} />
-                </View>
+            {group.occurrences
+              .filter((entry) => isOwnCard(entry, choice.changing))
+              .map((entry) => (
+                <DayEntry key={entry.id} entry={entry} timeZone={timeZone} choice={choice} />
               ))}
-            </AmbientCard>
+            {group.occurrences.some((entry) => !isOwnCard(entry, choice.changing)) ? (
+              <AmbientCard>
+                {group.occurrences
+                  .filter((entry) => !isOwnCard(entry, choice.changing))
+                  .map((entry, index) => (
+                    <View key={entry.id}>
+                      {index > 0 ? <Divider /> : null}
+                      <DayEntry entry={entry} timeZone={timeZone} choice={choice} />
+                    </View>
+                  ))}
+              </AmbientCard>
+            ) : null}
           </View>
         ))}
     </View>
+  );
+}
+
+/** "Você escolhe" (and a choice being changed) is a card of its own, outside the period's card. */
+function isOwnCard(entry: Entry, changing: string | null): boolean {
+  if (entry.kind === 'choice') return true;
+  return entry.group?.kind === 'one_of_three' && entry.group.canChange && entry.group.choiceDay.id === changing;
+}
+
+/** The order groups of the day that still have something to do, each with its items in order. */
+function orderGroups(entries: Entry[]): { choiceDay: ChoiceDay; items: OccurrenceListItem[] }[] {
+  const groups = new Map<string, { choiceDay: ChoiceDay; items: OccurrenceListItem[] }>();
+  for (const entry of entries) {
+    if (entry.kind !== 'occurrence' || entry.group?.kind !== 'order') continue;
+    const group = groups.get(entry.group.choiceDay.id) ?? { choiceDay: entry.group.choiceDay, items: [] };
+    group.items.push(entry.occurrence);
+    groups.set(entry.group.choiceDay.id, group);
+  }
+  return [...groups.values()]
+    .filter(({ choiceDay, items }) => !choiceDay.closedAt && items.some((item) => item.status === 'todo'))
+    .map(({ choiceDay, items }) => ({
+      choiceDay,
+      // arrangeChildDay already sorted them by time, then by the group's order.
+      items: [...items].sort((a, b) => indexIn(entries, a.id) - indexIn(entries, b.id)),
+    }));
+}
+
+const indexIn = (entries: Entry[], id: string) => entries.findIndex((entry) => entry.id === id);
+
+/**
+ * The "Agora" slot: the task's card, "Você escolhe" when the next thing is a choice, or the chosen
+ * option with "Trocar" (and the options again once pressed).
+ */
+function NowEntry({ entry, timeZone, now, choice }: { entry: Entry; timeZone: string; now: Date; choice: ChoiceContext }) {
+  if (entry.kind === 'choice') return <ChoiceCard choiceDay={entry.choiceDay} options={entry.options} mode={choice.mode} />;
+  const group = entry.group?.kind === 'one_of_three' ? entry.group : null;
+  if (group && group.canChange && choice.changing === group.choiceDay.id) return <DayEntry entry={entry} timeZone={timeZone} choice={choice} />;
+  return (
+    <NowCard
+      occurrence={entry.occurrence}
+      timeZone={timeZone}
+      now={now}
+      mode={choice.mode}
+      choice={group ? { group: group.title, canChange: group.canChange, onChange: () => choice.setChanging(group.choiceDay.id) } : undefined}
+    />
   );
 }
 
@@ -133,22 +236,46 @@ export function MyDay({ childId, name, timeZone, mode }: MyDayProps) {
   const now = useMinuteClock();
   const day = localDateIn(now, timeZone);
   const query = useGetChildDayQuery({ childId, day });
+  const choiceQuery = useGetChildChoiceDaysQuery({ childId, day });
   useChildDayRealtime(childId);
   const [pulling, setPulling] = useState(false);
   const [showRest, setShowRest] = useState(false);
+  const [changing, setChanging] = useState<string | null>(null);
 
   const period = dayPeriod(now, timeZone);
 
+  const all = query.data ?? [];
+  const choiceDays = choiceQuery.data ?? [];
   // Canceled ones leave the child's day: nothing to do and nothing to see (decisoes-de-produto).
-  const occurrences = (query.data ?? []).filter((occurrence) => occurrence.status !== 'canceled');
-  const nowOccurrence = pickNowOccurrence(occurrences, now);
+  const visible = all.filter((occurrence) => occurrence.status !== 'canceled');
+  // The choice groups (B4-4): an open "Escolha 1 de 3" is one entry; an order group follows the
+  // child's order. The progress counts an open group once.
+  const entries = arrangeChildDay(visible, choiceDays);
+  const occurrences = countableOccurrences(visible, choiceDays);
+  const nowEntry = pickNowOccurrence(entries, now);
   // The "Agora" one is not repeated in the list.
-  const rest = occurrences.filter((occurrence) => occurrence.id !== nowOccurrence?.id);
+  const rest = entries.filter((entry) => entry.id !== nowEntry?.id);
+  const orders = orderGroups(entries);
+
+  const choice: ChoiceContext = {
+    mode,
+    changing,
+    setChanging,
+    optionsOf: (choiceDay) =>
+      all
+        .filter(
+          (item) =>
+            item.task.choiceGroupId === choiceDay.groupId &&
+            item.day === choiceDay.day &&
+            (item.status === 'todo' || item.canceledReason === 'not_chosen'),
+        )
+        .sort((a, b) => (a.task.choicePosition ?? 0) - (b.task.choicePosition ?? 0)),
+  };
 
   const refresh = async () => {
     setPulling(true);
     try {
-      await query.refetch();
+      await Promise.all([query.refetch(), choiceQuery.refetch()]);
     } finally {
       setPulling(false);
     }
@@ -164,11 +291,15 @@ export function MyDay({ childId, name, timeZone, mode }: MyDayProps) {
     return (
       <>
         {occurrences.length > 0 ? <DayProgressCard occurrences={occurrences} mode={mode} /> : null}
-        {nowOccurrence ? (
-          <NowCard occurrence={nowOccurrence} timeZone={timeZone} now={now} mode={mode} />
+        {nowEntry ? (
+          <NowEntry entry={nowEntry} timeZone={timeZone} now={now} choice={choice} />
         ) : (
           <EmptyState icon={occurrences.length === 0 ? 'sun' : 'star'} title={empty.title} description={empty.description} />
         )}
+        {orders.map(({ choiceDay, items }) => (
+          // A new key when the group changes elsewhere: the card starts again from the saved order.
+          <OrderCard key={`${choiceDay.id}:${choiceDay.version}:${items.length}`} choiceDay={choiceDay} items={items} mode={mode} />
+        ))}
         {hasRest ? (
           <View style={{ gap: theme.spacing['space-4'] }}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: theme.spacing['space-2'] }}>
@@ -182,7 +313,7 @@ export function MyDay({ childId, name, timeZone, mode }: MyDayProps) {
                 {showRest ? text.hideRestOfDay : text.seeRestOfDay}
               </Button>
             ) : null}
-            {restVisible ? <DayList occurrences={rest} timeZone={timeZone} /> : null}
+            {restVisible ? <DayList entries={rest} timeZone={timeZone} choice={choice} /> : null}
           </View>
         ) : null}
       </>

@@ -1,5 +1,6 @@
 import type {
   ChildDayRepository,
+  ChoiceDayRepository,
   DeviceRepository,
   FamilyRepository,
   OccurrenceActionsRepository,
@@ -26,8 +27,11 @@ export interface Repositories {
   family: FamilyRepository;
   devices: DeviceRepository;
   tasks: TaskRepository;
-  /** The day's occurrences, the child's actions on one, and their changes in real time (ADR-009). */
-  occurrences: OccurrenceRepository & ChildDayRepository & OccurrenceActionsRepository & OccurrenceLiveRepository;
+  /**
+   * The day's occurrences, the child's actions on one, the choice groups' days (choose, order) and
+   * their changes in real time (ADR-009).
+   */
+  occurrences: OccurrenceRepository & ChildDayRepository & OccurrenceActionsRepository & OccurrenceLiveRepository & ChoiceDayRepository;
   session: PhoneSession;
 }
 

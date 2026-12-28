@@ -106,14 +106,19 @@ function NowAction({ occurrence }: { occurrence: OccurrenceListItem }) {
   );
 }
 
-type NowCardProps = DayOccurrenceProps & { now: Date; mode: ChildMode };
+type NowCardProps = DayOccurrenceProps & {
+  now: Date;
+  mode: ChildMode;
+  /** A chosen option of "Escolha 1 de 3": the group's name and "Trocar" while it was not started. */
+  choice?: { group: string; canChange: boolean; onChange: () => void };
+};
 
 /**
  * The "Agora" card (pickNowOccurrence): a 2px border in the period's accent, the "AGORA" band in the
  * period's band, the category's large square, the title, "Escola · 3 etapas · às 15h", the tone
  * sentence, the action button and the crystals. Not one big button: it holds a button of its own.
  */
-export function NowCard({ occurrence, timeZone, now, mode }: NowCardProps) {
+export function NowCard({ occurrence, timeZone, now, mode, choice }: NowCardProps) {
   const theme = useTheme();
   const { task } = occurrence;
   const tone = toneOf(occurrence, now, mode);
@@ -165,8 +170,18 @@ export function NowCard({ occurrence, timeZone, now, mode }: NowCardProps) {
         <View style={{ gap: theme.spacing['space-1'] }}>
           <Text variant="body-lg">{tone}</Text>
           {note ? <Text variant="body">{note}</Text> : null}
+          {choice ? (
+            <Text variant="label" color="ink-muted">
+              {messages.myDay.choice.chosenFrom(choice.group)}
+            </Text>
+          ) : null}
         </View>
         <NowAction occurrence={occurrence} />
+        {choice?.canChange ? (
+          <Button variant="secondary" block onPress={choice.onChange} accessibilityHint={messages.myDay.choice.changeHint}>
+            {messages.myDay.choice.change}
+          </Button>
+        ) : null}
         {occurrence.crystals > 0 ? (
           <CrystalChip amount={occurrence.crystals} variant={pending ? 'pending' : 'balance'} />
         ) : null}

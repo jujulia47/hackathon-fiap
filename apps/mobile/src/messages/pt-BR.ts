@@ -98,6 +98,34 @@ export const messages = {
     seeRestOfDay: 'Ver o resto do dia',
     hideRestOfDay: 'Esconder o resto do dia',
     periods: { morning: 'Manhã', afternoon: 'Tarde', evening: 'Fim do dia', night: 'Noite' } satisfies Record<DayPeriod, string>,
+    // Choice groups (B4-4): "Escolha 1 de 3" and "Escolha a ordem". No pressure in the tone.
+    choice: {
+      title: 'Você escolhe',
+      tone: { child: 'Escolha a que quiser fazer hoje.', teen: 'Escolha uma para hoje.' },
+      /** The option's spoken name: "Arrumar a cama, 10 cristais". */
+      optionLabel: (title: string, crystals: string) => `${title}, ${crystals}`,
+      optionHint: 'Escolhe esta tarefa para hoje',
+      chosen: 'Escolhida',
+      choosing: 'Escolhendo…',
+      change: 'Trocar',
+      changeHint: 'Mostra as opções de novo. Dá para trocar até começar.',
+      keep: 'Manter esta',
+      /** The line under a chosen task: "Você escolheu · Ajudar em casa". */
+      chosenFrom: (group: string) => `Você escolheu · ${group}`,
+    },
+    order: {
+      title: 'Escolha a ordem',
+      tone: { child: 'Escolha a que quiser fazer primeiro.', teen: 'Escolha a ordem que preferir.' },
+      position: (index: number, count: number) => `${index} de ${count}`,
+      up: (title: string) => `Subir ${title}`,
+      down: (title: string) => `Descer ${title}`,
+      /** Announced after a move, for whoever does not see the list change. */
+      moved: (title: string, index: number, count: number) => `${title} agora é a ${index} de ${count}`,
+      done: 'Pronto',
+      saving: 'Salvando…',
+      edit: 'Mudar a ordem',
+      saved: (group: string) => `${group}: na sua ordem`,
+    },
   },
   // The guided task (/task/[id]): steps, suggested time, help, focus mode and the read-only states.
   task: {
@@ -187,6 +215,8 @@ export const messages = {
       invalid_code: 'Código inválido. Confira os números ou peça um novo código.',
       too_many_attempts: 'Muitas tentativas com código errado.',
       already_corrected: 'Outro responsável já corrigiu esta aprovação.',
+      choice_locked: 'Você já começou essa tarefa, então ela fica sendo a de hoje.',
+      choice_required: 'Primeiro escolha qual tarefa você quer fazer.',
     } satisfies Record<RuleErrorCode, string>,
     infrastructure: 'Não foi possível falar com o servidor. Confira a internet e tente de novo.',
     retryIn: (minutes: number) => `Tente de novo em ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.`,

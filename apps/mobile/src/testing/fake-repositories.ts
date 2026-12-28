@@ -6,6 +6,9 @@ import {
   ok,
   ruleError,
   type ChildDayChannelStatus,
+  type ChoiceDay,
+  type ChoiceDayState,
+  type ChooseOptionInput,
   type HelpRequest,
   type MarkStepInput,
   type MyContext,
@@ -16,6 +19,7 @@ import {
   type OccurrenceStatus,
   type RepositoryError,
   type RequestHelpInput,
+  type SetOrderInput,
 } from '@hackathon/core';
 
 import type { Repositories } from '@/lib/repositories/repositories';
@@ -37,6 +41,85 @@ export interface FakeOptions {
   day?: OccurrenceListItem[] | RepositoryError;
   /** The occurrences getOccurrence knows; the actions change them in memory, as the database would. */
   details?: OccurrenceDetail[];
+  /** The choice groups' days (B4-4); chooseOption and setOrder change them and the day in memory. */
+  choiceDays?: ChoiceDay[];
+}
+
+/** A choice group day of Luísa's 22/12: "Ajudar em casa", one of three, nothing chosen yet. */
+export function fakeChoiceDay(overrides: Partial<ChoiceDay> = {}): ChoiceDay {
+  return {
+    id: 'choice-day-1',
+    groupId: 'group-1',
+    childId: 'child-1',
+    day: '2026-12-22',
+    chosenOccurrenceId: null,
+    chosenAt: null,
+    childOrder: null,
+    orderedAt: null,
+    closedAt: null,
+    version: 1,
+    group: { kind: 'one_of_three', title: 'Ajudar em casa' },
+    ...overrides,
+  };
+}
+
+/** An option of a choice group: an occurrence whose task belongs to the group, at a position. */
+export function fakeGroupOccurrence(
+  overrides: Partial<OccurrenceListItem> & { id: string },
+  groupId = 'group-1',
+  position = 0,
+  task: Partial<OccurrenceListItem['task']> = {},
+): OccurrenceListItem {
+  return fakeOccurrence({
+    scheduledAt: '2026-12-22T19:00:00Z',
+    ...overrides,
+    task: { title: 'Arrumar a cama', icon: 'bed', category: 'home', stepCount: 0, choiceGroupId: groupId, choicePosition: position, ...task },
+  });
+}
+
+/**
+ * The choice groups' days in memory, with the database's rules (choose_option, set_order): the same
+ * choice twice changes nothing; a new choice only while the chosen one was not started
+ * (choice_locked); the other options are canceled as not_chosen and come back on a change.
+ */
+function fakeChoiceDays(initial: ChoiceDay[], day: () => OccurrenceListItem[] | RepositoryError) {
+  const choiceDays = initial.map((choiceDay) => ({ ...choiceDay }));
+  const rows = () => {
+    const current = day();
+    return isError(current) ? [] : current;
+  };
+  const state = ({ group: _group, ...rest }: ChoiceDay): ChoiceDayState => ({ ...rest });
+  const optionsOf = (choiceDay: ChoiceDay) =>
+    rows().filter((row) => row.task.choiceGroupId === choiceDay.groupId && row.day === choiceDay.day);
+
+  return {
+    listChoiceDays: jest.fn((_range: OccurrenceRange) => answer<ChoiceDay[]>(choiceDays.map((choiceDay) => ({ ...choiceDay })))),
+    chooseOption: jest.fn(({ choiceDayId, occurrenceId }: ChooseOptionInput) => {
+      const choiceDay = choiceDays.find((candidate) => candidate.id === choiceDayId);
+      if (!choiceDay) return answer<ChoiceDayState>(ruleError('not_found'));
+      if (choiceDay.group.kind !== 'one_of_three') return answer<ChoiceDayState>(ruleError('invalid_input'));
+      const options = optionsOf(choiceDay);
+      if (!options.some((option) => option.id === occurrenceId)) return answer<ChoiceDayState>(ruleError('invalid_input'));
+      if (choiceDay.chosenOccurrenceId === occurrenceId) return answer<ChoiceDayState>(state(choiceDay));
+      const chosen = options.find((option) => option.id === choiceDay.chosenOccurrenceId);
+      if (chosen && chosen.status !== 'todo') return answer<ChoiceDayState>(ruleError('choice_locked'));
+      for (const option of options) {
+        const picked = option.id === occurrenceId;
+        Object.assign(option, picked ? { status: 'todo', canceledReason: null } : { status: 'canceled', canceledReason: 'not_chosen' });
+      }
+      Object.assign(choiceDay, { chosenOccurrenceId: occurrenceId, chosenAt: '2026-12-22T12:00:00Z', version: choiceDay.version + 1 });
+      return answer<ChoiceDayState>(state(choiceDay));
+    }),
+    setOrder: jest.fn(({ choiceDayId, occurrenceIds }: SetOrderInput) => {
+      const choiceDay = choiceDays.find((candidate) => candidate.id === choiceDayId);
+      if (!choiceDay) return answer<ChoiceDayState>(ruleError('not_found'));
+      if (choiceDay.group.kind !== 'order') return answer<ChoiceDayState>(ruleError('invalid_input'));
+      const ids = optionsOf(choiceDay).map((option) => option.id).sort();
+      if (JSON.stringify([...occurrenceIds].sort()) !== JSON.stringify(ids)) return answer<ChoiceDayState>(ruleError('invalid_input'));
+      Object.assign(choiceDay, { childOrder: [...occurrenceIds], orderedAt: '2026-12-22T12:00:00Z', version: choiceDay.version + 1 });
+      return answer<ChoiceDayState>(state(choiceDay));
+    }),
+  };
 }
 
 /**
@@ -206,7 +289,10 @@ export function fakeRepositories({
   pair = FAKE_CHILD_CONTEXT,
   day = [],
   details = [],
+  choiceDays = [],
 }: FakeOptions = {}) {
+  // The day's rows, copied: choosing an option changes them, as the database would.
+  const dayRows = isError(day) ? day : (JSON.parse(JSON.stringify(day)) as OccurrenceListItem[]);
   const session = {
     userId: jest.fn(() => answer<string | null>(userId)),
     signInAnonymously: jest.fn(() => answer<string>('anonymous-1')),
@@ -223,10 +309,13 @@ export function fakeRepositories({
   const occurrenceChannel = fakeChildDayChannel();
   const { update, attendHelp, current, ...actions } = fakeOccurrenceActions(details);
   const occurrences = {
-    listOccurrences: jest.fn((_range: OccurrenceRange) => answer<OccurrenceListItem[]>(day)),
+    listOccurrences: jest.fn((_range: OccurrenceRange) =>
+      answer<OccurrenceListItem[]>(isError(dayRows) ? dayRows : (JSON.parse(JSON.stringify(dayRows)) as OccurrenceListItem[])),
+    ),
     subscribeToChildDay: channel.subscribeToChildDay,
     subscribeToOccurrence: occurrenceChannel.subscribeToChildDay,
     ...actions,
+    ...fakeChoiceDays(choiceDays, () => dayRows),
   };
   const repositories = { session, family, devices, tasks: {}, occurrences };
   return {
