@@ -18,3 +18,6 @@
 **Complemento do B4-3 (26/12/2026), o celular e a correção:**
 - **Celular com só INSERT e UPDATE:** `subscribeToChildDay` e `subscribeToOccurrence` deixam de ouvir `*`, pelo mesmo motivo da web: a exclusão de outra família chegaria ao celular (teste de isolamento no `infrastructure`). Os canais do celular também só entram depois de `setAuth()`, pelo mesmo helper da web (`openAuthorizedChannel`). Na reconexão e na volta ao primeiro plano o celular invalida todas as tags vivas (`LIVE_TAGS`), e não só a do dia.
 - **Correção da aprovação em tempo real:** a tarefa corrigida volta ao celular por um UPDATE de `occurrences` (`in_review` com a nota, "Vamos ajustar?"). Para os outros responsáveis, a correção chega pelo `audit_log`, que já está no canal da família: `list_system_notices` passa a incluir as correções feitas por outro responsável, com o nome dele, e nunca as do próprio.
+
+**Complemento do B4-4 (28/12/2026), os grupos de escolha:**
+- `choice_group_days` entra na publicação `supabase_realtime` (RLS de leitura: responsáveis da família e a própria criança). Na web, o canal da família inclui a tabela e invalida `ChoiceGroups` e `Occurrences`; o painel mostra "Escolheu …" sozinho. No celular, o canal do dia também ouve a tabela e invalida `Occurrences`, a tag de que o dia do grupo depende.
