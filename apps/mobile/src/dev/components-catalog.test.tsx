@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ComponentsCatalog } from '@/dev/components-catalog';
 import { devMessages } from '@/messages/dev.pt-BR';
 import { fabricStyleProblems } from '@/testing/fabric-styles';
+import { notificationsMock } from '@/testing/notifications';
 
 /** Explicit time zone and "now", so the auto theme never depends on the machine's zone or clock. */
 const SAO_PAULO = 'America/Sao_Paulo';
@@ -47,5 +48,25 @@ describe('ComponentsCatalog', () => {
     expect(screen.getAllByTestId('status-mark', { includeHiddenElements: true }).length).toBeGreaterThanOrEqual(6);
     expect(screen.getAllByTestId('progress-ring', { includeHiddenElements: true }).length).toBeGreaterThanOrEqual(3);
     expect(fabricStyleProblems(screen.container)).toEqual([]);
+  });
+
+  it('"Testar lembrete em 10 s": one reminder in 10 s, outside the app\'s ids (the sync never cancels it); denied says so', async () => {
+    const notifications = notificationsMock();
+    notifications.reset('undetermined', 'granted');
+    await renderCatalog();
+    await fireEvent.press(screen.getByRole('button', { name: devMessages.testReminder.button }));
+    expect(await screen.findByText(devMessages.testReminder.scheduled)).toBeOnTheScreen();
+    expect(notifications.scheduled()).toEqual([
+      expect.objectContaining({
+        identifier: 'dev-test-reminder',
+        content: expect.objectContaining({ title: devMessages.testReminder.title }),
+        trigger: expect.objectContaining({ type: 'timeInterval', seconds: 10 }),
+      }),
+    ]);
+
+    notifications.reset('denied');
+    await fireEvent.press(screen.getByRole('button', { name: devMessages.testReminder.button }));
+    expect(await screen.findByText(devMessages.testReminder.denied)).toBeOnTheScreen();
+    expect(notifications.scheduled()).toEqual([]);
   });
 });

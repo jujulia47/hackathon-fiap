@@ -6,6 +6,7 @@ import {
   greetingFor,
   groupByPeriod,
   pickNowOccurrence,
+  planReminders,
   type ChildDayEntry,
   type ChildMode,
   type ChoiceDay,
@@ -27,6 +28,7 @@ import { ChoiceCard, ChosenNote, OrderCard } from '@/features/child/components/c
 import { DayOccurrence, NowCard } from '@/features/child/components/day-occurrence';
 import { MyDayBanner } from '@/features/child/components/my-day-banner';
 import { useChildDayRealtime } from '@/features/child/hooks/use-child-day-realtime';
+import { RemindersIntro } from '@/features/reminders/components/reminders-intro';
 import { useMinuteClock } from '@/hooks/use-minute-clock';
 import { formatHour, hourAndMinute, localDateIn } from '@/lib/time/family-time';
 import { useGetChildChoiceDaysQuery, useGetChildDayQuery, useGetStartStateQuery } from '@/lib/store';
@@ -256,6 +258,8 @@ export function MyDay({ childId, name, timeZone, mode }: MyDayProps) {
   // The "Agora" one is not repeated in the list.
   const rest = entries.filter((entry) => entry.id !== nowEntry?.id);
   const orders = orderGroups(entries);
+  // The reminders' permission is asked the first time something of today has a time still ahead.
+  const hasTimedTask = planReminders({ occurrences: all, choiceDays, now, timeZone }).some((reminder) => reminder.kind !== 'paused');
 
   const choice: ChoiceContext = {
     mode,
@@ -340,6 +344,7 @@ export function MyDay({ childId, name, timeZone, mode }: MyDayProps) {
         {/* Decoration: out in low stimulus and in the simple mode (preferencias.md); the tone stays. */}
         {theme.lowStimulus || theme.simpleMode ? null : <MyDayBanner period={period} mode={mode} />}
         {content()}
+        <RemindersIntro hasTimedTask={hasTimedTask} />
         <DevTools />
       </ScrollView>
     </SafeAreaView>

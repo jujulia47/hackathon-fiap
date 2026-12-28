@@ -1,4 +1,5 @@
 import { useKeepAwake } from 'expo-keep-awake';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { VisualTimer } from '@/components/ui/visual-timer';
 import type { SuggestedTimer } from '@/features/task/hooks/use-suggested-timer';
+import { endFocus, startFocus } from '@/lib/reminders/focus-state';
+import { clock } from '@/lib/time/clock';
 import { messages } from '@/messages/pt-BR';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -25,10 +28,15 @@ type FocusModeProps = {
  * Focus mode (decisoes-de-produto: Experiência): the whole screen for the title, the step of now, the
  * clock and "Parar", which only pauses. The screen stays on while it is open, and nothing else of the
  * app shows here (its notices wait for the task screen). "Parar" comes first, so a screen reader
- * reaches it before anything else.
+ * reaches it before anything else. While it is open the app's reminders do not show (B4-6); the ones
+ * that fell inside it come once more right after, if the task is still to do.
  */
 export function FocusMode({ title, currentStep, hasSteps, timer, stopping, onStop }: FocusModeProps) {
   useKeepAwake();
+  useEffect(() => {
+    startFocus(clock.now());
+    return () => endFocus(clock.now());
+  }, []);
   const theme = useTheme();
   return (
     <SafeAreaView testID="focus-mode" style={[styles.screen, { backgroundColor: theme.colors[theme.ambient.page] }]}>

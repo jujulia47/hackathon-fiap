@@ -38,6 +38,7 @@ import { TextLink } from '@/components/ui/text-link';
 import { TextField } from '@/components/ui/text-field';
 import { Toggle } from '@/components/ui/toggle';
 import { devHour, setDevHour } from '@/dev/dev-clock';
+import { askPermission, scheduleTestReminder } from '@/lib/reminders/notifications';
 import { devMessages } from '@/messages/dev.pt-BR';
 import { messages } from '@/messages/pt-BR';
 import { AppThemeProvider } from '@/theme/app-theme-provider';
@@ -125,6 +126,37 @@ function ClockChoice() {
       <Text variant="caption" color="ink-muted">
         {text.clockHint}
       </Text>
+    </>
+  );
+}
+
+const TEST_REMINDER_SECONDS = 10;
+
+/**
+ * "Testar lembrete em 10 s": one reminder through the app's channel, to check on the phone that the
+ * notifications show (with the app closed too). Asks the permission when it was never asked.
+ */
+function TestReminder() {
+  const [result, setResult] = useState<string | null>(null);
+  const copy = text.testReminder;
+  const test = async () => {
+    if ((await askPermission()) !== 'granted') {
+      setResult(copy.denied);
+      return;
+    }
+    await scheduleTestReminder(TEST_REMINDER_SECONDS, copy.title, copy.body);
+    setResult(copy.scheduled);
+  };
+  return (
+    <>
+      <Button variant="secondary" icon="bell" onPress={() => void test()}>
+        {copy.button}
+      </Button>
+      {result ? (
+        <Text variant="caption" color="ink-muted" accessibilityLiveRegion="polite">
+          {result}
+        </Text>
+      ) : null}
     </>
   );
 }
@@ -256,6 +288,10 @@ function Catalog({ saved, onChange }: { saved: SavedPreferences; onChange: (save
             onValueChange={(reducedMotion) => onChange({ ...saved, reducedMotion: reducedMotion || null })}
           />
         </Card>
+
+        <Section title={text.testReminder.section}>
+          <TestReminder />
+        </Section>
 
         <ColoredLayer />
 

@@ -46,6 +46,12 @@
       ],
       "expo-secure-store",
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png"
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "O app usa a câmera só para ler o QR code de conexão que aparece na tela de quem cuida de você.",

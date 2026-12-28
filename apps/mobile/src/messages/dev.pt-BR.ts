@@ -2,6 +2,15 @@
 // production bundle, which never loads those screens, does not carry them.
 export const devMessages = {
   catalogLink: 'Catálogo de componentes',
+  // A reminder in 10 seconds, to check the notifications on the phone (B4-6).
+  testReminder: {
+    section: 'Lembretes',
+    button: 'Testar lembrete em 10 s',
+    title: 'Agora: Lembrete de teste',
+    body: 'Se você está lendo isto, os lembretes funcionam.',
+    scheduled: 'Lembrete marcado para daqui a 10 s. Pode sair do app ou bloquear a tela.',
+    denied: 'Os avisos estão desligados neste celular. Ligue nas configurações e tente de novo.',
+  },
   // The child's area, in development: forget the pairing to test it again.
   signOut: 'Sair (teste)',
   catalogTitle: 'Componentes',

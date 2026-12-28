@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ConfigErrorScreen } from '@/features/entry/components/config-error-screen';
 import { useSessionAutoRefresh } from '@/lib/auth/use-session-auto-refresh';
 import { hasSupabaseSettings } from '@/lib/env';
+import { setUpReminders } from '@/lib/reminders/notifications';
 import { getSupabaseRepositories } from '@/lib/repositories/supabase-repositories';
 import { AppProviders } from '@/lib/store';
 import { FONT_ASSETS } from '@/theme/fonts';
@@ -19,6 +20,9 @@ import { useTheme } from '@/theme/theme-provider';
 SplashScreen.preventAutoHideAsync().catch(() => {
   // Already hidden (fast refresh): nothing to keep.
 });
+
+// The reminders' Android channel and how they show with the app open (focus mode hides them).
+setUpReminders();
 
 function ThemedStack() {
   const theme = useTheme();

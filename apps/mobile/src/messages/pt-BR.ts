@@ -161,6 +161,41 @@ export const messages = {
     },
     noTimeLeft: 'Hoje não tem mais horário para escolher. Dá para fazer agora.',
   },
+  // Reminders (B4-6, ADR-010): local notifications. They show only the first name and the task's
+  // title, never more about the child. No pressure.
+  reminders: {
+    due: {
+      title: (task: string) => `Agora: ${task}`,
+      body: (name: string) => `Oi, ${name}! Quando quiser, é só tocar para abrir.`,
+    },
+    paused: {
+      title: (task: string) => `${task} está pausada`,
+      body: () => 'Quer retomar ou adiar?',
+    },
+    choice: {
+      title: (group: string) => `Você escolhe: ${group}`,
+      body: () => 'Escolha a que quiser fazer hoje.',
+    },
+    own: {
+      title: (title: string) => title,
+      body: () => 'Seu lembrete.',
+    },
+    channel: 'Lembretes das tarefas',
+    channelDescription: 'Um aviso na hora de cada tarefa do dia.',
+    intro: {
+      title: 'Posso te avisar na hora das tarefas?',
+      body: 'Um aviso no celular na hora de cada tarefa, mesmo sem internet. Ele mostra só o seu primeiro nome e o nome da tarefa.',
+      allow: 'Ativar avisos',
+      later: 'Agora não',
+    },
+    activating: 'Ativando…',
+    off: {
+      denied: 'Os avisos das tarefas estão desligados. Dá para ligar nas configurações do celular.',
+      openSettings: 'Abrir configurações',
+      notAsked: 'Quer um aviso na hora de cada tarefa?',
+      allow: 'Ativar avisos',
+    },
+  },
   // The guided task (/task/[id]): steps, suggested time, help, focus mode and the read-only states.
   task: {
     back: 'Voltar para o Meu dia',

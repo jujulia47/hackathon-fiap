@@ -3,6 +3,7 @@ import { Redirect, Stack } from 'expo-router';
 import { LoadingState } from '@/components/ui/loading-state';
 import { EntryScreen } from '@/features/entry/components/screen';
 import { useTouchDevice } from '@/features/child/hooks/use-touch-device';
+import { ReminderSync } from '@/features/reminders/components/reminder-sync';
 import { useGetStartStateQuery } from '@/lib/store';
 import { messages } from '@/messages/pt-BR';
 import { useTheme } from '@/theme/theme-provider';
@@ -24,13 +25,19 @@ export function ChildArea() {
       </EntryScreen>
     );
   }
+  const { profile, family } = start.data.context;
+  // The reminders show the first name only (never the full name).
+  const firstName = profile.displayName.split(' ')[0] ?? profile.displayName;
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors['surface-page'] },
-        animation: theme.reducedMotion ? 'none' : 'default',
-      }}
-    />
+    <>
+      <ReminderSync childId={profile.id} firstName={firstName} timeZone={family.timezone} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colors['surface-page'] },
+          animation: theme.reducedMotion ? 'none' : 'default',
+        }}
+      />
+    </>
   );
 }
