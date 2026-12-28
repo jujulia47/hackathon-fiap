@@ -6,6 +6,7 @@ import type {
   OccurrenceActionsRepository,
   OccurrenceLiveRepository,
   OccurrenceRepository,
+  PostponeRepository,
   RepositoryResult,
   TaskRepository,
 } from '@hackathon/core';
@@ -28,10 +29,10 @@ export interface Repositories {
   devices: DeviceRepository;
   tasks: TaskRepository;
   /**
-   * The day's occurrences, the child's actions on one, the choice groups' days (choose, order) and
+   * The day's occurrences, the child's actions on one, the choice groups' days (choose, order), postponing (B4-5) and
    * their changes in real time (ADR-009).
    */
-  occurrences: OccurrenceRepository & ChildDayRepository & OccurrenceActionsRepository & OccurrenceLiveRepository & ChoiceDayRepository;
+  occurrences: OccurrenceRepository & ChildDayRepository & OccurrenceActionsRepository & OccurrenceLiveRepository & ChoiceDayRepository & PostponeRepository;
   session: PhoneSession;
 }
 

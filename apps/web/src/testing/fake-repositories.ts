@@ -42,6 +42,7 @@ import {
   type TaskDetail,
   type TaskFilter,
   type TaskListItem,
+  type PostponeOccurrenceInput,
 } from '@hackathon/core';
 import type { Repositories } from '@/lib/repositories/browser';
 
@@ -235,6 +236,7 @@ export function fakeNotice(overrides: Partial<SystemNoticeEntry> = {}): SystemNo
     childId: FAKE_CHILD.id,
     task: { id: 'task-1', title: 'Arrumar a mochila' },
     read: false,
+    scheduledAt: null,
     ...overrides,
   };
 }
@@ -558,6 +560,20 @@ export function fakeRepositories({
       });
     },
   };
+  // A guardian's postpone (B4-5): todo or paused, the new time; no limit.
+  const postpones = {
+    postponeOccurrence: (input: PostponeOccurrenceInput): RepositoryResult<Occurrence> => {
+      onCall?.('postponeOccurrence', input);
+      return answer(mutations, () => {
+        const found = occurrenceItems.find((item) => item.id === input.occurrenceId);
+        const moved = { ...found, id: input.occurrenceId, status: 'todo' as const, scheduledAt: input.newTime, postponeCount: (found?.postponeCount ?? 0) + 1 };
+        occurrenceItems = occurrenceItems.map((item) => (item.id === input.occurrenceId ? ({ ...item, ...moved } as OccurrenceListItem) : item));
+        const occurrence: Record<string, unknown> = { ...moved };
+        delete occurrence.task;
+        return occurrence as unknown as Occurrence;
+      });
+    },
+  };
   const phones = new Map(Object.entries(initialDevices));
   const openCodes = new Map<string, { expiresAt: string; reads: number }>();
   const devices = {
@@ -651,5 +667,5 @@ export function fakeRepositories({
         helpList = helpList.filter((help) => help.id !== helpRequestId);
       }),
   };
-  return { family, invites, tasks, occurrences, corrections, choiceGroups, choiceDays, confirmations, devices, alerts, live } as unknown as Repositories;
+  return { family, invites, tasks, occurrences, corrections, postpones, choiceGroups, choiceDays, confirmations, devices, alerts, live } as unknown as Repositories;
 }

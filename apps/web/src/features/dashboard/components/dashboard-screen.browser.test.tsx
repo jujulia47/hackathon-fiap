@@ -241,6 +241,38 @@ describe('DashboardScreen: correcting an approval (B4-3)', () => {
   });
 });
 
+describe('DashboardScreen: "Mudar horário de hoje" (B4-5)', () => {
+  // Now is 23/12 12:00 in São Paulo (15:00Z).
+  const backpack = { title: 'Arrumar a mochila', icon: 'backpack', category: 'school', stepCount: 0 } as const;
+  const todayTodo = fakeOccurrence({ id: 'today-todo', day: '2026-12-23', scheduledAt: '2026-12-23T11:00:00Z', task: backpack });
+  const todayDone = fakeOccurrence({ id: 'today-done', day: '2026-12-23', status: 'done', task: { ...backpack, title: 'Ler 10 minutos' } });
+  const yesterday = fakeOccurrence({ id: 'yesterday', day: '2026-12-22', status: 'paused', task: { ...backpack, title: 'Regar a planta' } });
+  const moveButton = (title: string) =>
+    screen.queryByRole('button', { name: new RegExp(`^${messages.reschedule.action}\\s?${title}$`) });
+
+  it("only on today's entries to do or paused; the guardian picks a suggestion and the entry shows the tag", async () => {
+    const calls: unknown[] = [];
+    renderScreen({ occurrences: [todayTodo, todayDone, yesterday], onCall: (method, input) => calls.push({ method, input }) });
+    const move = await vi.waitFor(() => moveButton('Arrumar a mochila') ?? Promise.reject(new Error('no button')));
+    expect(moveButton('Ler 10 minutos')).toBeNull();
+    expect(moveButton('Regar a planta')).toBeNull();
+
+    await userEvent.click(move);
+    const dialog = await screen.findByRole('dialog', { name: messages.reschedule.title });
+    expect(dialog).toHaveAccessibleDescription(messages.reschedule.description('Arrumar a mochila', 'Luísa', '08:00'));
+    // At noon: after dinner, never after lunch.
+    expect(within(dialog).getByRole('radio', { name: messages.reschedule.option(messages.reschedule.suggestions.after_dinner, '20:30') })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('radio', { name: new RegExp(messages.reschedule.suggestions.after_lunch) })).toBeNull();
+    await userEvent.click(within(dialog).getByText(messages.reschedule.option(messages.reschedule.suggestions.in_60, '13:00')));
+    await userEvent.click(within(dialog).getByRole('button', { name: messages.reschedule.submit }));
+
+    await screen.findByText(messages.reschedule.done('Arrumar a mochila', 'Luísa', '13:00'));
+    expect(calls).toContainEqual({ method: 'postponeOccurrence', input: { occurrenceId: 'today-todo', newTime: '2026-12-23T16:00:00.000Z' } });
+    await screen.findByText(messages.reschedule.postponedTo('13:00'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
 describe('DashboardScreen: choice groups (B4-4)', () => {
   const group = fakeChoiceGroup({ title: 'Sábado em casa' });
   const option = (id: string, title: string, position: number, changes: Partial<OccurrenceListItem> = {}) =>

@@ -17,12 +17,16 @@ import {
   type OccurrenceListItem,
   type OccurrenceRange,
   type OccurrenceStatus,
+  type PostponeOccurrenceInput,
   type RepositoryError,
   type RequestHelpInput,
   type SetOrderInput,
 } from '@hackathon/core';
 
 import type { Repositories } from '@/lib/repositories/repositories';
+
+/** Midnight of 22/12 in São Paulo: the end of the fake day (the tests' frozen clock is on 22/12). */
+const END_OF_FAKE_DAY = '2026-12-23T03:00:00Z';
 
 export const FAKE_CHILD_CONTEXT: MyContext = {
   profile: { id: 'child-1', kind: 'child', displayName: 'Luísa Souza', avatarColor: 'gold' },
@@ -189,7 +193,7 @@ const answer = <T,>(value: T | RepositoryError) => Promise.resolve(isError(value
  * The child's actions on occurrences, in memory, with the transitions of the database (ADR-004): a
  * wrong one answers invalid_transition. update() and attendHelp() are what a guardian does elsewhere.
  */
-function fakeOccurrenceActions(initial: OccurrenceDetail[]) {
+function fakeOccurrenceActions(initial: OccurrenceDetail[], mode: 'child' | 'teen', dayRows: () => OccurrenceListItem[]) {
   const details = new Map(initial.map((detail) => [detail.id, JSON.parse(JSON.stringify(detail)) as OccurrenceDetail]));
   let helpCount = 0;
 
@@ -220,6 +224,35 @@ function fakeOccurrenceActions(initial: OccurrenceDetail[]) {
       move(id, ['in_progress'], (d) => (d.status = d.needsConfirmation ? 'awaiting_confirmation' : 'done')),
     ),
     adjustOccurrence: jest.fn((id: string) => move(id, ['in_review'], (d) => (d.status = 'in_progress'))),
+    /**
+     * postpone_occurrence: todo or paused, today after now (the frozen clock), within the child's
+     * limit by mode; the same time again right after is the same postpone (a double tap). Changes
+     * the open task and the day's row alike.
+     */
+    postponeOccurrence: jest.fn(({ occurrenceId, newTime }: PostponeOccurrenceInput) => {
+      const row = dayRows().find((item) => item.id === occurrenceId);
+      const target = details.get(occurrenceId) ?? row;
+      if (!target) return answer<Occurrence>(ruleError('not_found'));
+      if (target.status === 'todo' && target.postponeCount > 0 && target.scheduledAt === newTime) {
+        const { task: _task, ...same } = copy(target) as OccurrenceListItem;
+        return answer<Occurrence>(same as Occurrence);
+      }
+      if (!['todo', 'paused'].includes(target.status)) return answer<Occurrence>(ruleError('invalid_transition'));
+      if (target.childPostponeCount >= (mode === 'teen' ? 2 : 1)) return answer<Occurrence>(ruleError('postpone_limit_reached'));
+      if (Date.parse(newTime) <= Date.now() || Date.parse(newTime) >= Date.parse(END_OF_FAKE_DAY)) return answer<Occurrence>(ruleError('postpone_time_invalid'));
+      for (const item of [details.get(occurrenceId), row]) {
+        if (!item) continue;
+        Object.assign(item, {
+          status: 'todo',
+          scheduledAt: newTime,
+          postponeCount: item.postponeCount + 1,
+          childPostponeCount: item.childPostponeCount + 1,
+          version: item.version + 1,
+        });
+      }
+      const { task: _task, helpRequests: _help, ...occurrence } = copy(target) as OccurrenceDetail;
+      return answer<Occurrence>(occurrence);
+    }),
     markStep: jest.fn(({ occurrenceId, position, done }: MarkStepInput) =>
       move(occurrenceId, ['in_progress', 'paused'], (d) => {
         const others = d.completedStepPositions.filter((p) => p !== position);
@@ -307,7 +340,8 @@ export function fakeRepositories({
   const channel = fakeChildDayChannel();
   // The open task's channel: the same in-memory channel, by occurrence instead of by child.
   const occurrenceChannel = fakeChildDayChannel();
-  const { update, attendHelp, current, ...actions } = fakeOccurrenceActions(details);
+  const mode = !isError(context) && context?.mode === 'teen' ? 'teen' : 'child';
+  const { update, attendHelp, current, ...actions } = fakeOccurrenceActions(details, mode, () => (isError(dayRows) ? [] : dayRows));
   const occurrences = {
     listOccurrences: jest.fn((_range: OccurrenceRange) =>
       answer<OccurrenceListItem[]>(isError(dayRows) ? dayRows : (JSON.parse(JSON.stringify(dayRows)) as OccurrenceListItem[])),

@@ -13,6 +13,7 @@ import {
   type Occurrence,
   type OccurrenceDetail,
   type OccurrenceListItem,
+  type PostponeOccurrenceInput,
   type RepositoryError,
   type RepositoryResult,
   type RequestHelpInput,
@@ -184,6 +185,19 @@ export const api = createApi({
       invalidatesTags: ['Occurrences'],
     }),
 
+    /**
+     * "Adiar" (B4-5): a new time today. The occurrence the database returns goes into the open task
+     * at once; the day is read again (the list and the "Agora" follow the new time).
+     */
+    postponeOccurrence: build.mutation<Occurrence, PostponeOccurrenceInput>({
+      queryFn: (input, queryApi) => call(queryApi, ({ occurrences }) => occurrences.postponeOccurrence(input)),
+      async onQueryStarted({ occurrenceId }, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled.catch(() => ({ data: null }));
+        if (data) dispatch(api.util.updateQueryData('getOccurrence', occurrenceId, (draft) => ({ ...draft, ...data })));
+      },
+      invalidatesTags: ['Occurrences'],
+    }),
+
     markStep: build.mutation<Occurrence, MarkStepInput>({
       queryFn: (input, queryApi) => call(queryApi, ({ occurrences }) => occurrences.markStep(input)),
       async onQueryStarted({ occurrenceId }, { dispatch, queryFulfilled }) {
@@ -231,6 +245,7 @@ export const {
   useSetOrderMutation,
   useGetOccurrenceQuery,
   useOccurrenceActionMutation,
+  usePostponeOccurrenceMutation,
   useMarkStepMutation,
   useRequestHelpMutation,
   usePairDeviceMutation,

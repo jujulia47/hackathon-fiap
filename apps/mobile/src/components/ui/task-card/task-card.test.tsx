@@ -52,6 +52,14 @@ describe('TaskCard', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('postponed: the dashed tag "Adiada para 19h" takes the time\'s place, and is read in its place', async () => {
+    await renderCard('todo', { postponedTo: 'Adiada para 19h' });
+    const details = screen.getByTestId('task-card-details', { includeHiddenElements: true });
+    expect(within(details).getByText('Adiada para 19h', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(details).queryByText('16h30', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByRole('button').props.accessibilityLabel).toContain('Arrumar a mochila. Adiada para 19h.');
+  });
+
   it('framed: surface-card (white) with the period\'s line', async () => {
     await renderCard('todo');
     expect(styleOf(screen.getByRole('button'))).toMatchObject({

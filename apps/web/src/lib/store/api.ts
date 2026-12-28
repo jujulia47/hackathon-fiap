@@ -34,6 +34,7 @@ import {
   type Occurrence,
   type OccurrenceListItem,
   type OccurrenceRange,
+  type PostponeOccurrenceInput,
   type PairingStatus,
   type RepositoryError,
   type RepositoryResult,
@@ -305,6 +306,13 @@ export const api = createApi({
       invalidatesTags: ['Occurrences', 'Confirmations', 'Alerts'],
     }),
 
+    // "Mudar horário de hoje" (B4-5): today's new time, no limit for a guardian. The child's phone
+    // hears it on its day's channel; the other guardians in "O que mudou".
+    postponeOccurrence: build.mutation<Occurrence, PostponeOccurrenceInput>({
+      queryFn: (input, queryApi) => call(queryApi, (r) => r.postpones.postponeOccurrence(input)),
+      invalidatesTags: ['Occurrences', 'Confirmations'],
+    }),
+
     // The alerts center (B4-2) ------------------------------------------------------------
     listOpenHelpRequests: build.query<OpenHelpRequest[], void>({
       queryFn: (_arg, queryApi) => call(queryApi, (r) => r.alerts.listOpenHelpRequests()),
@@ -367,4 +375,5 @@ export const {
   useAttendHelpRequestMutation,
   useGetCorrectionPreviewQuery,
   useCorrectApprovalMutation,
+  usePostponeOccurrenceMutation,
 } = api;

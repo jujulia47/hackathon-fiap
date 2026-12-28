@@ -1,6 +1,6 @@
 import { ruleError, type FamilyMember } from '@hackathon/core';
 import { render, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { messages } from '@/messages/pt-BR';
 import { pushedUrls, resetFakeNavigation } from '@/testing/fake-navigation';
@@ -9,6 +9,7 @@ import {
   FAKE_CHILD,
   FAKE_CONTEXT,
   FAKE_SECOND_CHILD,
+  fakeOccurrence,
   fakeTask,
   type FakeOptions,
 } from '@/testing/fake-repositories';
@@ -164,5 +165,36 @@ describe('TasksScreen', () => {
     expect(luisa).toHaveTextContent(text.canceled);
     expect(within(luisa).queryByRole('button')).toBeNull();
     expect(within(luisa).queryByRole('link')).toBeNull();
+  });
+});
+
+describe('TasksScreen: "Mudar horário de hoje" (B4-5)', () => {
+  beforeEach(() => {
+    // Wednesday 23/12/2026, 12:00 in São Paulo.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-23T15:00:00Z'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("a task with today's occurrence to do: the button opens the dialog, with no limit; the card shows the new time", async () => {
+    const calls: unknown[] = [];
+    const today = fakeOccurrence({ id: 'bia-today', taskId: BIA_TASK.id, day: '2026-12-23', scheduledAt: '2026-12-23T11:00:00Z', childPostponeCount: 1 });
+    renderScreen({ occurrences: [today], onCall: (method, input) => calls.push({ method, input }) });
+    const bia = await card(BIA_TASK.title);
+    const move = await within(bia).findByRole('button', { name: messages.reschedule.actionFor(BIA_TASK.title) });
+    // Caio's task has no occurrence today: no button.
+    expect(within(await card('Regar as plantas')).queryByRole('button', { name: messages.reschedule.actionFor('Regar as plantas') })).toBeNull();
+
+    await userEvent.click(move);
+    const dialog = await screen.findByRole('dialog', { name: messages.reschedule.title });
+    await userEvent.click(within(dialog).getByText(messages.reschedule.other));
+    await userEvent.fill(within(dialog).getByLabelText(messages.reschedule.otherLabel), '18:00');
+    await userEvent.click(within(dialog).getByRole('button', { name: messages.reschedule.submit }));
+
+    await screen.findByText(messages.reschedule.done(BIA_TASK.title, 'Luísa', '18:00'));
+    expect(calls).toContainEqual({ method: 'postponeOccurrence', input: { occurrenceId: 'bia-today', newTime: '2026-12-23T21:00:00.000Z' } });
+    await waitFor(() => expect(within(bia).getByText(messages.reschedule.postponedTo('18:00'))).toBeVisible());
   });
 });

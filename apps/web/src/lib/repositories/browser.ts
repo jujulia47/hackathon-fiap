@@ -6,6 +6,7 @@ import type {
   ChoiceGroupRepository,
   ConfirmationRepository,
   CorrectionRepository,
+  PostponeRepository,
   DeviceRepository,
   FamilyLiveRepository,
   FamilyRepository,
@@ -35,6 +36,8 @@ export interface Repositories {
   confirmations: ConfirmationRepository;
   /** Correcting an approval (B4-3): the same Supabase repository as the occurrences. */
   corrections: CorrectionRepository;
+  /** "Mudar horário de hoje" (B4-5): the same Supabase repository as the occurrences. */
+  postpones: PostponeRepository;
   devices: DeviceRepository;
   /** Choice groups (B4-4): the guardians' side, and the group days the week shows. */
   choiceGroups: ChoiceGroupRepository;
@@ -58,6 +61,7 @@ export function getBrowserRepositories(): Repositories {
       occurrences,
       confirmations: occurrences,
       corrections: occurrences,
+      postpones: occurrences,
       choiceGroups: new SupabaseChoiceGroupRepository(client),
       choiceDays: occurrences,
       devices: new SupabaseDeviceRepository(client),

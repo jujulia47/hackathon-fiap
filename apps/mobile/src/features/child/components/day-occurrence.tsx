@@ -7,8 +7,9 @@ import { taskIconName } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { CategorySquare } from '@/components/ui/category-square';
 import { CrystalChip } from '@/components/ui/crystal-chip';
-import { TaskCard } from '@/components/ui/task-card';
+import { Tag, TaskCard } from '@/components/ui/task-card';
 import { Text } from '@/components/ui/text';
+import { PostponeAction } from '@/features/postpone/components/postpone-action';
 import { formatHour } from '@/lib/time/family-time';
 import { useOccurrenceActionMutation } from '@/lib/store';
 import { messages } from '@/messages/pt-BR';
@@ -16,10 +17,9 @@ import { useTheme } from '@/theme/theme-provider';
 
 const text = messages.myDay;
 
-/** The time of a card: "16h30", or "adiada para 19h" once it was postponed (it counts, decisoes-de-produto). */
-function cardTime(occurrence: OccurrenceListItem, timeZone: string): string {
-  const hour = formatHour(new Date(occurrence.scheduledAt), timeZone);
-  return occurrence.postponeCount > 0 ? text.postponedTo(hour) : hour;
+/** The tag of a postponed card: "Adiada para 19h" (decisoes-de-produto: a tag, not a status). */
+function postponedTag(occurrence: OccurrenceListItem, timeZone: string): string | undefined {
+  return occurrence.postponeCount > 0 ? text.postponedTag(formatHour(new Date(occurrence.scheduledAt), timeZone)) : undefined;
 }
 
 function useOpenTask(id: string) {
@@ -43,7 +43,8 @@ export function DayOccurrence({ occurrence, timeZone }: DayOccurrenceProps) {
       category={task.category}
       icon={taskIconName(task)}
       title={task.title}
-      time={cardTime(occurrence, timeZone)}
+      time={formatHour(new Date(occurrence.scheduledAt), timeZone)}
+      postponedTo={postponedTag(occurrence, timeZone)}
       status={occurrence.status}
       crystals={occurrence.crystals}
       needsConfirmation={occurrence.needsConfirmation}
@@ -128,7 +129,7 @@ export function NowCard({ occurrence, timeZone, now, mode, choice }: NowCardProp
     [
       messages.categories[task.category],
       task.stepCount > 0 ? text.steps(task.stepCount) : null,
-      occurrence.postponeCount > 0 ? text.postponedTo(hour) : text.at(hour),
+      occurrence.postponeCount > 0 ? null : text.at(hour),
     ].filter((part): part is string => part !== null),
   );
   const pending = occurrence.status === 'awaiting_confirmation';
@@ -165,6 +166,7 @@ export function NowCard({ occurrence, timeZone, now, mode, choice }: NowCardProp
             <Text variant="body" color="ink-muted">
               {details}
             </Text>
+            {occurrence.postponeCount > 0 ? <Tag>{text.postponedTag(hour)}</Tag> : null}
           </View>
         </View>
         <View style={{ gap: theme.spacing['space-1'] }}>
@@ -177,6 +179,7 @@ export function NowCard({ occurrence, timeZone, now, mode, choice }: NowCardProp
           ) : null}
         </View>
         <NowAction occurrence={occurrence} />
+        <PostponeAction occurrence={occurrence} mode={mode} timeZone={timeZone} />
         {choice?.canChange ? (
           <Button variant="secondary" block onPress={choice.onChange} accessibilityHint={messages.myDay.choice.changeHint}>
             {messages.myDay.choice.change}

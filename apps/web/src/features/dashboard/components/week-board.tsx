@@ -6,6 +6,7 @@ import {
   correctionMinutesLeft,
   countableOccurrences,
   firstName,
+  POSTPONABLE_STATUSES,
   weekDays,
   weekSummary,
   WEEK_SUMMARY_GROUPS,
@@ -35,6 +36,7 @@ import { LoadingState } from '@/components/ui/loading-state';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { useToast } from '@/components/ui/toast';
 import { CorrectionDialog } from '@/features/correction/components/correction-dialog';
+import { RescheduleDialog } from '@/features/reschedule/components/reschedule-dialog';
 import { correctionResultText } from '@/features/correction/lib/correction-labels';
 import { useNow } from '@/hooks/use-now';
 import type { FamilyWeek } from '@/features/dashboard/lib/family-week';
@@ -54,6 +56,7 @@ import { messages } from '@/messages/pt-BR';
 
 const text = messages.dashboard;
 const correctionText = messages.correction;
+const rescheduleText = messages.reschedule;
 
 /** The id of an entry of the week, so the focus can come back to it after a correction. */
 const entryId = (occurrenceId: string) => `week-entry-${occurrenceId}`;
@@ -121,6 +124,8 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
   const now = useNow();
   const toast = useToast();
   const [correcting, setCorrecting] = useState<OccurrenceListItem | null>(null);
+  // "Mudar horário de hoje" (B4-5).
+  const [rescheduling, setRescheduling] = useState<OccurrenceListItem | null>(null);
   // After a correction the button goes (the entry is in review): the focus goes to the entry.
   const focusEntry = useRef<string | null>(null);
   const correctionFinalFocus = () => {
@@ -160,6 +165,8 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
                 childName={onlyChild ? null : (childId) => names.get(childId) ?? ''}
                 now={now}
                 onCorrect={setCorrecting}
+                today={today}
+                onReschedule={setRescheduling}
                 items={groupDayEntries(day.entries, { date: day.date, groups: groupList, tasks: plan, choiceDays: dayList })}
               />
             </li>
@@ -205,6 +212,19 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
             message: correctionResultText(result, occurrence.task.title, childNameOf(occurrence.childId), timeZone),
           });
           setCorrecting(null);
+        }}
+      />
+      <RescheduleDialog
+        occurrence={rescheduling}
+        childName={rescheduling ? childNameOf(rescheduling.childId) : ''}
+        timeZone={timeZone}
+        onClose={() => setRescheduling(null)}
+        onDone={(occurrence, newTime) => {
+          toast.show({
+            variant: 'success',
+            message: rescheduleText.done(occurrence.task.title, childNameOf(occurrence.childId), timeIn(newTime, timeZone)),
+          });
+          setRescheduling(null);
         }}
       />
     </div>
@@ -272,11 +292,14 @@ interface DayCardProps {
   /** Now, for the correction window; null on the server (no "Corrigir" yet). */
   now: Date | null;
   onCorrect: (occurrence: OccurrenceListItem) => void;
+  /** Today in the family's time zone: "Mudar horário de hoje" shows on today's entries only. */
+  today: LocalDate;
+  onReschedule: (occurrence: OccurrenceListItem) => void;
   /** The day's entries with the choice groups as one item each. */
   items: BoardItem[];
 }
 
-function DayCard({ day, timeZone, childName, now, onCorrect, items }: DayCardProps) {
+function DayCard({ day, items, ...row }: DayCardProps) {
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={cx('flex flex-1 flex-col gap-3', cardSurface)}>
@@ -299,9 +322,9 @@ function DayCard({ day, timeZone, childName, now, onCorrect, items }: DayCardPro
         <ul className="flex flex-col">
           {items.map((item) =>
             item.kind === 'entry' ? (
-              <EntryRow key={item.key} entry={item.entry} timeZone={timeZone} childName={childName} now={now} onCorrect={onCorrect} />
+              <EntryRow key={item.key} entry={item.entry} {...row} />
             ) : (
-              <GroupRow key={item.key} item={item} timeZone={timeZone} childName={childName} now={now} onCorrect={onCorrect} />
+              <GroupRow key={item.key} item={item} {...row} />
             ),
           )}
         </ul>
@@ -337,20 +360,32 @@ function GroupRow({ item, ...row }: { item: Extract<BoardItem, { kind: 'group' }
       </div>
       <ul className="flex flex-col border-l-thick border-line pl-3">
         {item.entries.map((entry) => (
-          <EntryRow key={weekEntryKey(entry)} entry={entry} {...row} />
+          <EntryRow key={weekEntryKey(entry)} entry={entry} {...row} inGroup />
         ))}
       </ul>
     </li>
   );
 }
 
-function EntryRow({ entry, timeZone, childName, now, onCorrect }: { entry: WeekEntry<OccurrenceListItem> } & RowProps) {
+function EntryRow({
+  entry,
+  timeZone,
+  childName,
+  now,
+  onCorrect,
+  today,
+  onReschedule,
+  inGroup = false,
+}: { entry: WeekEntry<OccurrenceListItem>; inGroup?: boolean } & RowProps) {
   const recorded = entry.kind === 'recorded' ? entry.occurrence : null;
   // Done and still inside the correction window (from the approval, or the completion).
   const minutesLeft = recorded && now ? correctionMinutesLeft(recorded, now) : null;
   const item = entry.kind === 'recorded' ? entry.occurrence : entry.planned;
   // Recorded: the time it was scheduled for, in the family's timezone. Planned: the task's time.
   const time = entry.kind === 'recorded' ? timeIn(entry.occurrence.scheduledAt, timeZone) : entry.planned.timeOfDay;
+  // Today's, to do or paused: the guardians move it to another time of today (B4-5), no limit. A
+  // task of a choice group follows the group's time (edited in the group), so it has no button.
+  const movable = !inGroup && recorded && recorded.day === today && (POSTPONABLE_STATUSES as readonly string[]).includes(recorded.status);
   return (
     <li
       id={recorded ? entryId(recorded.id) : undefined}
@@ -364,7 +399,14 @@ function EntryRow({ entry, timeZone, childName, now, onCorrect }: { entry: WeekE
         </p>
         {childName ? <p className="text-caption text-ink-muted">{childName(item.childId)}</p> : null}
         {recorded ? (
-          <StatusBadge status={recorded.status} />
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={recorded.status} />
+            {recorded.postponeCount > 0 ? (
+              <Badge variant="neutral" icon="postpone">
+                {rescheduleText.postponedTo(time)}
+              </Badge>
+            ) : null}
+          </div>
         ) : (
           <Badge variant="neutral" icon="clock">
             {text.planned}
@@ -378,6 +420,12 @@ function EntryRow({ entry, timeZone, childName, now, onCorrect }: { entry: WeekE
             </Button>
             <span className="text-caption text-ink-muted">{correctionText.timeLeft(minutesLeft)}</span>
           </div>
+        ) : null}
+        {movable ? (
+          <Button variant="secondary" size="sm" icon={<Icon name="postpone" className="size-icon-sm" />} onClick={() => onReschedule(recorded)}>
+            {rescheduleText.action}
+            <span className="sr-only"> {item.task.title}</span>
+          </Button>
         ) : null}
       </div>
     </li>

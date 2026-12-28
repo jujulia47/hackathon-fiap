@@ -111,7 +111,7 @@ describe('Meu dia', () => {
     expect(screen).toHavePathname('/task/going');
   });
 
-  it('in review: "Vamos ajustar?" with the note; postponed: "adiada para" in the details', async () => {
+  it('in review: "Vamos ajustar?" with the note; postponed: the tag "Adiada para 19h"', async () => {
     const review = fakeOccurrence({
       id: 'review',
       status: 'in_review',
@@ -123,7 +123,8 @@ describe('Meu dia', () => {
     const card = await screen.findByTestId('now-card');
     expect(within(card).getByText(text.tone.child.inReview)).toBeOnTheScreen();
     expect(within(card).getByText('Recado: Faltou o travesseiro.')).toBeOnTheScreen();
-    expect(within(card).getByText('Casa · adiada para 19h')).toBeOnTheScreen();
+    expect(within(card).getByText('Casa')).toBeOnTheScreen();
+    expect(within(card).getByText('Adiada para 19h')).toBeOnTheScreen();
     expect(within(card).getByRole('button', { name: text.nowAction.in_review })).toBeOnTheScreen();
   });
 

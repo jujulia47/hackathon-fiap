@@ -1,6 +1,6 @@
 'use client';
 
-import { TASK_CATEGORIES, type ChildMember, type ChoiceGroup, type RepositoryError, type TaskListItem } from '@hackathon/core';
+import { TASK_CATEGORIES, firstName, type ChildMember, type ChoiceGroup, type OccurrenceListItem, type RepositoryError, type TaskListItem } from '@hackathon/core';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { PageTitle } from '@/components/page-title';
@@ -15,6 +15,7 @@ import { Select } from '@/components/ui/select';
 import { Tabs } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
 import { ChoiceGroupCard } from '@/features/choice-groups/components/choice-group-card';
+import { RescheduleDialog } from '@/features/reschedule/components/reschedule-dialog';
 import { TaskCard, type TaskAction } from '@/features/tasks/components/task-card';
 import {
   readTaskFilters,
@@ -25,12 +26,14 @@ import {
 } from '@/features/tasks/lib/task-filters';
 import { useFamilyToday } from '@/hooks/use-family-today';
 import { useMyContext } from '@/hooks/use-my-context';
+import { timeIn } from '@/lib/dates/today-in';
 import { errorMessage } from '@/lib/errors/error-message';
 import { NEW_CHILD_PATH, NEW_TASK_PATH, TASKS_PATH } from '@/lib/paths';
 import {
   asRepositoryError,
   useListChoiceGroupsQuery,
   useListMembersQuery,
+  useListOccurrencesQuery,
   useListTasksQuery,
   useRemoveChoiceGroupMutation,
   useSetTaskStatusMutation,
@@ -146,6 +149,8 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [toCancel, setToCancel] = useState<TaskListItem | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  // "Mudar horário de hoje" (B4-5): today's occurrences of the children in the list.
+  const [rescheduling, setRescheduling] = useState<OccurrenceListItem | null>(null);
   const canceledOne = useRef(false);
   const countRef = useRef<HTMLParagraphElement>(null);
 
@@ -159,6 +164,12 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
       .flatMap((option) => visible.filter((task) => task.id === option.taskId));
     return members.length > 0 ? [{ group, tasks: members }] : [];
   });
+  const childIds = [...new Set(visible.map((task) => task.childId))].sort();
+  const todays = useListOccurrencesQuery({ childIds, from: today, to: today }, { skip: childIds.length === 0 });
+  const todayOf = (task: TaskListItem) => {
+    const occurrence = todays.data?.find((item) => item.taskId === task.id);
+    return occurrence ? { occurrence, time: timeIn(occurrence.scheduledAt, timeZone) } : null;
+  };
   const items = [
     ...groupItems.map((entry) => ({ kind: 'group' as const, key: entry.group.id, time: entry.group.timeOfDay, title: entry.group.title, entry })),
     ...visible.filter((task) => !inGroup(task)).map((task) => ({ kind: 'task' as const, key: task.id, time: task.timeOfDay, title: task.title, task })),
@@ -262,6 +273,8 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
                 showChild={filters.childId === null}
                 pending={pending?.taskId === item.task.id ? pending.action : null}
                 onAction={onAction}
+                today={todayOf(item.task)}
+                onReschedule={setRescheduling}
               />
             )}
           </li>
@@ -306,6 +319,17 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
         </p>
       ) : null}
       {list}
+      <RescheduleDialog
+        occurrence={rescheduling}
+        childName={rescheduling ? firstName(visible.find((task) => task.id === rescheduling.taskId)?.child.displayName ?? '') : ''}
+        timeZone={timeZone}
+        onClose={() => setRescheduling(null)}
+        onDone={(occurrence, newTime) => {
+          const child = firstName(visible.find((task) => task.id === occurrence.taskId)?.child.displayName ?? '');
+          toast.show({ variant: 'success', message: messages.reschedule.done(occurrence.task.title, child, timeIn(newTime, timeZone)) });
+          setRescheduling(null);
+        }}
+      />
       <Dialog
         variant="confirm"
         destructive

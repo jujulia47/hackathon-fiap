@@ -35,6 +35,15 @@ describe('noticeLine', () => {
     expect(noticeLine({ ...corrected!, actor: null }, names)).toMatch(/^Outro responsável corrigiu/);
   });
 
+  it("another guardian's postpone says who and the new time, in the family's time zone", () => {
+    const [moved] = toSystemNotices([
+      fakeNotice({ action: 'postpone', actor: { id: 'guardian-2', name: 'Bruno' }, scheduledAt: '2026-12-26T19:30:00Z' }),
+    ]);
+    expect(moved!.kind).toBe('time_changed');
+    expect(noticeLine(moved!, names, 'America/Sao_Paulo')).toBe('Bruno mudou o horário de hoje de Arrumar a mochila de Luísa para 16:30.');
+    expect(noticeLine(moved!, names)).toBe('Bruno mudou o horário de hoje de Arrumar a mochila de Luísa.');
+  });
+
   it('without a known child or task, says it in general words', () => {
     expect(noticeLine({ ...approved!, childId: 'gone', task: null }, names)).toBe(
       'Uma tarefa de uma criança foi confirmada automaticamente depois de 24 horas.',

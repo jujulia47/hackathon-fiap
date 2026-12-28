@@ -26,6 +26,7 @@ import { StepList } from '@/components/ui/step-list';
 import { Tag } from '@/components/ui/task-card';
 import { Text } from '@/components/ui/text';
 import { VisualTimer } from '@/components/ui/visual-timer';
+import { PostponeAction } from '@/features/postpone/components/postpone-action';
 import { FocusMode } from '@/features/task/components/focus-mode';
 import { useOccurrenceRealtime } from '@/features/task/hooks/use-occurrence-realtime';
 import { useSuggestedTimer, type SuggestedTimer } from '@/features/task/hooks/use-suggested-timer';
@@ -51,7 +52,7 @@ function TaskHeader({ occurrence, timeZone }: { occurrence: OccurrenceDetail; ti
       <CategorySquare category={occurrence.task.category} icon={taskIconName(occurrence.task)} size="lg" />
       <Text variant="title-xl">{occurrence.task.title}</Text>
       {occurrence.postponeCount > 0 ? (
-        <Tag>{messages.myDay.postponedTo(hour)}</Tag>
+        <Tag>{messages.myDay.postponedTag(hour)}</Tag>
       ) : (
         <Text variant="body-lg" color="ink-muted">
           {messages.myDay.at(hour)}
@@ -211,6 +212,7 @@ export function GuidedTask({ occurrenceId, timeZone, mode }: GuidedTaskProps) {
             <Button size="lg" block onPress={() => void act('start')} loading={isRunning(pending, 'start')} loadingText={text.starting}>
               {text.start}
             </Button>
+            <PostponeAction occurrence={occurrence} mode={mode} timeZone={timeZone} />
           </>
         );
       case 'in_progress':
@@ -278,6 +280,7 @@ export function GuidedTask({ occurrenceId, timeZone, mode }: GuidedTaskProps) {
             <Button size="lg" block onPress={() => void act('resume')} loading={isRunning(pending, 'resume')} loadingText={text.resuming}>
               {text.resume}
             </Button>
+            <PostponeAction occurrence={occurrence} mode={mode} timeZone={timeZone} />
           </>
         );
       case 'in_review':

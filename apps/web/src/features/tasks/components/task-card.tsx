@@ -1,4 +1,4 @@
-import type { TaskListItem } from '@hackathon/core';
+import { POSTPONABLE_STATUSES, type OccurrenceListItem, type TaskListItem } from '@hackathon/core';
 import { Icon } from '@/components/icons';
 import { CategorySquare } from '@/components/ui/category-square';
 import { Avatar } from '@/components/ui/avatar';
@@ -24,13 +24,18 @@ export interface TaskCardProps {
   /** The action running on this task, if any: its button shows the spinner, the others wait. */
   pending: TaskAction | null;
   onAction: (task: TaskListItem, action: TaskAction) => void;
+  /** Today's occurrence of the task, with its time in the family's time zone ("16:30"), if any. */
+  today?: { occurrence: OccurrenceListItem; time: string } | null;
+  /** "Mudar horário de hoje" (B4-5): only for today's occurrence to do or paused. */
+  onReschedule?: (occurrence: OccurrenceListItem) => void;
 }
 
 /** One task of /tasks: what, when, for whom, and its actions. Only the buttons act, not the card. */
-export function TaskCard({ task, currentYear, showChild, pending, onAction }: TaskCardProps) {
+export function TaskCard({ task, currentYear, showChild, pending, onAction, today = null, onReschedule }: TaskCardProps) {
   const canceled = task.status === 'canceled';
   const paused = task.status === 'paused';
   const busy = pending !== null;
+  const movable = today !== null && onReschedule !== undefined && (POSTPONABLE_STATUSES as readonly string[]).includes(today.occurrence.status);
 
   return (
     <Card
@@ -75,6 +80,18 @@ export function TaskCard({ task, currentYear, showChild, pending, onAction }: Ta
                 {text.pause}
               </Button>
             )}
+            {movable ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Icon name="postpone" className="size-icon-sm" />}
+                aria-label={messages.reschedule.actionFor(task.title)}
+                disabled={busy}
+                onClick={() => onReschedule(today.occurrence)}
+              >
+                {messages.reschedule.action}
+              </Button>
+            ) : null}
             <Button
               variant="ghost"
               size="sm"
@@ -92,6 +109,11 @@ export function TaskCard({ task, currentYear, showChild, pending, onAction }: Ta
         {paused ? (
           <Badge variant="muted" icon="pause">
             {text.paused}
+          </Badge>
+        ) : null}
+        {today && today.occurrence.postponeCount > 0 && !canceled ? (
+          <Badge variant="neutral" icon="postpone">
+            {messages.reschedule.postponedTo(today.time)}
           </Badge>
         ) : null}
         {canceled ? (

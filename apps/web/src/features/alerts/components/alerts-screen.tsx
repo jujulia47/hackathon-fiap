@@ -13,6 +13,7 @@ import { useToast } from '@/components/ui/toast';
 import { HelpRequestRow, attendButtonId } from '@/features/alerts/components/help-request-row';
 import { NoticeRow, markReadButtonId } from '@/features/alerts/components/notice-row';
 import { noticeLine } from '@/features/alerts/lib/alert-labels';
+import { useMyContext } from '@/hooks/use-my-context';
 import { errorMessage } from '@/lib/errors/error-message';
 import {
   asRepositoryError,
@@ -53,6 +54,8 @@ export interface AlertsScreenProps {
  */
 export function AlertsScreen({ now }: AlertsScreenProps) {
   const members = useListMembersQuery();
+  // The new time of a guardian's postpone is said in the family's time zone.
+  const timeZone = useMyContext().data?.family.timezone;
   const help = useListOpenHelpRequestsQuery();
   const notices = useListSystemNoticesQuery();
   const [attend] = useAttendHelpRequestMutation();
@@ -202,7 +205,7 @@ export function AlertsScreen({ now }: AlertsScreenProps) {
                   <NoticeRow
                     key={notice.id}
                     notice={notice}
-                    line={noticeLine(notice, childName)}
+                    line={noticeLine(notice, childName, timeZone)}
                     now={now}
                     marking={markingIds.length === 1 && markingIds[0] === notice.id}
                     busy={busy}

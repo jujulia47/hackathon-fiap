@@ -12,8 +12,10 @@ export type TaskCardProps = {
   category: TaskCategory;
   icon: IconName;
   title: string;
-  /** "16h30", or "adiada para 19h" once postponed. */
+  /** "16h30". */
   time: string;
+  /** Postponed (B4-5): the tag "Adiada para 16h30" takes the time's place. */
+  postponedTo?: string;
   status: OccurrenceStatus;
   crystals: number;
   /** Adds " · com conferência" to the line under the title. */
@@ -30,7 +32,7 @@ export type TaskCardProps = {
 
 /**
  * Tag (docs/design-system StatusBadge): dashed line border, something more about the item, never a
- * status. Example: "adiada para 19h".
+ * status. Example: "Adiada para 19h".
  */
 export function Tag({ children }: { children: string }) {
   const theme = useTheme();
@@ -67,6 +69,7 @@ export function TaskCard({
   icon,
   title,
   time,
+  postponedTo,
   status,
   crystals,
   needsConfirmation = false,
@@ -81,7 +84,7 @@ export function TaskCard({
   const crystalsLabel = pending ? messages.ui.crystalsPendingLabel(crystals) : messages.ui.crystals(crystals);
   const label = [
     title,
-    time,
+    postponedTo ?? time,
     crystals > 0 ? crystalsLabel : undefined,
     needsConfirmation ? messages.taskCard.withConfirmation : undefined,
     statusMarkLabel(status),
@@ -134,9 +137,13 @@ export function TaskCard({
           testID="task-card-details"
           style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: theme.spacing['space-1'] }}
         >
-          <Text variant="body" color="ink-muted">
-            {time}
-          </Text>
+          {postponedTo ? (
+            <Tag>{postponedTo}</Tag>
+          ) : (
+            <Text variant="body" color="ink-muted">
+              {time}
+            </Text>
+          )}
           {crystals > 0 ? (
             <>
               {separator}

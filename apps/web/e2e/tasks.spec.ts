@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { messages } from '@/messages/pt-BR';
 import { guardianSession } from './guardian-session';
+import { withoutRealtime } from './fixtures/without-realtime';
 import { currentPage, signUpNewGuardian } from './support';
 
 const text = messages.tasks;
@@ -90,7 +91,10 @@ test('cancels after the confirmation: it leaves "Ativas e pausadas" and shows in
 
 test('version conflict: paused in one tab, canceling in the other shows who changed it', async ({ page, context }) => {
   await familyWithTasks(page);
+  // The other tab holds the version it read: without Realtime there, the pause cannot reach it
+  // before the click (with it, it sometimes did, and there was no conflict). See the fixture.
   const other = await context.newPage();
+  await withoutRealtime(other);
   await other.goto('/tasks');
   await expect(taskCard(other, 'Arrumar a mochila')).toBeVisible();
 

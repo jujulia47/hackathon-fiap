@@ -1,4 +1,4 @@
-import type { CompletionMessageKey, DayPeriod, Greeting, RuleErrorCode, TaskCategory } from '@hackathon/core';
+import type { CompletionMessageKey, DayPeriod, Greeting, PostponeSuggestionKind, RuleErrorCode, TaskCategory } from '@hackathon/core';
 
 export const messages = {
   welcome: {
@@ -52,7 +52,8 @@ export const messages = {
     loadError: 'Não deu para carregar o seu dia',
     now: 'Agora',
     at: (time: string) => `às ${time}`,
-    postponedTo: (time: string) => `adiada para ${time}`,
+    /** The tag of a postponed task (B4-5): "Adiada para 16h30". */
+    postponedTag: (time: string) => `Adiada para ${time}`,
     steps: (count: number) => (count === 1 ? '1 etapa' : `${count} etapas`),
     openTaskHint: 'Abre a tarefa',
     // What the "Agora" card says, by case.
@@ -126,6 +127,39 @@ export const messages = {
       edit: 'Mudar a ordem',
       saved: (group: string) => `${group}: na sua ordem`,
     },
+  },
+  // Postponing (B4-5): the sheet of "Adiar", from the "Agora" card and the task. No pressure.
+  postpone: {
+    action: 'Adiar',
+    actionHint: 'Mostra outros horários para hoje',
+    title: 'Ainda dá tempo. Quer escolher outro horário?',
+    suggestions: {
+      in_15: 'Daqui a 15 min',
+      in_30: 'Daqui a 30 min',
+      in_60: 'Daqui a 1 hora',
+      after_lunch: 'Depois do almoço',
+      after_dinner: 'Depois do jantar',
+    } satisfies Record<PostponeSuggestionKind, string>,
+    /** An option, spoken and shown: "Daqui a 15 min, às 10h20". */
+    option: (label: string, time: string) => `${label}, às ${time}`,
+    other: 'Outro horário',
+    otherHint: 'Escolhe a hora e os minutos',
+    picker: 'Novo horário',
+    hour: 'Hora',
+    minutes: 'Minutos',
+    later: { hour: 'Uma hora mais tarde', minutes: 'Cinco minutos mais tarde' },
+    earlier: { hour: 'Uma hora mais cedo', minutes: 'Cinco minutos mais cedo' },
+    backToSuggestions: 'Voltar às sugestões',
+    confirm: (time: string) => `Adiar para ${time}`,
+    busy: 'Adiando…',
+    cancel: 'Cancelar',
+    /** Said after the postpone, for whoever does not see the card change. */
+    done: (time: string) => `Combinado. A tarefa ficou para ${time}.`,
+    limitReached: {
+      child: 'Hoje você já trocou o horário. Dá para fazer agora ou conversar com quem cuida de você.',
+      teen: 'Você já trocou o horário hoje. Dá para fazer agora ou combinar com seus responsáveis.',
+    },
+    noTimeLeft: 'Hoje não tem mais horário para escolher. Dá para fazer agora.',
   },
   // The guided task (/task/[id]): steps, suggested time, help, focus mode and the read-only states.
   task: {
@@ -217,6 +251,7 @@ export const messages = {
       already_corrected: 'Outro responsável já corrigiu esta aprovação.',
       choice_locked: 'Você já começou essa tarefa, então ela fica sendo a de hoje.',
       choice_required: 'Primeiro escolha qual tarefa você quer fazer.',
+      postpone_time_invalid: 'Esse horário já passou ou fica para outro dia. Escolha um horário de hoje.',
     } satisfies Record<RuleErrorCode, string>,
     infrastructure: 'Não foi possível falar com o servidor. Confira a internet e tente de novo.',
     retryIn: (minutes: number) => `Tente de novo em ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.`,
@@ -225,6 +260,7 @@ export const messages = {
     loading: 'Carregando…',
     retry: 'Tentar de novo',
     close: 'Fechar',
+    cancel: 'Cancelar',
     optional: '(opcional)',
     errorPrefix: 'Erro:',
     successPrefix: 'Certo:',

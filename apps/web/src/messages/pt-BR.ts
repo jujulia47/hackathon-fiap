@@ -3,6 +3,7 @@ import type {
   ChildMode,
   DevicePlatform,
   Mark,
+  PostponeSuggestionKind,
   RuleErrorCode,
   SystemNoticeKind,
   TaskCategory,
@@ -290,6 +291,7 @@ export const messages = {
       already_corrected: 'Outro responsável já corrigiu esta aprovação.',
       choice_locked: 'A tarefa escolhida já começou, então a escolha não muda mais hoje.',
       choice_required: 'Primeiro escolha qual tarefa do grupo fazer.',
+      postpone_time_invalid: 'Esse horário já passou ou fica para outro dia. Escolha um horário de hoje.',
     } satisfies Record<RuleErrorCode, string>,
     infrastructure: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.',
     alreadyApprovedBy: (name: string, time: string) => `Já aprovada por ${name} às ${time}.`,
@@ -891,6 +893,39 @@ export const messages = {
     alreadyCorrected: 'Esta aprovação já tinha sido corrigida.',
   },
   // "Eu escolho" (B4-4): the choice groups the guardians build.
+  // "Mudar horário de hoje" (B4-5): a guardian moves today's task, with no limit. Same suggestions as
+  // the child's "Adiar" (postponeSuggestions in the core).
+  reschedule: {
+    action: 'Mudar horário de hoje',
+    actionFor: (title: string) => `Mudar horário de hoje de ${title}`,
+    title: 'Mudar horário de hoje',
+    description: (title: string, child: string, time: string) =>
+      `${title}, de ${child}, está para as ${time}. A mudança vale só para hoje: a rotina continua igual e não conta nos adiamentos de ${child}.`,
+    legend: 'Novo horário',
+    suggestions: {
+      in_15: 'Daqui a 15 min',
+      in_30: 'Daqui a 30 min',
+      in_60: 'Daqui a 1 hora',
+      after_lunch: 'Depois do almoço',
+      after_dinner: 'Depois do jantar',
+    } satisfies Record<PostponeSuggestionKind, string>,
+    option: (label: string, time: string) => `${label}, às ${time}`,
+    other: 'Outro horário',
+    otherLabel: 'Horário de hoje',
+    otherHint: (earliest: string, latest: string) => `Entre ${earliest} e ${latest}.`,
+    errors: {
+      choose: 'Escolha um dos horários ou digite outro.',
+      timeRequired: 'Digite o horário.',
+      past: 'Esse horário já passou. Escolha um mais tarde.',
+      other_day: 'Escolha um horário de hoje.',
+    },
+    errorTitle: 'Não deu para mudar o horário',
+    noTimeLeft: 'Hoje não tem mais horário para escolher. A tarefa fica como está.',
+    submit: 'Mudar horário',
+    sending: 'Mudando…',
+    done: (title: string, child: string, time: string) => `${title} ficou para as ${time} de hoje. ${child} já vê no celular.`,
+    postponedTo: (time: string) => `Adiada para ${time}`,
+  },
   choiceGroups: {
     startTitle: 'Grupo de escolha',
     startDescription: 'Junte 2 ou 3 tarefas e deixe a criança decidir a ordem, ou qual delas fazer.',
@@ -1032,7 +1067,9 @@ export const messages = {
         device_disconnected: (child: string) => `O celular de ${child} foi desconectado por falta de uso.`,
         approval_corrected: (child: string, title: string, guardian: string) =>
           `${guardian} corrigiu a aprovação de ${title} de ${child}. A tarefa voltou para refazer.`,
-      } satisfies Record<SystemNoticeKind, (child: string, title: string, guardian: string) => string>,
+        time_changed: (child: string, title: string, guardian: string, time: string | null) =>
+          time ? `${guardian} mudou o horário de hoje de ${title} de ${child} para ${time}.` : `${guardian} mudou o horário de hoje de ${title} de ${child}.`,
+      } satisfies Record<SystemNoticeKind, (child: string, title: string, guardian: string, time: string | null) => string>,
     },
     /** "agora", "há 5 minutos", "há 2 horas", "há 3 dias". */
     elapsed: {
