@@ -21,3 +21,8 @@
 
 **Complemento do B4-4 (28/12/2026), os grupos de escolha:**
 - `choice_group_days` entra na publicação `supabase_realtime` (RLS de leitura: responsáveis da família e a própria criança). Na web, o canal da família inclui a tabela e invalida `ChoiceGroups` e `Occurrences`; o painel mostra "Escolheu …" sozinho. No celular, o canal do dia também ouve a tabela e invalida `Occurrences`, a tag de que o dia do grupo depende.
+
+**Complemento do B4-7 (31/12/2026), os cristais:**
+- `ledger_entries` entra na publicação `supabase_realtime`, só com inserção (a tabela não aceita outra mudança). As políticas de leitura dela decidem quem ouve: o responsável ouve a família, a criança só os próprios.
+- Na web, o canal da família ganha a fonte `ledger_entries`, que invalida a tag `Crystals`. Uma mudança em `occurrences` também invalida `Crystals`, porque a tarefa esperando confirmação é o "a caminho". No celular, `subscribeToCrystals` abre um canal da criança para `ledger_entries` e `occurrences`, com as mesmas regras do canal do dia: só em primeiro plano, e relê ao reconectar e ao voltar.
+- O extrato é uma `infiniteQuery` do RTK Query (`build.infiniteQuery`, página por cursor). Quando a tag fica velha, todas as páginas já lidas são relidas, então "Ver mais" nunca deixa buraco nem linha repetida.

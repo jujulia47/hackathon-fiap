@@ -20,6 +20,6 @@
 - O agrupamento de uma tarefa (`choice_group_id`, `choice_position`) só muda por `save_choice_group`: um gatilho desfaz a mudança vinda de outro caminho, como o `save_task` do formulário de tarefa. Remover o grupo o cancela (não apaga) e pausa as tarefas dele.
 
 **Complemento do B4-5 (29/12/2026), o adiamento:**
-- `postpone_occurrence` aceita só um horário de hoje, depois de agora e antes do fim do dia da família, para a criança e para os pais; fora disso, `postpone_time_invalid`. A tarefa sem recorrência continua sem limite diário antes da data de entrega, mas o novo horário também é de hoje: a ocorrência não muda de dia.
+- `postpone_occurrence` aceita só um horário de hoje, depois de agora e antes do fim do dia da família, para a criança e para os pais; fora disso, `postpone_time_invalid`. O novo horário também é de hoje para a tarefa sem recorrência: a ocorrência não muda de dia. (Corrigido no B4-7: ela segue o mesmo limite das recorrentes, por tarefa no dia; a dispensa antes da data de entrega saiu em `20261231100000_postpone_same_limit_for_one_off`.)
 - Toque duplo: o mesmo horário, logo depois do adiamento da mesma pessoa, devolve a ocorrência como está, sem novo `audit_log` e sem gastar o limite de novo.
 - O adiamento feito por um responsável aparece para os outros responsáveis em "O que mudou" (`list_system_notices`, com o novo horário em `scheduled_at`), como a correção do B4-3; nunca o próprio nem o da criança.

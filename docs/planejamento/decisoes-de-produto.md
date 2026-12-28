@@ -224,7 +224,7 @@ Diagrama em raias: `docs/diagramas/jornada.svg` (vai para o repositório). Três
 
 - **Por que 1 × 2 adiamentos:** na criança, a noção de tempo e o planejamento ainda estão se formando, e poucas escolhas claras ajudam (liberdade com limites). O adolescente tem agenda mais cheia e mais autonomia de gestão. Números padrão e ajustáveis.
 - O limite de adiamento é por tarefa no dia (por ocorrência), não pelo dia inteiro: a criança adia cada tarefa 1 vez, o adolescente 2. Adiamento feito pelos pais não conta.
-- Tarefa sem recorrência: o adiamento também é só para hoje. Passar para outro dia é editar a tarefa, o que é dos pais.
+- Tarefa sem recorrência: o adiamento também é só para hoje, com o mesmo limite das recorrentes (criança 1, adolescente 2 por tarefa no dia); não há dispensa antes da data de entrega. Passar para outro dia é editar a tarefa, o que é dos pais.
 
 ## Responsáveis e permissões
 - Todos os responsáveis têm as **mesmas permissões** (requisito dos dois documentos): podem editar, cancelar e aprovar tudo.
