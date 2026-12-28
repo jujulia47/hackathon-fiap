@@ -13,6 +13,10 @@ import {
   type BatchApprovalItem,
   type ChildDaySubscription,
   type ChildMember,
+  type ChoiceDay,
+  type ChoiceGroup,
+  type ChoiceGroupFilter,
+  type SaveChoiceGroupInput,
   type ConfirmationItem,
   type ConfirmationOutcome,
   type FamilyChannelStatus,
@@ -110,6 +114,27 @@ export function fakeTask(overrides: Partial<TaskListItem> = {}): TaskListItem {
     updatedAt: '2026-12-20T12:00:00.000Z',
     child: { displayName: FAKE_CHILD.displayName, avatarColor: FAKE_CHILD.avatarColor },
     primarySkill: { id: 'skill-school', key: 'school', name: 'Escola e estudos' },
+    ...overrides,
+  };
+}
+
+/** A one_of_three group of FAKE_CHILD with two options (task ids option-1 and option-2). */
+export function fakeChoiceGroup(overrides: Partial<ChoiceGroup> = {}): ChoiceGroup {
+  return {
+    id: 'group-1',
+    childId: FAKE_CHILD.id,
+    kind: 'one_of_three',
+    title: 'Ajudar em casa',
+    daysOfWeek: [6],
+    timeOfDay: '10:00',
+    status: 'active',
+    version: 1,
+    updatedBy: FAKE_CONTEXT.profile.id,
+    updatedAt: '2026-12-20T12:00:00.000Z',
+    options: [
+      { taskId: 'option-1', position: 0 },
+      { taskId: 'option-2', position: 1 },
+    ],
     ...overrides,
   };
 }
@@ -299,6 +324,10 @@ export interface FakeOptions {
    * revisions made through this fake add theirs.
    */
   outcomes?: Record<string, ConfirmationOutcome>;
+  /** The family's choice groups (B4-4); saving one moves its tasks in, as save_choice_group does. */
+  choiceGroups?: ChoiceGroup[];
+  /** The group days the week reads (the child's choice or order). */
+  choiceDays?: ChoiceDay[];
   /** What correction_preview answers (default: 10 crystals, all still in the balance). */
   correctionPreview?: CorrectionPreview;
   /** How correction_preview answers (default: as queries). */
@@ -340,6 +369,8 @@ export function fakeRepositories({
   alreadyApproved = {},
   listAwaitingConfirmation,
   outcomes: initialOutcomes = {},
+  choiceGroups: initialChoiceGroups = [],
+  choiceDays: initialChoiceDays = [],
   correctionPreview = { credit: 10, balance: 10 },
   previewQueries,
   alreadyCorrected = {},
@@ -424,6 +455,67 @@ export function fakeRepositories({
       }),
     listSkills: ({ mode }: SkillFilter = {}) =>
       answer(queries, () => FAKE_SKILLS.filter((skill) => !mode || skill.modes.includes(mode))),
+  };
+  // Choice groups: new tasks of a group join the task list; tasks that leave it are paused.
+  let groupList = [...initialChoiceGroups];
+  const choiceGroups = {
+    listChoiceGroups: ({ childId, statuses }: ChoiceGroupFilter = {}) =>
+      answer(queries, () =>
+        groupList.filter((group) => (!childId || group.childId === childId) && (!statuses || statuses.includes(group.status))),
+      ),
+    saveChoiceGroup: (input: SaveChoiceGroupInput, expectedVersion?: number) =>
+      mutate('saveChoiceGroup', { group: input, expectedVersion }, () => {
+        const id = input.id ?? `group-${groupList.length + 1}`;
+        const before = groupList.find((group) => group.id === id);
+        const taskIds = input.options.map((option, index) => {
+          if ('taskId' in option) return option.taskId;
+          const created = fakeTask({
+            ...option.task,
+            id: `task-${id}-${index}`,
+            childId: input.childId,
+            daysOfWeek: input.daysOfWeek,
+            timeOfDay: input.timeOfDay,
+            needsConfirmation: option.task.needsConfirmation ?? false,
+            crystals: option.task.crystals ?? 0,
+            timerMinutes: option.task.timerMinutes ?? null,
+          });
+          taskList = [...taskList, created];
+          return created.id;
+        });
+        taskList = taskList.map((task) => {
+          if (taskIds.includes(task.id)) return { ...task, choiceGroupId: id, daysOfWeek: input.daysOfWeek, timeOfDay: input.timeOfDay, status: 'active' };
+          if (task.choiceGroupId === id) return { ...task, choiceGroupId: null, status: task.status === 'active' ? 'paused' : task.status };
+          return task;
+        });
+        const saved: ChoiceGroup = {
+          id,
+          childId: input.childId,
+          kind: input.kind,
+          title: input.title.trim(),
+          daysOfWeek: input.daysOfWeek,
+          timeOfDay: input.timeOfDay,
+          status: 'active',
+          version: (before?.version ?? 0) + 1,
+          updatedBy: FAKE_CONTEXT.profile.id,
+          updatedAt: new Date().toISOString(),
+          options: taskIds.map((taskId, position) => ({ taskId, position })),
+        };
+        groupList = before ? groupList.map((group) => (group.id === id ? saved : group)) : [...groupList, saved];
+        return saved;
+      }),
+    removeChoiceGroup: (groupId: string, expectedVersion: number) =>
+      mutate('removeChoiceGroup', { groupId, expectedVersion }, () => {
+        taskList = taskList.map((task) =>
+          task.choiceGroupId === groupId ? { ...task, choiceGroupId: null, status: task.status === 'active' ? 'paused' : task.status } : task,
+        );
+        const removed = groupList.find((group) => group.id === groupId);
+        groupList = groupList.filter((group) => group.id !== groupId);
+        return { ...(removed as ChoiceGroup), status: 'canceled' as const, options: [], version: expectedVersion + 1 };
+      }),
+  };
+  const choiceDays = {
+    listChoiceDays: ({ childIds, from, to }: OccurrenceRange) =>
+      answer(queries, () => initialChoiceDays.filter((day) => childIds.includes(day.childId) && day.day >= from && day.day <= to)),
   };
   // Correcting an approval puts the item back in review, so the next read of the week shows it.
   let occurrenceItems = [...occurrenceList];
@@ -559,5 +651,5 @@ export function fakeRepositories({
         helpList = helpList.filter((help) => help.id !== helpRequestId);
       }),
   };
-  return { family, invites, tasks, occurrences, corrections, confirmations, devices, alerts, live } as unknown as Repositories;
+  return { family, invites, tasks, occurrences, corrections, choiceGroups, choiceDays, confirmations, devices, alerts, live } as unknown as Repositories;
 }

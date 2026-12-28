@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
 import { Select } from '@/components/ui/select';
+import { ChoiceGroupFormLoader } from '@/features/choice-groups/components/choice-group-screens';
 import { CatalogPicker, StepHeading } from '@/features/tasks/components/catalog-picker';
 import { TASK_ORIGIN_ID, TaskForm } from '@/features/tasks/components/task-form';
 import { useFamilyData, useFreshFormOnReturn } from '@/features/tasks/components/task-form-screens';
@@ -27,7 +28,7 @@ const catalogText = messages.taskCatalog;
 const START_CHILD_ID = 'task-start-child';
 const NEW_TASK_TITLE_ID = 'new-task-title';
 
-type Step = 'start' | 'catalog' | 'form';
+type Step = 'start' | 'catalog' | 'form' | 'group';
 
 /**
  * /tasks/new in steps: the child (unless the link chose one) and how to start; then the catalog of
@@ -72,7 +73,7 @@ export function NewTaskScreen() {
     setStep(next);
   };
 
-  const start = (next: 'catalog' | 'form') => {
+  const start = (next: 'catalog' | 'form' | 'group') => {
     if (!childId) {
       setChildError(text.errors.childRequired);
       document.getElementById(START_CHILD_ID)?.focus();
@@ -128,6 +129,15 @@ export function NewTaskScreen() {
         onStart={start}
       />
     );
+  } else if (step === 'group') {
+    content = (
+      <section aria-labelledby="group-step-title" className="flex flex-col gap-6">
+        <StepHeading id="group-step-title" focus={moved}>
+          {messages.choiceGroups.newTitle}
+        </StepHeading>
+        <ChoiceGroupFormLoader key={`${generation}-${child.id}`} familyChildren={family.children} child={child} timeZone={family.timeZone} />
+      </section>
+    );
   } else if (step === 'catalog') {
     content = skills.data ? (
       <CatalogPicker
@@ -181,13 +191,15 @@ interface StartStepProps {
   childError: string | null;
   focus: boolean;
   onChildChange: (childId: string | null) => void;
-  onStart: (next: 'catalog' | 'form') => void;
+  onStart: (next: 'catalog' | 'form' | 'group') => void;
 }
 
 function StartStep({ familyChildren, childId, askChild, childError, focus, onChildChange, onStart }: StartStepProps) {
   const choices = [
     { next: 'catalog' as const, title: catalogText.fromCatalog, description: catalogText.fromCatalogDescription },
     { next: 'form' as const, title: catalogText.fromScratch, description: catalogText.fromScratchDescription },
+    // "Eu escolho" (B4-4): 2 or 3 tasks the child orders, or chooses one of.
+    { next: 'group' as const, title: messages.choiceGroups.startTitle, description: messages.choiceGroups.startDescription },
   ];
   return (
     <section aria-labelledby="task-start-title" className="flex flex-col gap-6">
@@ -214,7 +226,7 @@ function StartStep({ familyChildren, childId, askChild, childError, focus, onChi
         </StepHeading>
         <p className="text-body text-ink-muted">{catalogText.startDescription}</p>
       </div>
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {choices.map((choice) => (
           <li key={choice.next} className="flex">
             <button

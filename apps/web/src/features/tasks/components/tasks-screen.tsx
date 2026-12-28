@@ -1,6 +1,6 @@
 'use client';
 
-import { TASK_CATEGORIES, type ChildMember, type RepositoryError, type TaskListItem } from '@hackathon/core';
+import { TASK_CATEGORIES, type ChildMember, type ChoiceGroup, type RepositoryError, type TaskListItem } from '@hackathon/core';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { PageTitle } from '@/components/page-title';
@@ -14,6 +14,7 @@ import { LoadingState } from '@/components/ui/loading-state';
 import { Select } from '@/components/ui/select';
 import { Tabs } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
+import { ChoiceGroupCard } from '@/features/choice-groups/components/choice-group-card';
 import { TaskCard, type TaskAction } from '@/features/tasks/components/task-card';
 import {
   readTaskFilters,
@@ -26,7 +27,14 @@ import { useFamilyToday } from '@/hooks/use-family-today';
 import { useMyContext } from '@/hooks/use-my-context';
 import { errorMessage } from '@/lib/errors/error-message';
 import { NEW_CHILD_PATH, NEW_TASK_PATH, TASKS_PATH } from '@/lib/paths';
-import { asRepositoryError, useListMembersQuery, useListTasksQuery, useSetTaskStatusMutation } from '@/lib/store';
+import {
+  asRepositoryError,
+  useListChoiceGroupsQuery,
+  useListMembersQuery,
+  useListTasksQuery,
+  useRemoveChoiceGroupMutation,
+  useSetTaskStatusMutation,
+} from '@/lib/store';
 import { messages } from '@/messages/pt-BR';
 
 const text = messages.tasks;
@@ -129,7 +137,11 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
     ...(filters.childId ? { childId: filters.childId } : {}),
     statuses: statusesOf(filters.situation),
   });
+  const groups = useListChoiceGroupsQuery({ ...(filters.childId ? { childId: filters.childId } : {}), statuses: ['active'] });
   const [setTaskStatus] = useSetTaskStatusMutation();
+  const [removeGroup, { isLoading: removingGroup }] = useRemoveChoiceGroupMutation();
+  const [toRemove, setToRemove] = useState<ChoiceGroup | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
   const [pending, setPending] = useState<{ taskId: string; action: TaskAction } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [toCancel, setToCancel] = useState<TaskListItem | null>(null);
@@ -138,6 +150,34 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
   const countRef = useRef<HTMLParagraphElement>(null);
 
   const visible = (tasks.data ?? []).filter((task) => !filters.category || task.category === filters.category);
+  // A choice group (B4-4) is one item with its tasks: shown when one of its tasks is in the list.
+  const activeGroups = groups.data ?? [];
+  const inGroup = (task: TaskListItem) => activeGroups.some((group) => group.id === task.choiceGroupId);
+  const groupItems = activeGroups.flatMap((group) => {
+    const members = [...group.options]
+      .sort((a, b) => a.position - b.position)
+      .flatMap((option) => visible.filter((task) => task.id === option.taskId));
+    return members.length > 0 ? [{ group, tasks: members }] : [];
+  });
+  const items = [
+    ...groupItems.map((entry) => ({ kind: 'group' as const, key: entry.group.id, time: entry.group.timeOfDay, title: entry.group.title, entry })),
+    ...visible.filter((task) => !inGroup(task)).map((task) => ({ kind: 'task' as const, key: task.id, time: task.timeOfDay, title: task.title, task })),
+  ].sort((a, b) => a.time.localeCompare(b.time) || a.title.localeCompare(b.title));
+
+  const confirmRemove = async () => {
+    if (!toRemove || removingGroup) return;
+    setRemoveError(null);
+    try {
+      await removeGroup({ groupId: toRemove.id, expectedVersion: toRemove.version }).unwrap();
+      toast.show({ variant: 'success', message: messages.choiceGroups.removedToast });
+      canceledOne.current = true;
+      setToRemove(null);
+    } catch (caught) {
+      const error = asRepositoryError(caught);
+      if (isVersionConflict(error)) void groups.refetch();
+      setRemoveError(errorMessage(error, { timeZone }));
+    }
+  };
 
   /** Sends the status with the version read. A conflict shows who changed the task and reloads the list. */
   const changeStatus = async (task: TaskListItem, action: TaskAction, showError: (message: string) => void) => {
@@ -189,7 +229,7 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
     list = <LoadingState label={text.loading} lines={3} />;
   } else if (tasks.isError || !tasks.data) {
     list = <ErrorState title={text.loadError} description={messages.errors.infrastructure} onRetry={() => void tasks.refetch()} />;
-  } else if (visible.length === 0) {
+  } else if (items.length === 0) {
     list = (
       <EmptyState
         icon="list"
@@ -201,15 +241,29 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
   } else {
     list = (
       <ul className="grid gap-4 md:grid-cols-2">
-        {visible.map((task) => (
-          <li key={task.id}>
-            <TaskCard
-              task={task}
-              currentYear={currentYear}
-              showChild={filters.childId === null}
-              pending={pending?.taskId === task.id ? pending.action : null}
-              onAction={onAction}
-            />
+        {items.map((item) => (
+          <li key={item.key}>
+            {item.kind === 'group' ? (
+              <ChoiceGroupCard
+                group={item.entry.group}
+                tasks={item.entry.tasks}
+                currentYear={currentYear}
+                showChild={filters.childId === null}
+                removing={removingGroup && toRemove?.id === item.entry.group.id}
+                onRemove={(group) => {
+                  setRemoveError(null);
+                  setToRemove(group);
+                }}
+              />
+            ) : (
+              <TaskCard
+                task={item.task}
+                currentYear={currentYear}
+                showChild={filters.childId === null}
+                pending={pending?.taskId === item.task.id ? pending.action : null}
+                onAction={onAction}
+              />
+            )}
           </li>
         ))}
       </ul>
@@ -274,6 +328,25 @@ function TaskList({ filters, timeZone, onFiltersChange }: TaskListProps) {
         {cancelError ? (
           <AlertBanner tone="error">{cancelError}</AlertBanner>
         ) : null}
+      </Dialog>
+      <Dialog
+        variant="confirm"
+        destructive
+        open={toRemove !== null}
+        onClose={() => setToRemove(null)}
+        title={toRemove ? messages.choiceGroups.removeTitle(toRemove.title) : messages.choiceGroups.confirmRemove}
+        description={messages.choiceGroups.removeDescription}
+        confirmLabel={messages.choiceGroups.confirmRemove}
+        cancelLabel={messages.choiceGroups.keepGroup}
+        confirmLoading={removingGroup}
+        onConfirm={() => void confirmRemove()}
+        finalFocus={() => {
+          const toCount = canceledOne.current;
+          canceledOne.current = false;
+          return toCount ? countRef.current : null;
+        }}
+      >
+        {removeError ? <AlertBanner tone="error">{removeError}</AlertBanner> : null}
       </Dialog>
     </div>
   );

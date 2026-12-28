@@ -4,10 +4,14 @@ import {
   addDays,
   compareLocalDates,
   correctionMinutesLeft,
+  countableOccurrences,
+  firstName,
   weekDays,
   weekSummary,
   WEEK_SUMMARY_GROUPS,
   type ChildMember,
+  type ChoiceDay,
+  type ChoiceGroup,
   type LocalDate,
   type OccurrenceListItem,
   type PlannableTask,
@@ -35,9 +39,16 @@ import { correctionResultText } from '@/features/correction/lib/correction-label
 import { useNow } from '@/hooks/use-now';
 import type { FamilyWeek } from '@/features/dashboard/lib/family-week';
 import { dayTitle, weekRangeLabel } from '@/features/dashboard/lib/week-labels';
+import { groupDayEntries, weekEntryKey, type BoardItem } from '@/features/dashboard/lib/week-groups';
 import { timeIn } from '@/lib/dates/today-in';
 import { CONFIRMATIONS_PATH } from '@/lib/paths';
-import { useListAwaitingConfirmationQuery, useListOccurrencesQuery, useListTasksQuery } from '@/lib/store';
+import {
+  useListAwaitingConfirmationQuery,
+  useListChoiceDaysQuery,
+  useListChoiceGroupsQuery,
+  useListOccurrencesQuery,
+  useListTasksQuery,
+} from '@/lib/store';
 import { taskIconName } from '@/lib/task-icon';
 import { messages } from '@/messages/pt-BR';
 
@@ -48,6 +59,9 @@ const correctionText = messages.correction;
 const entryId = (occurrenceId: string) => `week-entry-${occurrenceId}`;
 const NO_OCCURRENCES: OccurrenceListItem[] = [];
 const NO_TASKS: PlannableTask[] = [];
+const NO_GROUPS: ChoiceGroup[] = [];
+const NO_CHOICE_DAYS: ChoiceDay[] = [];
+const groupText = messages.choiceGroups;
 
 /** Same icons and colors as the status badges of each group. */
 const SUMMARY_ICONS: Record<WeekSummaryGroup, { icon: IconName; color: string }> = {
@@ -89,6 +103,14 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
     { skip: !hasRecordedDays },
   );
   const tasks = useListTasksQuery({ ...(onlyChild ? { childId: onlyChild.id } : {}), statuses: ['active'] }, { skip: !hasFutureDays });
+  // Choice groups (B4-4): each one an item of its day. Without them (a failed read) the tasks show one by one.
+  const groups = useListChoiceGroupsQuery({ ...(onlyChild ? { childId: onlyChild.id } : {}), statuses: ['active'] });
+  const choiceDays = useListChoiceDaysQuery(
+    { childIds: shownChildren.map((child) => child.id), from: start, to: hasFutureDays ? today : end },
+    { skip: !hasRecordedDays },
+  );
+  const groupList = groups.isError ? NO_GROUPS : groups.currentData;
+  const dayList = !hasRecordedDays || choiceDays.isError ? NO_CHOICE_DAYS : choiceDays.currentData;
   const recorded = hasRecordedDays ? occurrences.currentData : NO_OCCURRENCES;
   const plan = hasFutureDays ? tasks.currentData : NO_TASKS;
   const failed = (hasRecordedDays && occurrences.isError) || (hasFutureDays && tasks.isError);
@@ -106,7 +128,8 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
     focusEntry.current = null;
     return id ? document.getElementById(id) : null;
   };
-  const childNameOf = (childId: string) => shownChildren.find((child) => child.id === childId)?.displayName ?? '';
+  // In a sentence, the child is called by the first name ("Os 10 cristais saem do saldo de Luísa").
+  const childNameOf = (childId: string) => firstName(shownChildren.find((child) => child.id === childId)?.displayName ?? '');
 
   let content;
   if (failed) {
@@ -120,14 +143,14 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
         }}
       />
     );
-  } else if (!recorded || !plan) {
+  } else if (!recorded || !plan || !groupList || !dayList) {
     content = <LoadingState label={text.weekLoading} lines={6} />;
   } else {
     const days = weekDays({ start, today, occurrences: recorded, tasks: plan });
     const names = new Map(shownChildren.map((child) => [child.id, child.displayName]));
     content = (
       <>
-        <SummaryPanel recorded={recorded} />
+        <SummaryPanel recorded={countableOccurrences(recorded, dayList)} />
         <ol aria-label={text.daysTitle} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {days.map((day) => (
             <li key={day.date} className="flex">
@@ -137,6 +160,7 @@ export function WeekBoard({ shownChildren, start, current, timeZone, onWeekChang
                 childName={onlyChild ? null : (childId) => names.get(childId) ?? ''}
                 now={now}
                 onCorrect={setCorrecting}
+                items={groupDayEntries(day.entries, { date: day.date, groups: groupList, tasks: plan, choiceDays: dayList })}
               />
             </li>
           ))}
@@ -248,9 +272,11 @@ interface DayCardProps {
   /** Now, for the correction window; null on the server (no "Corrigir" yet). */
   now: Date | null;
   onCorrect: (occurrence: OccurrenceListItem) => void;
+  /** The day's entries with the choice groups as one item each. */
+  items: BoardItem[];
 }
 
-function DayCard({ day, timeZone, childName, now, onCorrect }: DayCardProps) {
+function DayCard({ day, timeZone, childName, now, onCorrect, items }: DayCardProps) {
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={cx('flex flex-1 flex-col gap-3', cardSurface)}>
@@ -271,19 +297,54 @@ function DayCard({ day, timeZone, childName, now, onCorrect }: DayCardProps) {
       ) : (
         // A line between entries, not a box around each one (never a box inside a box).
         <ul className="flex flex-col">
-          {day.entries.map((entry) => (
-            <EntryRow key={entryKey(entry)} entry={entry} timeZone={timeZone} childName={childName} now={now} onCorrect={onCorrect} />
-          ))}
+          {items.map((item) =>
+            item.kind === 'entry' ? (
+              <EntryRow key={item.key} entry={item.entry} timeZone={timeZone} childName={childName} now={now} onCorrect={onCorrect} />
+            ) : (
+              <GroupRow key={item.key} item={item} timeZone={timeZone} childName={childName} now={now} onCorrect={onCorrect} />
+            ),
+          )}
         </ul>
       )}
     </section>
   );
 }
 
-const entryKey = (entry: WeekEntry<OccurrenceListItem>) =>
-  entry.kind === 'recorded' ? entry.occurrence.id : `${entry.planned.taskId}-${entry.planned.day}`;
+type RowProps = Omit<DayCardProps, 'day' | 'items'>;
 
-function EntryRow({ entry, timeZone, childName, now, onCorrect }: { entry: WeekEntry<OccurrenceListItem> } & Omit<DayCardProps, 'day'>) {
+/** "Grupo de escolha" (B4-4): its title and kind, where the choice or order stands, and its tasks. */
+function GroupRow({ item, ...row }: { item: Extract<BoardItem, { kind: 'group' }> } & RowProps) {
+  const titleId = useId();
+  const state = {
+    waiting: groupText.board.waiting,
+    chosen: item.chosenTitle ? groupText.board.chose(item.chosenTitle) : groupText.board.waiting,
+    missed: groupText.board.missed,
+    ordered: groupText.board.orderByChild,
+    guardians_order: groupText.board.orderByGuardians,
+    planned: null,
+  }[item.state];
+  return (
+    <li aria-labelledby={titleId} className={cx('flex flex-col gap-2 py-3 first:pt-0 last:pb-0', dividedItem)}>
+      <div className="flex flex-col items-start gap-1">
+        <p id={titleId} className="flex items-center gap-2 text-label text-ink">
+          <Icon name="list" className="size-icon-md shrink-0 text-primary-ink" />
+          {item.group.title}
+        </p>
+        <Badge variant="help" icon="sparkle">
+          {groupText.kinds[item.group.kind].label}
+        </Badge>
+        {state ? <p className="text-caption text-ink-muted">{state}</p> : null}
+      </div>
+      <ul className="flex flex-col border-l-thick border-line pl-3">
+        {item.entries.map((entry) => (
+          <EntryRow key={weekEntryKey(entry)} entry={entry} {...row} />
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+function EntryRow({ entry, timeZone, childName, now, onCorrect }: { entry: WeekEntry<OccurrenceListItem> } & RowProps) {
   const recorded = entry.kind === 'recorded' ? entry.occurrence : null;
   // Done and still inside the correction window (from the approval, or the completion).
   const minutesLeft = recorded && now ? correctionMinutesLeft(recorded, now) : null;

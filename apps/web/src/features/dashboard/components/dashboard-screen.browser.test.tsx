@@ -9,6 +9,7 @@ import {
   FAKE_CHILD,
   FAKE_CONTEXT,
   FAKE_SECOND_CHILD,
+  fakeChoiceGroup,
   fakeOccurrence,
   fakeTask,
   type FakeOptions,
@@ -216,11 +217,11 @@ describe('DashboardScreen: correcting an approval (B4-3)', () => {
     });
     await userEvent.click(await vi.waitFor(() => correctButton('Arrumar a mochila') ?? Promise.reject(new Error('no button'))));
     const dialog = await screen.findByRole('dialog', { name: messages.correction.title });
-    await within(dialog).findByText(messages.correction.preview.partial(4, 6, FAKE_CHILD.displayName));
+    await within(dialog).findByText(messages.correction.preview.partial(4, 6, 'Luísa'));
     await userEvent.type(within(dialog).getByRole('textbox', { name: messages.correction.noteLabel }), 'Faltou o estojo.');
     await userEvent.click(within(dialog).getByRole('button', { name: messages.correction.submit }));
 
-    await screen.findByText(messages.correction.done.partial('Arrumar a mochila', FAKE_CHILD.displayName, 4, 6));
+    await screen.findByText(messages.correction.done.partial('Arrumar a mochila', 'Luísa', 4, 6));
     expect(calls).toEqual([{ method: 'correctOccurrence', input: { occurrenceId: 'fresh', note: 'Faltou o estojo.' } }]);
     await vi.waitFor(() => expect(correctButton('Arrumar a mochila')).toBeNull());
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -237,5 +238,59 @@ describe('DashboardScreen: correcting an approval (B4-3)', () => {
     await userEvent.type(within(dialog).getByRole('textbox', { name: messages.correction.noteLabel }), 'Refazer.');
     await userEvent.click(within(dialog).getByRole('button', { name: messages.correction.submit }));
     await screen.findByText(messages.correction.alreadyBy('Bruno', messages.confirmations.clock(11, 30)));
+  });
+});
+
+describe('DashboardScreen: choice groups (B4-4)', () => {
+  const group = fakeChoiceGroup({ title: 'Sábado em casa' });
+  const option = (id: string, title: string, position: number, changes: Partial<OccurrenceListItem> = {}) =>
+    fakeOccurrence({
+      id,
+      taskId: `option-${position + 1}`,
+      day: '2026-12-23',
+      task: { title, icon: 'plant', category: 'home', stepCount: 0, choiceGroupId: 'group-1', choicePosition: position },
+      ...changes,
+    });
+  const choiceDay = (changes = {}) => ({
+    id: 'day-1',
+    groupId: 'group-1',
+    childId: FAKE_CHILD.id,
+    day: '2026-12-23',
+    chosenOccurrenceId: null,
+    chosenAt: null,
+    childOrder: null,
+    orderedAt: null,
+    closedAt: null,
+    version: 1,
+    group: { kind: 'one_of_three' as const, title: 'Sábado em casa' },
+    ...changes,
+  });
+
+  it('before the choice: one item with its options, "Ainda não escolheu", counted once', async () => {
+    renderScreen({
+      occurrences: [option('plants', 'Regar as plantas', 0), option('table', 'Pôr a mesa', 1)],
+      choiceGroups: [group],
+      choiceDays: [choiceDay()],
+    });
+    const title = await screen.findByText('Sábado em casa');
+    const item = title.closest('li')!;
+    expect(within(item).getByText(messages.choiceGroups.board.waiting)).toBeVisible();
+    expect(within(item).getByText(/Regar as plantas/)).toBeVisible();
+    expect(within(item).getByText(/Pôr a mesa/)).toBeVisible();
+    expect(summaryValue(text.summary.pending)).toBe('1');
+  });
+
+  it('after the choice: the chosen one only, with "Escolheu …"', async () => {
+    renderScreen({
+      occurrences: [
+        option('plants', 'Regar as plantas', 0, { status: 'canceled', canceledReason: 'not_chosen' }),
+        option('table', 'Pôr a mesa', 1),
+      ],
+      choiceGroups: [group],
+      choiceDays: [choiceDay({ chosenOccurrenceId: 'table', chosenAt: '2026-12-23T13:00:00Z' })],
+    });
+    const item = (await screen.findByText('Sábado em casa')).closest('li')!;
+    expect(within(item).getByText(messages.choiceGroups.board.chose('Pôr a mesa'))).toBeVisible();
+    expect(within(item).queryByText(/Regar as plantas/)).toBeNull();
   });
 });

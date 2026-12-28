@@ -62,7 +62,7 @@ test('corrects an approval inside the window; outside it there is no "Corrigir"'
   await correctBackpack.click();
   const dialog = page.getByRole('dialog', { name: text.title });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText(text.preview.whole(10, 'Lia Teste'))).toBeVisible();
+  await expect(dialog.getByText(text.preview.whole(10, 'Lia'))).toBeVisible();
   await expectAccessible(page, '/dashboard (Corrigir a aprovação)');
   await dialog.getByRole('button', { name: text.submit }).click();
   await expect(dialog.getByText(text.noteRequired)).toBeVisible();
@@ -70,7 +70,7 @@ test('corrects an approval inside the window; outside it there is no "Corrigir"'
   await dialog.getByRole('button', { name: text.submit }).click();
 
   // The Toast says the result; the task is back to Lia, in review, with the note.
-  await expect(page.getByRole('status').filter({ hasText: text.done.whole('Arrumar a mochila', 'Lia Teste', 10) })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: text.done.whole('Arrumar a mochila', 'Lia', 10) })).toBeVisible();
   await expect(dialog).toBeHidden();
   await expect(correctBackpack).toHaveCount(0);
   expect(await session.occurrenceOf(backpack, today)).toMatchObject({ status: 'in_review', revisionNote: NOTE, correctionCount: 1 });

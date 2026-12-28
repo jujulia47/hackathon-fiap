@@ -2,6 +2,8 @@
 // Supabase client. Created on first use, in the browser only (queries never run on the server).
 import type {
   AlertRepository,
+  ChoiceDayRepository,
+  ChoiceGroupRepository,
   ConfirmationRepository,
   CorrectionRepository,
   DeviceRepository,
@@ -14,6 +16,7 @@ import type {
 import {
   createSupabaseBrowserClient,
   SupabaseAlertRepository,
+  SupabaseChoiceGroupRepository,
   SupabaseDeviceRepository,
   SupabaseFamilyLiveRepository,
   SupabaseFamilyRepository,
@@ -33,6 +36,9 @@ export interface Repositories {
   /** Correcting an approval (B4-3): the same Supabase repository as the occurrences. */
   corrections: CorrectionRepository;
   devices: DeviceRepository;
+  /** Choice groups (B4-4): the guardians' side, and the group days the week shows. */
+  choiceGroups: ChoiceGroupRepository;
+  choiceDays: ChoiceDayRepository;
   /** The alerts center (B4-2). */
   alerts: AlertRepository;
   /** The family's Realtime channel (B4-2, ADR-009). */
@@ -52,6 +58,8 @@ export function getBrowserRepositories(): Repositories {
       occurrences,
       confirmations: occurrences,
       corrections: occurrences,
+      choiceGroups: new SupabaseChoiceGroupRepository(client),
+      choiceDays: occurrences,
       devices: new SupabaseDeviceRepository(client),
       alerts: new SupabaseAlertRepository(client),
       live: new SupabaseFamilyLiveRepository(client),

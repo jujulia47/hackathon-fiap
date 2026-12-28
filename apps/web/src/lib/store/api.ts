@@ -18,6 +18,10 @@ import {
   type AddChildInput,
   type BatchApprovalSummary,
   type ChildMember,
+  type ChoiceDay,
+  type ChoiceGroup,
+  type ChoiceGroupFilter,
+  type SaveChoiceGroupInput,
   type ConfirmationItem,
   type CreatedInvite,
   type CreatedPairingCode,
@@ -74,6 +78,7 @@ export const TAG_TYPES = [
   'Confirmations',
   'Devices',
   'Alerts',
+  'ChoiceGroups',
 ] as const;
 
 type TagType = (typeof TAG_TYPES)[number];
@@ -85,10 +90,12 @@ type TagType = (typeof TAG_TYPES)[number];
  */
 export const TAGS_BY_SOURCE: Record<FamilyLiveSource, readonly TagType[]> = {
   occurrences: ['Occurrences', 'Confirmations'],
-  tasks: ['Tasks', 'Occurrences', 'Confirmations', 'Alerts'],
+  tasks: ['Tasks', 'Occurrences', 'Confirmations', 'Alerts', 'ChoiceGroups'],
   help_requests: ['Alerts', 'Confirmations'],
   audit_log: ['Alerts'],
   devices: ['Devices', 'Members'],
+  // The child chose or ordered (B4-4): the week shows it.
+  choice_group_days: ['ChoiceGroups', 'Occurrences'],
 };
 
 /** Every tag the channel keeps fresh: read again when it (re)connects, since missed changes are not replayed. */
@@ -200,6 +207,24 @@ export const api = createApi({
     setTaskStatus: build.mutation<Task, SetTaskStatusInput>({
       queryFn: (input, queryApi) => call(queryApi, (r) => r.tasks.setTaskStatus(input)),
       invalidatesTags: (_task, _error, { taskId }) => [{ type: 'Tasks', id: 'LIST' }, { type: 'Tasks', id: taskId }, 'Occurrences'],
+    }),
+    // Choice groups (B4-4) --------------------------------------------------------------
+    listChoiceGroups: build.query<ChoiceGroup[], ChoiceGroupFilter | void>({
+      queryFn: (filter, queryApi) => call(queryApi, (r) => r.choiceGroups.listChoiceGroups(filter ?? {})),
+      providesTags: ['ChoiceGroups'],
+    }),
+    saveChoiceGroup: build.mutation<ChoiceGroup, { group: SaveChoiceGroupInput; expectedVersion?: number }>({
+      queryFn: ({ group, expectedVersion }, queryApi) => call(queryApi, (r) => r.choiceGroups.saveChoiceGroup(group, expectedVersion)),
+      // New tasks, tasks moved in or out, and today's occurrences of them.
+      invalidatesTags: ['ChoiceGroups', 'Tasks', 'Occurrences'],
+    }),
+    removeChoiceGroup: build.mutation<ChoiceGroup, { groupId: string; expectedVersion: number }>({
+      queryFn: ({ groupId, expectedVersion }, queryApi) => call(queryApi, (r) => r.choiceGroups.removeChoiceGroup(groupId, expectedVersion)),
+      invalidatesTags: ['ChoiceGroups', 'Tasks', 'Occurrences'],
+    }),
+    listChoiceDays: build.query<ChoiceDay[], OccurrenceRange>({
+      queryFn: (range, queryApi) => call(queryApi, (r) => r.choiceDays.listChoiceDays(range)),
+      providesTags: ['ChoiceGroups'],
     }),
     listSkills: build.query<Skill[], SkillFilter | void>({
       queryFn: (filter, queryApi) => call(queryApi, (r) => r.tasks.listSkills(filter ?? {})),
@@ -322,6 +347,10 @@ export const {
   useSaveTaskMutation,
   useSetTaskStatusMutation,
   useListSkillsQuery,
+  useListChoiceGroupsQuery,
+  useSaveChoiceGroupMutation,
+  useRemoveChoiceGroupMutation,
+  useListChoiceDaysQuery,
   useListOccurrencesQuery,
   useGetPairingStatusQuery,
   useCreatePairingCodeMutation,
