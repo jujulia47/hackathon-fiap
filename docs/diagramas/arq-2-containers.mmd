@@ -12,10 +12,10 @@ flowchart TB
   end
   subgraph sb["supabase/ (backend)"]
     direction LR
+    AUTH["Auth<br/>responsável: e-mail e senha<br/>celular do filho: usuário anônimo"]
     DB[("Postgres<br/>tabelas + RLS")]
-    RPC["Funções SQL (RPC)<br/>aprovar, concluir, trocar,<br/>corrigir, pedir ajuda…"]
-    CRON["pg_cron<br/>gera o dia, fecha o dia,<br/>aprova em 24h"]
-    EF["Edge Functions<br/>pareamento do celular,<br/>convite"]
+    RPC["Funções SQL (RPC)<br/>aprovar, concluir, trocar, corrigir,<br/>pedir ajuda · convite (ADR-017)<br/>pair_device (ADR-018) · act_as_child (ADR-019)"]
+    CRON["pg_cron<br/>gera o dia, fecha o dia,<br/>aprova em 24h, limpa anônimos"]
     RT["Realtime"]
   end
   WEB --> CORE
@@ -25,17 +25,17 @@ flowchart TB
   WEB --> TOK
   MOB --> TOK
   INFRA --> CORE
+  MOB -- "parear celular: login anônimo<br/>e pair_device (ADR-018)" --> AUTH
   INFRA -- "supabase-js" --> RPC
   INFRA -- "leituras com RLS" --> DB
   RT -- "avisa as telas" --> INFRA
-  MOB -- "parear celular" --> EF
+  AUTH -- "auth.uid() na RLS<br/>e nas funções" --> DB
   RPC --> DB
   CRON --> DB
-  EF --> DB
   DB -- "mudanças" --> RT
   classDef app fill:#f7ecd2,stroke:#b4532a,color:#3b2a1a
   classDef pkg fill:#e3efe6,stroke:#2f6b4f,color:#1e2a22
   classDef back fill:#efe3c8,stroke:#8c7556,color:#3b2a1a
   class WEB,MOB app
   class CORE,INFRA,TOK pkg
-  class DB,RPC,CRON,EF,RT back
+  class AUTH,DB,RPC,CRON,RT back

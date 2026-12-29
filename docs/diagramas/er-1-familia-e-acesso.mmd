@@ -33,22 +33,26 @@ erDiagram
   devices {
     uuid id PK
     uuid child_id FK
-    text token_hash
+    uuid auth_user_id FK "usuário anônimo do celular (ADR-018)"
+    enum platform
+    timestamptz paired_at
     timestamptz last_seen_at "30 dias sem uso = desconecta"
     timestamptz revoked_at
+    enum revoked_reason
   }
   pairing_codes {
     uuid id PK
     uuid child_id FK
-    text code_hash
+    text code_hash "6 dígitos; o código não é guardado"
+    uuid created_by FK
     timestamptz expires_at "10 minutos"
-    timestamptz used_at
+    timestamptz used_at "pair_device, uma vez só"
   }
   invites {
     uuid id PK
     uuid family_id FK
     text invited_name
-    text code_hash
+    text code_hash "create_invite e accept_invite (ADR-017)"
     timestamptz expires_at
     uuid accepted_by FK
   }
@@ -75,6 +79,7 @@ erDiagram
     uuid id PK
     uuid family_id FK
     uuid actor_id FK "nulo = sistema"
+    uuid acting_guardian_id FK "responsável que agiu como o filho (ADR-019)"
     text action
     text entity
     jsonb before

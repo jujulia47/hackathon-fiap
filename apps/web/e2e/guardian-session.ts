@@ -9,6 +9,7 @@ import {
   createSupabaseServerClient,
   SupabaseDeviceRepository,
   SupabaseFamilyRepository,
+  SupabaseInviteRepository,
   SupabaseOccurrenceRepository,
   SupabaseTaskRepository,
 } from '@hackathon/infrastructure';
@@ -39,6 +40,7 @@ export async function guardianSession(page: Page) {
   const tasks = new SupabaseTaskRepository(client);
   const occurrences = new SupabaseOccurrenceRepository(client);
   const devices = new SupabaseDeviceRepository(client);
+  const invites = new SupabaseInviteRepository(client);
 
   return {
     createFamily: async (familyName: string, displayName: string) =>
@@ -62,6 +64,8 @@ export async function guardianSession(page: Page) {
     approveOccurrence: async (occurrenceId: string): Promise<Occurrence> => value(await occurrences.approveOccurrence(occurrenceId)),
     /** Through correct_occurrence (B4-3), as the "Corrigir" dialog. */
     correctOccurrence: async (occurrenceId: string, note: string) => value(await occurrences.correctOccurrence({ occurrenceId, note })),
+    /** An invite for another guardian, as "Convidar responsável" creates it; returns the code shown once. */
+    createInvite: async (invitedName: string): Promise<string> => value(await invites.createInvite(invitedName)).code,
     /** A pairing code for the child's phone, as "Conectar celular" creates it (6 digits). */
     createPairingCode: async (childId: string): Promise<string> => value(await devices.createPairingCode(childId)).code,
     /**

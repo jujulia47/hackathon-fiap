@@ -1,6 +1,6 @@
-# TalkBack · lista de conferência do bloco 3
+# TalkBack · lista de conferência dos blocos 3 e 4
 
-Para percorrer o app do celular com o TalkBack ligado e marcar cada item. Vale para o APK 0.3.0 (perfil preview); no Expo Go o resultado é o mesmo, menos o que está marcado como "só no APK".
+Para percorrer o app do celular com o TalkBack ligado e marcar cada item. Vale para o APK 0.4.0 (perfil preview); no Expo Go o resultado é o mesmo, menos o que está marcado como "só no APK". As seções 1 a 7 são do bloco 3 (a 2 mudou no bloco 4); as seções 8 a 13 são as telas novas do bloco 4; a 14 vale para os dois.
 
 ## Como percorrer
 
@@ -16,10 +16,12 @@ Para percorrer o app do celular com o TalkBack ligado e marcar cada item. Vale p
 
 ## 2. Boas-vindas (/welcome)
 
-Ordem:
+Ordem (bloco 4: a tela pergunta quem vai usar o celular):
 1. "Que bom ter você aqui!" (título)
 2. "Aqui você acompanha suas tarefas, um passo de cada vez."
-3. "Tenho um código" (botão)
+3. "Quem vai usar este celular?"
+4. "Sou criança" (botão), que abre a tela de conectar
+5. "Sou responsável" (botão), que abre o login do responsável (seção 11)
 
 - [ ] Só no APK: não existe o link "Catálogo de componentes" depois do botão.
 
@@ -163,7 +165,150 @@ Ordem:
 - [ ] O tempo é lido por minuto, como na tarefa.
 - [ ] "Parar": lido como "Parando…" enquanto pausa; depois a tela volta para a tarefa "Pausada", e "Retomar" continua.
 
-## 8. Fora das telas
+## 8. Eu escolho, no Meu dia (bloco 4)
 
-- [ ] Instalação do APK: o Android pede só a câmera, e só quando a pessoa toca em "Ler QR code" (Configurações > Apps > Hackathon FIAP > Permissões mostra só "Câmera").
+Para chegar aqui: na web, crie um grupo "Escolha 1 de 3" (e outro "Escolha a ordem") para a criança, para hoje.
+
+### Escolha 1 de 3, antes de escolher
+
+Ordem, no lugar do grupo dentro do Meu dia:
+1. "Você escolhe" (título)
+2. "Escolha a que quiser fazer hoje." (no adolescente, "Escolha uma para hoje.")
+3. Cada opção, **um botão**: "Arrumar a cama, 10 cristais", com a dica "Escolhe esta tarefa para hoje"
+
+- [ ] O ícone da opção não é lido; só o nome e os cristais.
+- [ ] Enquanto grava: a opção tocada é lida como "Escolhendo…" e "ocupado"; um segundo toque não escolhe duas vezes.
+- [ ] Depois de escolher: as outras opções saem, e a escolhida aparece como uma tarefa comum, com a linha "Você escolheu · Ajudar em casa" e o botão "Trocar" (dica "Mostra as opções de novo. Dá para trocar até começar.").
+- [ ] "Trocar" mostra as opções de novo, com "Escolhida" na atual e o botão "Manter esta".
+- [ ] Depois de começar a escolhida, "Trocar" não aparece mais.
+- [ ] Nenhuma palavra de pressão ("obrigatório", "você precisa").
+
+### Escolha a ordem
+
+Ordem: "Escolha a ordem" (título), a frase ("Escolha a que quiser fazer primeiro."), e cada tarefa com a posição ("1 de 3") e os botões "Subir Arrumar a cama" e "Descer Arrumar a cama"; no fim, "Pronto".
+
+- [ ] Depois de subir ou descer, o TalkBack anuncia "Arrumar a cama agora é a 1 de 3" sem a pessoa tocar.
+- [ ] O primeiro não tem "Subir" ativo e o último não tem "Descer" ativo (lidos como desativados).
+- [ ] "Pronto": lido como "Salvando…" enquanto grava; depois, "Ajudar em casa: na sua ordem" e o botão "Mudar a ordem".
+
+## 9. Folha de adiar (bloco 4)
+
+Para chegar aqui: no cartão "Agora" (ou na tarefa guiada, "A fazer" ou "Pausada"), toque em "Adiar".
+
+- [ ] O botão é lido como "Adiar", com a dica "Mostra outros horários para hoje".
+- [ ] Com a folha aberta, o TalkBack fica dentro dela: o Meu dia atrás não é lido.
+
+Ordem dentro da folha:
+1. "Ainda dá tempo. Quer escolher outro horário?" (título)
+2. Cada sugestão, **um botão** com o nome e a hora juntos: "Daqui a 15 min, às 10h20", "Daqui a 30 min, às 10h35", "Daqui a 1 hora, às 11h05", "Depois do almoço, às 13h30" ou "Depois do jantar, às 20h30" (só as que ainda cabem no dia)
+3. "Outro horário" (botão), com a dica "Escolhe a hora e os minutos"
+4. "Cancelar" (botão), ou o fechar da folha
+
+- [ ] "Outro horário": "Novo horário" lido como **ajustável**, com o valor ("16h30"); deslizar para cima e para baixo com um dedo (gesto de ajuste do TalkBack) muda o valor e lê o novo.
+- [ ] Ao lado, "Hora" com "Uma hora mais cedo" e "Uma hora mais tarde", e "Minutos" com "Cinco minutos mais cedo" e "Cinco minutos mais tarde" (botões). No limite do dia, o botão é lido como desativado.
+- [ ] "Adiar para 16h30" (botão) e "Voltar às sugestões" (botão).
+- [ ] Enquanto adia: "Adiando…" e "ocupado".
+- [ ] Depois de adiar: "Combinado. A tarefa ficou para 16h30." é **anunciado sem tocar**, a folha fecha e o cartão mostra "Adiada para 16h30".
+- [ ] No modo criança, depois do primeiro adiamento do dia: no lugar do botão "Adiar", a frase "Hoje você já trocou o horário. Dá para fazer agora ou conversar com quem cuida de você." (adolescente: depois do segundo).
+- [ ] Fim do dia sem horário possível: "Hoje não tem mais horário para escolher. Dá para fazer agora."
+- [ ] Gesto de voltar do Android com a folha aberta: a folha fecha sem adiar.
+
+## 10. Meus cristais (bloco 4)
+
+Para chegar aqui: no Meu dia, o botão dos cristais ao lado da saudação.
+
+- [ ] No Meu dia, o botão é lido como "Seus cristais: 15. Abrir Meus cristais" e o número muda sozinho quando uma tarefa é confirmada na web.
+
+Ordem:
+1. "Voltar para o Meu dia" (botão)
+2. "Meus cristais" (título)
+3. "Seu saldo" e o valor ("15 cristais")
+4. Quando tem: "20 cristais a caminho" e "Chegam quando quem cuida de você confirmar a tarefa."
+5. "O que aconteceu" (título)
+6. Cada linha, da mais nova para a mais antiga: o nome da tarefa (ou "Ajuste da revisão", "Troca na loja", "Ajuste da família"), quando ("hoje, 19h40", "ontem, 8h05" ou a data) e o valor **com o sinal em palavras**: "mais 20 cristais" ou "menos 10 cristais"
+7. Mais de 20 linhas: "Ver mais" (botão), lido como "Carregando mais…" enquanto busca
+
+- [ ] O valor negativo não depende da cor: o TalkBack diz "menos".
+- [ ] Uma correção que o saldo não cobria: a linha "Ajuste da revisão" lê a tarefa e "Sua família cobriu 7" junto.
+- [ ] Sem nada ainda: "Seus cristais vão aparecer aqui" (título) e "Cada tarefa feita traz cristais. Eles aparecem nesta lista.", com o saldo 0.
+- [ ] Uma tarefa confirmada na web com a tela aberta: a linha nova aparece em cima e o saldo muda, sem o foco pular.
+- [ ] Erro de leitura: "Não deu para abrir seus cristais" e um botão para tentar de novo.
+
+## 11. Área do responsável no celular (bloco 4)
+
+### Entrar como responsável (/guardian-login)
+
+Ordem:
+1. "Entrar como responsável" (título)
+2. "Use o e-mail e a senha da sua conta. No celular você vê os alertas e as confirmações; as tarefas são criadas na web."
+3. "E-mail", caixa de edição (teclado de e-mail)
+4. "Senha", caixa de edição de senha, e "Mostrar senha" (botão), que vira "Esconder senha"
+5. "Entrar" (botão)
+6. "Voltar" (botão)
+
+- [ ] "Entrar" com os campos vazios: "Informe o e-mail." e "Informe a senha." são lidos com cada campo, e o foco vai para o primeiro com erro.
+- [ ] Senha errada: "Não deu para entrar" e "E-mail ou senha não conferem." são anunciados e recebem o foco.
+- [ ] Conta sem família: "Esta conta ainda não tem uma família. Termine o cadastro na web e entre de novo."
+- [ ] Enquanto entra: "Entrando…" e "ocupado".
+- [ ] A senha nunca é lida em voz alta letra por letra fora do campo (o TalkBack diz "ponto" ou fica em silêncio, conforme a configuração de "Falar senhas").
+
+### As abas
+
+- [ ] A barra de baixo é lida como "Área do responsável", com as abas "Alertas", "Confirmações" e "Filhos"; a aba com novidades diz o número: "Alertas, 3 novos".
+- [ ] A aba aberta é lida como "selecionada".
+- [ ] No topo: "Olá, Ana" e "Sair" (botão). "Sair" pergunta antes: "Sair deste celular?", "Para entrar de novo, use o seu e-mail e a sua senha." e os botões; enquanto sai, "Saindo…".
+
+### Alertas
+
+Ordem: "Alertas" (título); "Pedidos de ajuda" (título) e cada pedido ("Luísa pediu ajuda em Arrumar a mochila", "No passo 2", o tempo, "há 3 minutos") com o botão "Marcar como atendido" (lido inteiro: "Marcar como atendido o pedido de Luísa em Arrumar a mochila"); "O que mudou" (título), cada aviso com "Não lida" e "Marcar como lida", e "Marcar todas como lidas".
+
+- [ ] "Marcar como atendido": "Pronto: Luísa vai ver "A ajuda chegou!"." é anunciado sem tocar, e o pedido sai da lista.
+- [ ] Um pedido de ajuda novo, com a aba aberta: aparece sozinho e o número da aba muda.
+- [ ] Vazio: "Tudo tranquilo por aqui" e a descrição.
+
+### Confirmações
+
+Ordem: "Confirmações" (título); "Selecionar todas" (caixa de seleção, "marcada", "não marcada" ou parcialmente marcada), "Nenhuma selecionada" / "2 selecionadas", "Confirmar selecionadas" (botão); por criança, o nome (título) e "2 tarefas"; cada tarefa com "Selecionar Arrumar a mochila" (caixa de seleção), "Concluída hoje às 19h40", a marca ("Sozinho", "Com lembrete" ou "Com ajuda"), "Confirmar" (lido "Confirmar Arrumar a mochila de Luísa") e "Pedir revisão" (lido "Pedir revisão de Arrumar a mochila de Luísa").
+
+- [ ] Confirmar uma: "Confirmada: Arrumar a mochila." é anunciado e o item sai.
+- [ ] Já confirmada por outra pessoa: "1 já tinha sido confirmada por Bruno às 19h02." é anunciado.
+- [ ] "Pedir revisão" abre a folha: "Pedir revisão" (título), a descrição, "O que precisa ajustar?" (caixa de edição) com a dica e o contador "12 de 280"; enviar vazio anuncia "Escreva o que precisa ajustar."; enviado: "Revisão pedida: "Arrumar a mochila" voltou para Luísa.".
+- [ ] Vazio: "Nada esperando por você" e a descrição.
+
+### Filhos
+
+Ordem, para cada filho: o nome (título), "Luísa tem 15 cristais", "Celular conectado" ou "Sem celular conectado", e "Usar como Luísa" (botão) com a dica "Abre o app da criança neste celular. O que ela fizer fica registrado como dela. Para voltar, use a sua biometria ou senha."
+
+- [ ] "Usar como Luísa" abre o Meu dia da Luísa (seção 5) neste celular.
+
+## 12. Modo criança e sair dele (bloco 4)
+
+No modo criança (o celular do responsável usado como a Luísa):
+
+- [ ] No Meu dia, ao lado dos cristais, o botão com o cadeado é lido como "Sair do modo criança".
+- [ ] O gesto de voltar do Android no Meu dia **não** sai do modo criança nem fecha o app para a área do responsável.
+
+Tela de sair (/child-mode-exit), ordem:
+1. "Voltar para a área do responsável" (título)
+2. "Só Ana pode sair. Confirme com a biometria ou com a senha da conta." (sem biometria cadastrada: "Só Ana pode sair. Confirme com a senha da conta.")
+3. "Usar biometria" (botão), só quando o celular tem biometria
+4. "Senha da conta", caixa de edição de senha
+5. "Sair do modo criança" (botão)
+6. "Continuar no modo criança" (botão)
+
+- [ ] "Usar biometria": o pedido do sistema diz "Confirme para sair do modo criança", com "Cancelar". Biometria que não confere: "A biometria não confirmou. Tente de novo ou use a senha." é anunciado.
+- [ ] Senha vazia: "Informe a senha."; senha errada: "A senha não confere."; os dois anunciados e com o foco no aviso.
+- [ ] Enquanto confere: "Conferindo…" e "ocupado".
+- [ ] Certo: volta para a área do responsável, na aba "Alertas".
+- [ ] "Continuar no modo criança" volta para o Meu dia, sem pedir nada.
+
+## 13. Lembretes (bloco 4)
+
+- [ ] Antes do pedido do sistema: "Posso te avisar na hora das tarefas?", a explicação e os botões "Ativar avisos" e "Agora não".
+- [ ] Avisos negados: "Os avisos das tarefas estão desligados. Dá para ligar nas configurações do celular." e "Abrir configurações".
+- [ ] A notificação é lida como "Agora: Arrumar a mochila. Oi, Luísa! Quando quiser, é só tocar para abrir." (só o primeiro nome e a tarefa).
+
+## 14. Fora das telas
+
+- [ ] Instalação do APK: o Android pede a câmera só quando a pessoa toca em "Ler QR code", e as notificações (Android 13 ou mais novo) só depois de "Ativar avisos". A biometria não pede permissão na hora: é usada só em "Usar biometria". Configurações > Apps > Hackathon FIAP > Permissões mostra "Câmera" e "Notificações".
 - [ ] Na tela inicial do celular, o ícone é lido como "Hackathon FIAP".

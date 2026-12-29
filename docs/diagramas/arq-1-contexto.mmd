@@ -4,7 +4,7 @@ flowchart LR
   S[["[Nome do app]<br/>Rotina com autonomia"]]
   V["Vercel<br/>(hospeda a web)"]
   E["Expo / EAS<br/>(gera o APK)"]
-  SB["Supabase<br/>(Postgres, Auth, Realtime,<br/>Edge Functions, Storage)"]
+  SB["Supabase<br/>(Postgres com funções e RLS,<br/>Auth, Realtime, Storage)"]
   R -- "organizam tarefas, confirmam,<br/>acompanham (web e celular)" --> S
   C -- "seguem o dia, pedem ajuda,<br/>trocam cristais (celular)" --> S
   S -- "dados, login, tempo real" --> SB
