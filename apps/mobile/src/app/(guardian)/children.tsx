@@ -1,3 +1,5 @@
 import { ChildrenScreen } from '@/features/guardian/components/children-screen';
 
-export default ChildrenScreen;
+export default function ChildrenRoute() {
+  return <ChildrenScreen />;
+}

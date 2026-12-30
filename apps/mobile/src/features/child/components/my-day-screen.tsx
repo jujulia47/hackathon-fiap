@@ -365,6 +365,18 @@ export function MyDay({ childId, name, timeZone, mode, childModeOf }: MyDayProps
         {content()}
         {/* The reminders are of the child's own phone, never of a guardian's in the child's mode. */}
         {childModeOf ? null : <RemindersIntro hasTimedTask={hasTimedTask} />}
+        {/* The child's own phone: a quiet way in for the guardians (B5-0), at the end, behind their password. */}
+        {childModeOf ? null : (
+          <Button
+            testID="parents-area-open"
+            variant="ghost"
+            icon="lock"
+            accessibilityHint={messages.parentsArea.openHint}
+            onPress={() => router.push('/parent-login')}
+          >
+            {messages.parentsArea.open}
+          </Button>
+        )}
         <DevTools />
       </ScrollView>
     </SafeAreaView>

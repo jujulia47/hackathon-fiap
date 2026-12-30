@@ -29,3 +29,19 @@ export function createSupabaseMobileClient({ url, key, storage }: MobileClientOp
     auth: { storage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
   });
 }
+
+/** Where the session of a memory-only client says it lives (no storage is ever touched with it). */
+export const MEMORY_SESSION_KEY = 'sb-memory-session';
+
+/**
+ * A second Supabase client for the phone that never persists its session (B5-0, ADR-019): the
+ * parents' area on the child's paired phone. The session lives in this client's memory only (no
+ * AsyncStorage, no SecureStore), so the child's client, its session and its storage stay as they
+ * were, and closing the app ends it. Its own storage key, so the two clients never share a lock or a
+ * key. The token refreshes on its own while it lives.
+ */
+export function createSupabaseMemoryClient({ url, key }: Omit<MobileClientOptions, 'storage'>): DatabaseClient {
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false, storageKey: MEMORY_SESSION_KEY },
+  });
+}

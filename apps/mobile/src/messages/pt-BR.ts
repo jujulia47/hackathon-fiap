@@ -181,6 +181,25 @@ export const messages = {
       password_required: 'Informe a senha.',
     },
   },
+  /**
+   * "Área dos pais" on the child's paired phone (B5-0, ADR-019): a guardian of the family enters with
+   * the password for a while; the phone stays the child's. Back to the child asks for nothing.
+   */
+  parentsArea: {
+    open: 'Área dos pais',
+    openHint: 'Pede o e-mail e a senha de um responsável',
+    title: 'Área dos pais',
+    description: (child: string) =>
+      `Para quem cuida de ${child}: entre com o seu e-mail e a sua senha. O celular continua conectado a ${child}.`,
+    otherFamily: (child: string) => `Esta conta não é de um responsável de ${child}. O celular continua de ${child}.`,
+    back: (child: string) => `Voltar para ${child}`,
+    backHint: 'Fecha a área dos pais neste celular',
+    /** Said on "Meu dia" when the guardian's session ended by itself. */
+    ended: {
+      idle: (minutes: number) => `A área dos pais fechou depois de ${minutes} minutos sem uso.`,
+      background: 'A área dos pais fechou porque o app ficou em segundo plano.',
+    },
+  },
   // The opening screen, while the app checks the session saved on the phone.
   start: {
     checking: 'Abrindo…',

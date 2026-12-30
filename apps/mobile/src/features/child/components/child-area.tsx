@@ -3,6 +3,7 @@ import { Redirect, Stack } from 'expo-router';
 import { LoadingState } from '@/components/ui/loading-state';
 import { useChildModeBack } from '@/features/child-mode/hooks/use-child-mode-back';
 import { EntryScreen } from '@/features/entry/components/screen';
+import { ParentsAreaProvider } from '@/features/parents-area/components/parents-area-provider';
 import { useTouchDevice } from '@/features/child/hooks/use-touch-device';
 import { ReminderSync } from '@/features/reminders/components/reminder-sync';
 import { useGetStartStateQuery } from '@/lib/store';
@@ -14,7 +15,8 @@ import { useTheme } from '@/theme/theme-provider';
  * (ADR-019). When the check says otherwise (the phone was disconnected while open), back to the
  * start, which leads to the right screen. In the child's mode the phone is not the child's: no
  * last_seen_at for her device, no local reminders (they belong to her own phone), and the back button
- * does not leave the mode.
+ * does not leave the mode. On the child's own phone, the parents' area (B5-0) opens inside this
+ * group, so the child's area, her reminders and her session stay as they are underneath it.
  */
 export function ChildArea() {
   const theme = useTheme();
@@ -35,7 +37,7 @@ export function ChildArea() {
   // The reminders show the first name only (never the full name).
   const firstName = profile.displayName.split(' ')[0] ?? profile.displayName;
   return (
-    <>
+    <ParentsAreaProvider>
       {acting ? null : <ReminderSync childId={profile.id} firstName={firstName} timeZone={family.timezone} />}
       <Stack
         screenOptions={{
@@ -44,6 +46,6 @@ export function ChildArea() {
           animation: theme.reducedMotion ? 'none' : 'default',
         }}
       />
-    </>
+    </ParentsAreaProvider>
   );
 }

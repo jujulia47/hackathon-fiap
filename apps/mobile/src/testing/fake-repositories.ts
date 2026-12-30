@@ -148,6 +148,11 @@ export interface FakeOptions {
   /** The open help requests and "O que mudou" (B4-8). */
   helpRequests?: OpenHelpRequest[];
   notices?: SystemNoticeEntry[];
+  /**
+   * "Área dos pais" on the child's phone (B5-0): what the sign-in answers (null: it works, else the
+   * AuthError's code) and the guardian's side behind it (another set of fakes, on its own "client").
+   */
+  parents?: { signIn?: AuthErrorCode | null } & Pick<FakeOptions, 'context' | 'queue' | 'helpRequests' | 'notices' | 'members'>;
 }
 
 /** An entry of Luísa's statement: a credit of "Arrumar a cama", by herself, unless told otherwise. */
@@ -554,7 +559,7 @@ function fakeFamilyChannel() {
   };
 }
 
-export function fakeRepositories({
+function baseFakeRepositories({
   userId = null,
   context = FAKE_CHILD_CONTEXT,
   pair = FAKE_CHILD_CONTEXT,
@@ -569,7 +574,7 @@ export function fakeRepositories({
   queue = [],
   helpRequests = [],
   notices = [],
-}: FakeOptions = {}) {
+}: Omit<FakeOptions, 'parents'> = {}) {
   // The day's rows, copied: choosing an option changes them, as the database would.
   const dayRows = isError(day) ? day : (JSON.parse(JSON.stringify(day)) as OccurrenceListItem[]);
   const session = {
@@ -641,5 +646,31 @@ export function fakeRepositories({
     guardian: { update, attendHelp },
     current,
     all: repositories as unknown as Repositories,
+  };
+}
+
+type BaseFakes = ReturnType<typeof baseFakeRepositories>;
+
+export function fakeRepositories({ parents = {}, ...options }: FakeOptions = {}) {
+  const base = baseFakeRepositories(options);
+  // The parents' area: each sign-in that works gives a new guardian's session, with its own fakes.
+  const { signIn = null, ...parentsOptions } = parents;
+  const parentsSessions: { fakes: BaseFakes; end: jest.Mock<() => Promise<void>> }[] = [];
+  const parentsArea = {
+    signIn: jest.fn((_input: { email: string; password: string }) => {
+      if (signIn !== null) return Promise.resolve({ ok: false as const, code: signIn });
+      const fakes = baseFakeRepositories({ userId: 'parent-user', context: FAKE_GUARDIAN_CONTEXT, ...parentsOptions });
+      const end = jest.fn(() => Promise.resolve());
+      parentsSessions.push({ fakes, end });
+      return Promise.resolve({ ok: true as const, session: { repositories: fakes.all, end } });
+    }),
+  };
+  // The same object the store reads: the port joins it.
+  Object.assign(base.all, { parentsArea });
+  return {
+    ...base,
+    parentsArea,
+    /** The guardian's sessions the parents' area opened, oldest first. */
+    parentsSessions,
   };
 }

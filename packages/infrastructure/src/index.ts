@@ -4,7 +4,13 @@ export { checkPassword, type PasswordCheckSettings } from './auth/password-check
 export { refreshSession, type SessionClaims } from './auth/session';
 export { SupabaseAuthRepository, toAuthError } from './auth/supabase-auth-repository';
 export { createSupabaseBrowserClient, type BrowserClientOptions } from './supabase/browser-client';
-export { createSupabaseMobileClient, type MobileClientOptions, type SessionStorage } from './supabase/mobile-client';
+export {
+  createSupabaseMemoryClient,
+  createSupabaseMobileClient,
+  MEMORY_SESSION_KEY,
+  type MobileClientOptions,
+  type SessionStorage,
+} from './supabase/mobile-client';
 export { createSupabaseServerClient, type ServerClientOptions } from './supabase/server-client';
 export type { DatabaseClient } from './supabase/client';
 export { runQuery, toRepositoryError } from './supabase/errors';

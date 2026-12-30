@@ -1,6 +1,6 @@
 import { unreadAlertCount, type MyContext } from '@hackathon/core';
 import { Redirect, Slot, usePathname, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -26,10 +26,15 @@ const text = messages.guardian;
 export const GUARDIAN_TABS = ['alerts', 'confirmations', 'children'] as const;
 export type GuardianTab = (typeof GUARDIAN_TABS)[number];
 
-const TAB_PATHS = { alerts: '/alerts', confirmations: '/confirmations', children: '/children' } as const satisfies Record<GuardianTab, string>;
+/** The tabs' paths: at the root on the guardian's phone, under /parent in the parents' area (B5-0). */
+export type GuardianBasePath = '' | '/parent';
 
-function tabOf(pathname: string): GuardianTab {
-  return GUARDIAN_TABS.find((tab) => pathname === TAB_PATHS[tab]) ?? 'alerts';
+function tabPath(base: GuardianBasePath, tab: GuardianTab) {
+  return `${base}/${tab}` as const;
+}
+
+function tabOf(base: GuardianBasePath, pathname: string): GuardianTab {
+  return GUARDIAN_TABS.find((tab) => pathname === tabPath(base, tab)) ?? 'alerts';
 }
 
 /** "Sair": asks first (the phone forgets the guardian's session), then back to the welcome. */
@@ -62,8 +67,16 @@ function SignOutButton() {
   );
 }
 
+export type GuardianShellProps = {
+  context: MyContext;
+  /** Where the tabs live (default: the guardian's phone). */
+  basePath?: GuardianBasePath;
+  /** The header's button: "Sair" on the guardian's phone, "Voltar para [nome]" in the parents' area. */
+  headerAction: ReactNode;
+};
+
 /** The header, the tab's screen and the tabs with their live counts. */
-function GuardianShell({ context }: { context: MyContext }) {
+export function GuardianShell({ context, basePath = '', headerAction }: GuardianShellProps) {
   const theme = useTheme();
   const router = useRouter();
   const pathname = usePathname();
@@ -88,7 +101,7 @@ function GuardianShell({ context }: { context: MyContext }) {
         <Text variant="body-lg" bold>
           {text.hello(firstName)}
         </Text>
-        <SignOutButton />
+        {headerAction}
       </View>
       <View style={{ flex: 1 }}>
         <Slot />
@@ -96,8 +109,8 @@ function GuardianShell({ context }: { context: MyContext }) {
       <View style={{ paddingHorizontal: theme.spacing['space-4'], paddingBottom: theme.spacing['space-2'] }}>
         <TabBar
           accessibilityLabel={text.tabsLabel}
-          active={tabOf(pathname)}
-          onChange={(tab) => router.replace(TAB_PATHS[tab])}
+          active={tabOf(basePath, pathname)}
+          onChange={(tab) => router.replace(tabPath(basePath, tab))}
           tabs={[
             {
               key: 'alerts',
@@ -135,5 +148,5 @@ export function GuardianArea() {
       </EntryScreen>
     );
   }
-  return <GuardianShell context={start.data.context} />;
+  return <GuardianShell context={start.data.context} headerAction={<SignOutButton />} />;
 }

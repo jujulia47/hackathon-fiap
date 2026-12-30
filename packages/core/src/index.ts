@@ -24,6 +24,14 @@ export {
   type BiometricsState,
   type ChildModeExit,
 } from './acting/child-mode';
+export {
+  PARENTS_AREA_LIMITS,
+  parentsAreaAccess,
+  parentsAreaTimeout,
+  type ParentsAreaAccess,
+  type ParentsAreaClock,
+  type ParentsAreaTimeout,
+} from './acting/parents-area';
 export { DEFAULT_RULES_CONFIG, type RulesConfig } from './rules-config';
 export {
   addDays,

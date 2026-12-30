@@ -19,7 +19,8 @@ import type {
 
 /**
  * The session saved on this phone: a child's (an anonymous user paired with her, ADR-018) or a
- * guardian's (email and password, B4-8). Never both: one signs out before the other signs in.
+ * guardian's (email and password, B4-8). Never both: one signs out before the other signs in. The
+ * parents' area on the child's phone (B5-0) is not this session: it lives in a second client, in memory.
  */
 export interface PhoneSession {
   /** The user of the saved session; null without one; an infrastructure error offline. */
@@ -50,6 +51,25 @@ export interface ChildModeStore {
   set(childId: string | null): Promise<void>;
 }
 
+/**
+ * The guardian's session on the child's paired phone ("Área dos pais", B5-0, ADR-019): a second
+ * client beside the child's, in memory only. Its repositories read and act as the guardian; the
+ * child's client, session and storage never change.
+ */
+export interface ParentsAreaSession {
+  /** The repositories on the guardian's client (no "Usar como", no anonymous sign-in). */
+  repositories: Repositories;
+  /** Ends the guardian's session on this phone only (scope local) and closes its channels. Never fails. */
+  end(): Promise<void>;
+}
+
+export type ParentsAreaSignIn = { ok: true; session: ParentsAreaSession } | { ok: false; code: AuthErrorCode };
+
+export interface ParentsAreaPort {
+  /** Email and password on a new memory-only client. Nothing is saved on the phone. */
+  signIn(input: SignInInput): Promise<ParentsAreaSignIn>;
+}
+
 /** What the store and the screens call: the ports of the core plus the phone's session. */
 export interface Repositories {
   family: FamilyRepository;
@@ -75,6 +95,8 @@ export interface Repositories {
   /** The child's balance, crystals on the way and statement, live (B4-7). */
   crystals: CrystalRepository;
   session: PhoneSession;
+  /** "Área dos pais" on the child's paired phone (B5-0). */
+  parentsArea: ParentsAreaPort;
 }
 
 export type GetRepositories = () => Repositories;

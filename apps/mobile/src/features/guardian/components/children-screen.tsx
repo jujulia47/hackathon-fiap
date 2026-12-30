@@ -21,8 +21,8 @@ import { useTheme } from '@/theme/theme-provider';
 
 const text = messages.guardian.children;
 
-/** One child: the balance (live, the family's channel), the phone and "Usar como [nome]". */
-function ChildRow({ child, onUseAs, entering }: { child: ChildMember; onUseAs: () => void; entering: boolean }) {
+/** One child: the balance (live, the family's channel), the phone and, when offered, "Usar como [nome]". */
+function ChildRow({ child, onUseAs, entering }: { child: ChildMember; onUseAs: (() => void) | null; entering: boolean }) {
   const theme = useTheme();
   const summary = useGetCrystalSummaryQuery(child.id);
   const firstName = child.displayName.split(' ')[0] ?? child.displayName;
@@ -50,9 +50,11 @@ function ChildRow({ child, onUseAs, entering }: { child: ChildMember; onUseAs: (
             {summary.data.onTheWay > 0 ? <CrystalChip amount={summary.data.onTheWay} variant="pending" /> : null}
           </View>
         ) : null}
-        <Button block variant="secondary" icon="child" loading={entering} loadingText={messages.ui.loading} onPress={onUseAs}>
-          {text.useAs(firstName)}
-        </Button>
+        {onUseAs ? (
+          <Button block variant="secondary" icon="child" loading={entering} loadingText={messages.ui.loading} onPress={onUseAs}>
+            {text.useAs(firstName)}
+          </Button>
+        ) : null}
       </View>
     </Card>
   );
@@ -61,9 +63,10 @@ function ChildRow({ child, onUseAs, entering }: { child: ChildMember; onUseAs: (
 /**
  * Filhos (B4-8): the family's children with their balance, and "Usar como [nome]" (ADR-019): the
  * phone opens the child's area, and what the child does there is hers in the database. The children
- * are created on the web; here they are only listed.
+ * are created on the web; here they are only listed. In the parents' area on the child's own phone
+ * (B5-0) there is no "Usar como": the phone is already the child's (actAs false).
  */
-export function ChildrenScreen() {
+export function ChildrenScreen({ actAs = true }: { actAs?: boolean }) {
   const theme = useTheme();
   const router = useRouter();
   const context = useGuardianContext();
@@ -90,15 +93,17 @@ export function ChildrenScreen() {
     if (children.length === 0) return <EmptyState icon="family" title={text.emptyTitle} description={text.emptyDescription} />;
     return (
       <View style={{ gap: theme.spacing['space-3'] }}>
-        <Text variant="body" color="ink-muted">
-          {text.useAsHint}
-        </Text>
+        {actAs ? (
+          <Text variant="body" color="ink-muted">
+            {text.useAsHint}
+          </Text>
+        ) : null}
         {children.map((child) => (
           <ChildRow
             key={child.id}
             child={child}
             entering={isLoading && originalArgs?.child.id === child.id}
-            onUseAs={() => void startChildMode(context, child)}
+            onUseAs={actAs ? () => void startChildMode(context, child) : null}
           />
         ))}
       </View>
