@@ -312,6 +312,7 @@ No celular pareado da própria criança (não no modo "Usar como"):
 - [ ] Dentro: as abas da seção 11. No topo, "Olá, Ana" e "Voltar para Luísa" (botão), com a dica "Fecha a área dos pais neste celular". Não existe "Sair" nem "Usar como".
 - [ ] "Voltar para Luísa" volta ao Meu dia sem pedir nada. O gesto de voltar do Android faz o mesmo.
 - [ ] Depois de 10 minutos sem tocar: volta ao Meu dia e anuncia "A área dos pais fechou depois de 10 minutos sem uso.". Depois de mais de 1 minuto em segundo plano, ao voltar: "A área dos pais fechou porque o app ficou em segundo plano.".
+- [ ] Com a área aberta, tocar num lembrete: abre a tarefa. O gesto de voltar leva ao Meu dia, não à área dos pais. Abrir "Área dos pais" de novo pede a senha.
 
 ## 13. Lembretes (bloco 4)
 

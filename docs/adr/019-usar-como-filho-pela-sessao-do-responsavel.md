@@ -49,7 +49,8 @@ Opções consideradas:
 - A sessão temporária termina sozinha:
   - ao ficar mais de 1 minuto em segundo plano, conferido na volta, porque os timers não rodam em segundo plano;
   - depois de 10 minutos sem toque na área;
-  - ao fechar o app, porque só existia na memória.
+  - ao fechar o app, porque só existia na memória;
+  - ao sair das rotas da área por qualquer caminho (adendo B5-0b, abaixo).
 
   Os números ficam em `PARENTS_AREA_LIMITS` (core), e não no `rules_config`: valem só no celular, e o banco não distingue essa sessão da sessão da web.
 - A área abre dentro do grupo da criança. A área dela (lembretes, `touch_device`, Realtime do dia) continua montada por baixo e não é desfeita.
@@ -60,3 +61,19 @@ Opções consideradas:
 - Duas sessões vivem ao mesmo tempo no aparelho, cada uma no seu cliente. O banco não precisa saber disso: a RLS e as funções veem um responsável comum.
 - Quem tem a senha de um responsável da família entra, como na web. A senha nunca fica salva no aparelho.
 - Uma tela nova da área do responsável no celular aparece nos dois lugares se for posta nas abas (`GuardianShell` com o prefixo `/parent`). Se ela usar algo da sessão do aparelho, precisa conferir em qual dos dois clientes está.
+
+## Adendo de 30/12/2026 (B5-0b): a área fecha ao sair das rotas dela
+
+**Limitação do B5-0 (resolvida):** a sessão dos pais só terminava pelo "Voltar para [nome]", pelo voltar do Android, pelos limites de tempo e ao fechar o app. Tocar num lembrete com a área aberta empilhava a tarefa por cima: a área continuava montada por baixo, com a sessão viva, e o voltar levava de volta a ela sem senha.
+
+**Decisão:**
+- A área termina **sempre que o endereço sai de `/parent-login` e `/parent/*`**, por qualquer caminho: lembrete (deep link), link externo ou troca de rota programática.
+  - O `ParentsAreaProvider` fica na área da criança, sempre montado, e observa o endereço (`usePathname`). Ao sair, chama o mesmo `close` do "Voltar para [nome]": `signOut` local do cliente temporário e canais fechados.
+  - O store da área é esvaziado (`resetApiState`) quando ela sai da tela.
+- O que sobra da área na pilha, se alguma coisa foi empilhada por cima, não reabre nada. Quando volta a ficar em foco (pelo voltar), desce até o Meu dia (`dismissTo('/home')`).
+- O toque num lembrete **substitui a pilha** em vez de empilhar: desce até o Meu dia e abre a tarefa por cima dele. O voltar da tarefa leva sempre ao Meu dia, venha de onde vier.
+- Um login que termina depois que a navegação saiu da tela de login (um lembrete tocado enquanto ele conferia) não abre a área: a sessão recém-criada termina na hora.
+
+**Consequências:**
+- Uma rota nova da área precisa ficar sob `/parent` para não fechar a sessão ao ser aberta (`isParentsAreaPath`).
+- Tocar num lembrete descarta as outras telas abertas no celular da criança, não só a área dos pais. É a regra nova para todos.

@@ -36,7 +36,7 @@ Complementa `fase5/decisoes-de-produto.md`. Entre parênteses, o requisito que a
 - Responsável: login com e-mail e senha.
 - Filho: código de conexão ou QR. Entra direto no Meu dia, sem senha. Sessão salva no aparelho; conectar um celular novo desconecta o anterior.
 - No celular do responsável: "Usar como [filho]" abre o modo criança; sair pede a senha do responsável ou a biometria.
-- No celular pareado da criança: "Área dos pais", no fim do Meu dia, pede o e-mail e a senha de um responsável da família (nunca a biometria) e abre as abas do responsável sem desfazer o pareamento. "Voltar para [nome]" não pede nada. A área fecha sozinha depois de 1 minuto em segundo plano, de 10 minutos sem toque ou ao fechar o app (ADR-019, adendo B5-0).
+- No celular pareado da criança: "Área dos pais", no fim do Meu dia, pede o e-mail e a senha de um responsável da família (nunca a biometria) e abre as abas do responsável sem desfazer o pareamento. "Voltar para [nome]" não pede nada. A área fecha sozinha depois de 1 minuto em segundo plano, de 10 minutos sem toque, ao fechar o app ou ao sair das rotas dela por qualquer caminho, como o toque num lembrete (ADR-019, adendos B5-0 e B5-0b). O lembrete abre a tarefa sobre o Meu dia; o voltar leva ao Meu dia, nunca à área.
 - Reflexões do adolescente: na primeira vez, o app oferece criar um PIN só para elas.
 - Primeiro acesso da criança: tour lúdico com voz, dentro da metáfora ("Esse é o seu mapa…").
 
