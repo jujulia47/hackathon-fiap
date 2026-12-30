@@ -116,6 +116,8 @@ export function fakeNoticeEntry(overrides: Partial<SystemNoticeEntry> & { id: st
     task: { id: 'task-9', title: 'Arrumar a cama' },
     read: false,
     scheduledAt: null,
+    details: { skillName: null, level: null, badge: null },
+    pending: false,
     ...overrides,
   };
 }
@@ -351,6 +353,7 @@ const answer = <T,>(value: T | RepositoryError) => Promise.resolve(isError(value
 function fakeOccurrenceActions(initial: OccurrenceDetail[], mode: 'child' | 'teen', dayRows: () => OccurrenceListItem[]) {
   const details = new Map(initial.map((detail) => [detail.id, JSON.parse(JSON.stringify(detail)) as OccurrenceDetail]));
   let helpCount = 0;
+  let focusEarned = false;
 
   // Answers are copies: the store freezes what it receives, and the fake keeps changing its own rows.
   const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -428,6 +431,15 @@ function fakeOccurrenceActions(initial: OccurrenceDetail[], mode: 'child' | 'tee
       };
       detail.helpRequests.push(request);
       return answer<HelpRequest>(copy(request));
+    }),
+    /** B5-1: Concentração, once; only a task in progress with a suggested time. */
+    finishFocus: jest.fn((occurrenceId: string) => {
+      const detail = details.get(occurrenceId);
+      if (!detail) return answer<boolean>(ruleError('not_found'));
+      if (detail.status !== 'in_progress' || detail.task.timerMinutes === null) return answer<boolean>(ruleError('invalid_transition'));
+      const first = !focusEarned;
+      focusEarned = true;
+      return answer<boolean>(first);
     }),
     /** A change made elsewhere (a guardian approves, asks a review or cancels). */
     update: (id: string, change: Partial<OccurrenceDetail>) => {
@@ -524,6 +536,15 @@ function fakeAlerts(helpRequests: OpenHelpRequest[], notices: SystemNoticeEntry[
     }),
     attendHelpRequest: jest.fn((id: string) => {
       help = help.filter((request) => request.id !== id);
+      return answer<void>(undefined);
+    }),
+    // B5-1: answering a release suggestion answers it and reads it (the phone does not answer yet).
+    acceptConfirmationRelease: jest.fn((taskId: string) => {
+      for (const entry of entries) if (entry.task?.id === taskId && entry.pending) Object.assign(entry, { pending: false, read: true });
+      return answer<void>(undefined);
+    }),
+    declineConfirmationRelease: jest.fn((taskId: string) => {
+      for (const entry of entries) if (entry.task?.id === taskId && entry.pending) Object.assign(entry, { pending: false, read: true });
       return answer<void>(undefined);
     }),
     /** A new help request arrives (a child asked on her phone). */

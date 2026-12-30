@@ -197,6 +197,21 @@ describe('Alertas', () => {
     expect(screen.getByText('Bruno mudou o horário de hoje de Arrumar a cama de Luísa para 16h30.')).toBeOnTheScreen();
   });
 
+  it('B5-1: the level, the badge and the confidence suggestion, in the web\'s words (answered on the web)', async () => {
+    await openGuardian('/alerts', {
+      notices: [
+        fakeNoticeEntry({ id: 'n1', action: 'level_up', entity: 'skill', task: null, details: { skillName: 'Organização', level: 'with_reminder', badge: null } }),
+        fakeNoticeEntry({ id: 'n2', seq: 2, action: 'award_badge', entity: 'badge', task: null, details: { skillName: 'Organização', level: null, badge: 'path_opened' } }),
+        fakeNoticeEntry({ id: 'n3', seq: 3, action: 'suggest_release_confirmation', entity: 'task', pending: true }),
+      ],
+    });
+    expect(await screen.findByText('Organização de Luísa subiu para com lembrete.')).toBeOnTheScreen();
+    expect(screen.getByText('Luísa ganhou o carimbo Caminho aberto · Organização.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Luísa já faz Arrumar a cama por conta própria. Quer que essa tarefa não precise mais de conferência? Responda na web, em Alertas.'),
+    ).toBeOnTheScreen();
+  });
+
   it('"Marcar como atendido": the request leaves, the banner says what the child sees', async () => {
     const fakes = await openGuardian('/alerts', { helpRequests: [fakeHelpRequest({ id: 'help-1' })] });
     await fireEvent.press(await screen.findByRole('button', { name: 'Marcar como atendido o pedido de Luísa em Preparar a mochila' }));

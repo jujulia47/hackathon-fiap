@@ -13,6 +13,18 @@ const text = messages.alerts.system;
 
 /** The id of a notice's "Marcar como lida", so the screen can move the focus to it. */
 export const markReadButtonId = (noticeId: string) => `mark-read-${noticeId}`;
+/** The id of a waiting suggestion's "Liberar a conferência". */
+export const releaseButtonId = (noticeId: string) => `release-${noticeId}`;
+
+/** A release suggestion that still waits (B5-1): its two answers instead of "Marcar como lida". */
+export interface NoticeSuggestion {
+  /** The task and the child, for screen readers: which task each button answers. */
+  target: string;
+  /** Which answer is running, if any. */
+  answering: 'release' | 'keep' | null;
+  onRelease: () => void;
+  onKeep: () => void;
+}
 
 export interface NoticeRowProps {
   notice: SystemNotice;
@@ -24,13 +36,16 @@ export interface NoticeRowProps {
   /** Another marking is running: the button waits. */
   busy: boolean;
   onMarkRead: () => void;
+  /** Only for a release suggestion that still waits (notice.pending). */
+  suggestion?: NoticeSuggestion;
 }
 
 /**
  * One change the system made. Unread: the card surface, the word "Não lida" (not color alone) and
- * "Marcar como lida"; read: the sunken surface and "Lida".
+ * "Marcar como lida"; read: the sunken surface and "Lida". A release suggestion that still waits
+ * (B5-1) has its answers, "Liberar a conferência" and "Manter a conferência", read or not.
  */
-export function NoticeRow({ notice, line, now, marking, busy, onMarkRead }: NoticeRowProps) {
+export function NoticeRow({ notice, line, now, marking, busy, onMarkRead, suggestion }: NoticeRowProps) {
   return (
     <li
       data-notice-id={notice.id}
@@ -56,7 +71,32 @@ export function NoticeRow({ notice, line, now, marking, busy, onMarkRead }: Noti
           </p>
         </div>
       </div>
-      {notice.read ? null : (
+      {suggestion ? (
+        <div className="flex flex-wrap gap-2 sm:justify-end">
+          <Button
+            id={releaseButtonId(notice.id)}
+            variant="primary"
+            icon={<Icon name="key" className="size-icon-sm" />}
+            loading={suggestion.answering === 'release'}
+            loadingText={text.suggestion.releasing}
+            disabled={busy && suggestion.answering !== 'release'}
+            onClick={suggestion.onRelease}
+          >
+            {text.suggestion.release}
+            <span className="sr-only">{suggestion.target}</span>
+          </Button>
+          <Button
+            variant="secondary"
+            loading={suggestion.answering === 'keep'}
+            loadingText={text.suggestion.keeping}
+            disabled={busy && suggestion.answering !== 'keep'}
+            onClick={suggestion.onKeep}
+          >
+            {text.suggestion.keep}
+            <span className="sr-only">{suggestion.target}</span>
+          </Button>
+        </div>
+      ) : notice.read ? null : (
         <div className="flex flex-wrap gap-2 sm:justify-end">
           <Button
             id={markReadButtonId(notice.id)}

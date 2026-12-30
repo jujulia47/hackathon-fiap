@@ -11,13 +11,15 @@ import { Heading } from '@/components/ui/heading';
 import { LoadingState } from '@/components/ui/loading-state';
 import { useToast } from '@/components/ui/toast';
 import { HelpRequestRow, attendButtonId } from '@/features/alerts/components/help-request-row';
-import { NoticeRow, markReadButtonId } from '@/features/alerts/components/notice-row';
+import { NoticeRow, markReadButtonId, releaseButtonId } from '@/features/alerts/components/notice-row';
 import { noticeLine } from '@/features/alerts/lib/alert-labels';
 import { useMyContext } from '@/hooks/use-my-context';
 import { errorMessage } from '@/lib/errors/error-message';
 import {
   asRepositoryError,
+  useAcceptConfirmationReleaseMutation,
   useAttendHelpRequestMutation,
+  useDeclineConfirmationReleaseMutation,
   useListMembersQuery,
   useListOpenHelpRequestsQuery,
   useListSystemNoticesQuery,
@@ -32,6 +34,10 @@ const SYSTEM_TITLE_ID = 'alerts-system-title';
 const MARK_ALL_ID = 'alerts-mark-all';
 
 const isChild = (member: { kind: string }): member is ChildMember => member.kind === 'child';
+
+/** A release suggestion nobody answered yet, with its task (B5-1). */
+const isWaitingSuggestion = (notice: SystemNotice) =>
+  notice.kind === 'confirmation_release_suggested' && notice.pending && notice.task !== null;
 
 /** The next item's button after the one that leaves (in order), else the previous one, else the fallback. */
 function nextOf<T extends { id: string }>(items: readonly T[], leaving: string, idOf: (item: T) => string, fallback: string) {
@@ -49,7 +55,8 @@ export interface AlertsScreenProps {
 /**
  * /alerts (B4-2): the children's open help requests ("Marcar como atendido": the child's phone shows
  * "A ajuda chegou!") and what the system did by itself (24h approvals, the end of the day, routine
- * changes, a phone disconnected), newest first, read or not read by this guardian. Live through the
+ * changes, a phone disconnected; since B5-1 the levels, the badges and the confidence suggestions,
+ * answered here), newest first, read or not read by this guardian. Live through the
  * family's channel (the shell). Results go to the Toast; errors stay on the page.
  */
 export function AlertsScreen({ now }: AlertsScreenProps) {
@@ -60,10 +67,13 @@ export function AlertsScreen({ now }: AlertsScreenProps) {
   const notices = useListSystemNoticesQuery();
   const [attend] = useAttendHelpRequestMutation();
   const [markRead] = useMarkNoticesReadMutation();
+  const [acceptRelease] = useAcceptConfirmationReleaseMutation();
+  const [declineRelease] = useDeclineConfirmationReleaseMutation();
   const toast = useToast();
 
   const [attendingId, setAttendingId] = useState<string | null>(null);
   const [markingIds, setMarkingIds] = useState<readonly string[]>([]);
+  const [answering, setAnswering] = useState<{ noticeId: string; answer: 'release' | 'keep' } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   // Where the focus goes after an action, by element id: moved after the render that follows it
   // (the buttons were disabled while it ran, and a disabled button takes no focus).
@@ -105,7 +115,9 @@ export function AlertsScreen({ now }: AlertsScreenProps) {
   const helpList: OpenHelpRequest[] = help.data;
   const noticeList: SystemNotice[] = notices.data;
   const unread = noticeList.filter((notice) => !notice.read);
-  const busy = attendingId !== null || markingIds.length > 0;
+  const busy = attendingId !== null || markingIds.length > 0 || answering !== null;
+  // The release suggestions that still wait (B5-1): their answers, in the list's order.
+  const waiting = noticeList.filter(isWaitingSuggestion);
 
   const attendOne = async (request: OpenHelpRequest) => {
     setActionError(null);
@@ -134,6 +146,25 @@ export function AlertsScreen({ now }: AlertsScreenProps) {
       setActionError(errorMessage(asRepositoryError(error)));
     } finally {
       setMarkingIds([]);
+    }
+  };
+
+  // "Liberar a conferência" / "Manter a conferência": the answer reads the notice too. The focus
+  // goes to the next suggestion that waits, else to the section's title.
+  const answer = async (notice: SystemNotice, choice: 'release' | 'keep') => {
+    const taskId = notice.task?.id;
+    if (!taskId || busy) return;
+    setActionError(null);
+    setAnswering({ noticeId: notice.id, answer: choice });
+    const title = notice.task?.title ?? text.system.someTask;
+    try {
+      await (choice === 'release' ? acceptRelease(taskId) : declineRelease(taskId)).unwrap();
+      focusTarget.current = nextOf(waiting, notice.id, (item) => releaseButtonId(item.id), SYSTEM_TITLE_ID);
+      toast.show({ variant: 'success', message: choice === 'release' ? text.system.suggestion.released(title) : text.system.suggestion.kept(title) });
+    } catch (error) {
+      setActionError(errorMessage(asRepositoryError(error)));
+    } finally {
+      setAnswering(null);
     }
   };
 
@@ -211,6 +242,19 @@ export function AlertsScreen({ now }: AlertsScreenProps) {
                     busy={busy}
                     onMarkRead={() =>
                       void mark([notice.id], nextOf(unread, notice.id, (item) => markReadButtonId(item.id), SYSTEM_TITLE_ID))
+                    }
+                    suggestion={
+                      isWaitingSuggestion(notice)
+                        ? {
+                            target: text.system.suggestion.target(
+                              notice.task?.title ?? text.system.someTask,
+                              (notice.childId && childName(notice.childId)) || text.system.someone,
+                            ),
+                            answering: answering?.noticeId === notice.id ? answering.answer : null,
+                            onRelease: () => void answer(notice, 'release'),
+                            onKeep: () => void answer(notice, 'keep'),
+                          }
+                        : undefined
                     }
                   />
                 ))}

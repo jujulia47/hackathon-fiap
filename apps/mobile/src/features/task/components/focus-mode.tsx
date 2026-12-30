@@ -1,5 +1,5 @@
 import { useKeepAwake } from 'expo-keep-awake';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,6 +22,8 @@ type FocusModeProps = {
   timer: SuggestedTimer;
   stopping: boolean;
   onStop: () => void;
+  /** B5-1: the focus mode was open, with time left, until the suggested time ended (Concentração). */
+  onTimeUp?: () => void;
 };
 
 /**
@@ -29,14 +31,24 @@ type FocusModeProps = {
  * clock and "Parar", which only pauses. The screen stays on while it is open, and nothing else of the
  * app shows here (its notices wait for the task screen). "Parar" comes first, so a screen reader
  * reaches it before anything else. While it is open the app's reminders do not show (B4-6); the ones
- * that fell inside it come once more right after, if the task is still to do.
+ * that fell inside it come once more right after, if the task is still to do. Open until the
+ * suggested time ends, it tells the screen (onTimeUp): the child earns Concentração (B5-1).
  */
-export function FocusMode({ title, currentStep, hasSteps, timer, stopping, onStop }: FocusModeProps) {
+export function FocusMode({ title, currentStep, hasSteps, timer, stopping, onStop, onTimeUp }: FocusModeProps) {
   useKeepAwake();
   useEffect(() => {
     startFocus(clock.now());
     return () => endFocus(clock.now());
   }, []);
+  // Concentração (B5-1): only a focus mode opened with time left, that stays open until it ends; once.
+  const [hadTimeLeft] = useState(() => timer.visible && timer.remainingSeconds > 0);
+  const timeUpSaid = useRef(false);
+  const timeUp = timer.visible && timer.remainingSeconds === 0;
+  useEffect(() => {
+    if (!timeUp || !hadTimeLeft || timeUpSaid.current) return;
+    timeUpSaid.current = true;
+    onTimeUp?.();
+  }, [timeUp, hadTimeLeft, onTimeUp]);
   const theme = useTheme();
   return (
     <SafeAreaView testID="focus-mode" style={[styles.screen, { backgroundColor: theme.colors[theme.ambient.page] }]}>

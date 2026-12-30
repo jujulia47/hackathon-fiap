@@ -44,8 +44,40 @@ const NOTICES: SystemNoticeEntry[] = [
     task: { id: 'task-2', title: 'Ler um capítulo' },
   }),
   // A kind of a later block: the center leaves it out.
-  fakeNotice({ id: 'notice-later', seq: 2, action: 'level_up', entity: 'skill' }),
+  fakeNotice({ id: 'notice-later', seq: 2, action: 'redeem', entity: 'exchange' }),
   fakeNotice({ id: 'notice-device', seq: 1, action: 'revoke_inactive_device', entity: 'device', task: null, read: true, createdAt: '2026-12-24T03:00:00Z' }),
+];
+
+/** B5-1: a level up, its badge and the release suggestion that waits, for Luísa's "Arrumar a mochila". */
+const GAMIFICATION: SystemNoticeEntry[] = [
+  fakeNotice({
+    id: 'notice-suggestion',
+    seq: 13,
+    action: 'suggest_release_confirmation',
+    entity: 'task',
+    entityId: 'task-1',
+    createdAt: '2026-12-26T20:50:00Z',
+    details: { skillName: 'Organização', level: null, badge: null },
+    pending: true,
+  }),
+  fakeNotice({
+    id: 'notice-badge',
+    seq: 12,
+    action: 'award_badge',
+    entity: 'badge',
+    task: null,
+    createdAt: '2026-12-26T20:50:00Z',
+    details: { skillName: 'Organização', level: null, badge: 'on_my_own' },
+  }),
+  fakeNotice({
+    id: 'notice-level',
+    seq: 11,
+    action: 'level_up',
+    entity: 'skill',
+    task: null,
+    createdAt: '2026-12-26T20:50:00Z',
+    details: { skillName: 'Organização', level: 'independent', badge: null },
+  }),
 ];
 
 const meta = preview.meta({
@@ -172,3 +204,62 @@ export const Failed = meta.story({
 });
 
 export const Mobile = meta.story({ name: 'Celular', globals: { viewport: { value: 'mobile1' } } });
+
+const suggestionButton = (answer: string) => ({
+  name: `${answer} ${text.system.suggestion.target('Arrumar a mochila', 'Luísa')}`,
+});
+
+export const Gamification = meta.story({
+  name: 'Nível, carimbo e sugestão de confiança',
+  parameters: { help: [], notices: GAMIFICATION },
+  play: async ({ canvas }) => {
+    const notices = within(await canvas.findByRole('region', { name: text.system.title })).getAllByRole('listitem');
+    await expect(notices).toHaveLength(3);
+    await expect(notices[0]).toHaveTextContent(
+      'Luísa já faz Arrumar a mochila por conta própria. Quer que essa tarefa não precise mais de conferência?',
+    );
+    await expect(notices[1]).toHaveTextContent('Luísa ganhou o carimbo Por conta própria · Organização.');
+    await expect(notices[2]).toHaveTextContent('Organização de Luísa subiu para sozinho.');
+    // The suggestion has its two answers instead of "Marcar como lida".
+    await expect(within(notices[0]!).getByRole('button', suggestionButton(text.system.suggestion.release))).toBeVisible();
+    await expect(within(notices[0]!).getByRole('button', suggestionButton(text.system.suggestion.keep))).toBeVisible();
+    await expect(within(notices[0]!).queryByRole('button', { name: new RegExp(`^${text.system.markRead}`) })).toBeNull();
+  },
+});
+
+export const ReleaseConfirmation = meta.story({
+  name: 'Liberar a conferência',
+  parameters: { help: [], notices: GAMIFICATION },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', suggestionButton(text.system.suggestion.release)));
+    await expect(await canvas.findByRole('status')).toHaveTextContent(text.system.suggestion.released('Arrumar a mochila'));
+    await waitFor(() => expect(canvas.queryByRole('button', suggestionButton(text.system.suggestion.release))).toBeNull());
+    // Answered and read; the focus goes to the section's title (no other suggestion waits).
+    await expect(canvas.getByRole('heading', { name: text.system.title })).toHaveFocus();
+  },
+});
+
+export const KeepConfirmation = meta.story({
+  name: 'Manter a conferência',
+  parameters: { help: [], notices: GAMIFICATION },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', suggestionButton(text.system.suggestion.keep)));
+    await expect(await canvas.findByRole('status')).toHaveTextContent(text.system.suggestion.kept('Arrumar a mochila'));
+    await waitFor(() => expect(canvas.queryByRole('button', suggestionButton(text.system.suggestion.keep))).toBeNull());
+  },
+});
+
+export const ReleaseFailed = meta.story({
+  name: 'Erro ao liberar a conferência',
+  parameters: {
+    help: [],
+    notices: GAMIFICATION,
+    mutations: { error: { kind: 'rule', code: 'invalid_transition' } },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', suggestionButton(text.system.suggestion.release)));
+    // The error stays on the page, and the suggestion keeps its answers.
+    await expect(await canvas.findByRole('alert')).toBeVisible();
+    await expect(canvas.getByRole('button', suggestionButton(text.system.suggestion.release))).toBeEnabled();
+  },
+});

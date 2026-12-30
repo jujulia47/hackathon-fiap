@@ -1,13 +1,30 @@
 import type {
+  BadgeType,
   CompletionMessageKey,
   DayPeriod,
   Greeting,
   Mark,
   PostponeSuggestionKind,
   RuleErrorCode,
+  SkillLevel,
   SystemNoticeKind,
   TaskCategory,
 } from '@hackathon/core';
+
+/** The words of a notice of "O que mudou", already said (guardian-labels: noticeLine). The same as the web's. */
+export interface NoticeWords {
+  child: string;
+  title: string;
+  guardian: string;
+  /** The new time of a guardian's postpone, in the family's time zone. */
+  time: string | null;
+  /** The skill's name (a level change, a skill's badge, a confidence suggestion). */
+  skill: string;
+  /** The level reached, in a sentence ("com lembrete"). */
+  level: string;
+  /** The badge's name, with its skill when it has one ("Por conta própria · Organização"). */
+  badge: string;
+}
 
 export const messages = {
   welcome: {
@@ -78,22 +95,51 @@ export const messages = {
         someone: 'uma criança',
         someTask: 'Uma tarefa',
         someGuardian: 'Outro responsável',
+        /** One sentence per kind, the same as the web's (SYSTEM_NOTICE_KINDS). */
         kinds: {
-          auto_approved: (child: string, title: string) => `${title} de ${child} foi confirmada automaticamente depois de 24 horas.`,
-          expired: (child: string, title: string) => `${title} de ${child} ficou como não realizada no fim do dia.`,
-          returned_to_todo: (child: string, title: string) => `${title} de ${child} estava pausada e voltou para a lista.`,
-          canceled_by_routine: (child: string, title: string) => `${title} de ${child} saiu do dia porque a rotina mudou.`,
-          reactivated: (child: string, title: string) => `${title} de ${child} voltou para o dia porque a rotina mudou.`,
-          confirmation_released: (child: string, title: string) => `${title} de ${child} deixou de pedir confirmação.`,
-          confirmation_restored: (child: string, title: string) => `${title} de ${child} voltou a pedir confirmação.`,
-          device_disconnected: (child: string) => `O celular de ${child} foi desconectado por falta de uso.`,
-          approval_corrected: (child: string, title: string, guardian: string) =>
+          auto_approved: ({ child, title }: NoticeWords) => `${title} de ${child} foi confirmada automaticamente depois de 24 horas.`,
+          expired: ({ child, title }: NoticeWords) => `${title} de ${child} ficou como não realizada no fim do dia.`,
+          returned_to_todo: ({ child, title }: NoticeWords) => `${title} de ${child} estava pausada e voltou para a lista.`,
+          canceled_by_routine: ({ child, title }: NoticeWords) => `${title} de ${child} saiu do dia porque a rotina mudou.`,
+          reactivated: ({ child, title }: NoticeWords) => `${title} de ${child} voltou para o dia porque a rotina mudou.`,
+          confirmation_released: ({ child, title }: NoticeWords) => `${title} de ${child} deixou de pedir confirmação.`,
+          confirmation_restored: ({ child, title }: NoticeWords) => `${title} de ${child} voltou a pedir confirmação.`,
+          device_disconnected: ({ child }: NoticeWords) => `O celular de ${child} foi desconectado por falta de uso.`,
+          approval_corrected: ({ child, title, guardian }: NoticeWords) =>
             `${guardian} corrigiu a aprovação de ${title} de ${child}. A tarefa voltou para refazer.`,
-          time_changed: (child: string, title: string, guardian: string, time: string | null) =>
+          time_changed: ({ child, title, guardian, time }: NoticeWords) =>
             time
               ? `${guardian} mudou o horário de hoje de ${title} de ${child} para ${time}.`
               : `${guardian} mudou o horário de hoje de ${title} de ${child}.`,
-        } satisfies Record<SystemNoticeKind, (child: string, title: string, guardian: string, time: string | null) => string>,
+          level_up: ({ child, skill, level }: NoticeWords) => `${skill} de ${child} subiu para ${level}.`,
+          level_down: ({ child, skill, level }: NoticeWords) => `${skill} de ${child} voltou para ${level}. É hora de praticar de novo.`,
+          badge_earned: ({ child, badge }: NoticeWords) => `${child} ganhou o carimbo ${badge}.`,
+          confirmation_release_suggested: ({ child, title }: NoticeWords) =>
+            `${child} já faz ${title} por conta própria. Quer que essa tarefa não precise mais de conferência? Responda na web, em Alertas.`,
+          confirmation_restore_suggested: ({ child, title, skill }: NoticeWords) =>
+            `${skill} de ${child} voltou um degrau e ${title} está sem conferência. Quer pedir a conferência de novo? Dá para mudar na tarefa.`,
+        } satisfies Record<SystemNoticeKind, (words: NoticeWords) => string>,
+        levels: { with_help: 'com ajuda', with_reminder: 'com lembrete', independent: 'sozinho' } satisfies Record<SkillLevel, string>,
+        badges: {
+          first_task: 'Começo da jornada',
+          step_by_step: 'Passo a passo',
+          focus: 'Concentração',
+          path_opened: 'Caminho aberto',
+          on_my_own: 'Por conta própria',
+          trust: 'Confiança',
+          map_revealed: 'Mapa revelado',
+          did_not_give_up: 'Não desisti',
+          i_decide: 'Eu decido',
+          prepared: 'Preparado',
+          family_moment: 'Momento em família',
+          my_proposal: 'Minha proposta',
+          new_agreement: 'Novo combinado',
+          my_week: 'Minha semana',
+        } satisfies Record<BadgeType, string>,
+        badgeOfSkill: (badge: string, skill: string) => `${badge} · ${skill}`,
+        someSkill: 'Uma habilidade',
+        someLevel: 'outro nível',
+        someBadge: 'novo',
       },
       elapsed: {
         now: 'agora',

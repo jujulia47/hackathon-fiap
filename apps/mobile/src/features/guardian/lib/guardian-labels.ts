@@ -23,7 +23,12 @@ export function noticeLine(notice: SystemNotice, childName: (childId: string) =>
   const title = notice.task?.title ?? alerts.system.someTask;
   const guardian = notice.actor?.name || alerts.system.someGuardian;
   const time = notice.scheduledAt ? formatHour(new Date(notice.scheduledAt), timeZone) : null;
-  return alerts.system.kinds[notice.kind](child, title, guardian, time);
+  // B5-1: the skill's name of the moment, the level reached and the badge.
+  const skill = notice.details.skillName ?? alerts.system.someSkill;
+  const level = notice.details.level ? alerts.system.levels[notice.details.level] : alerts.system.someLevel;
+  const badgeName = notice.details.badge ? alerts.system.badges[notice.details.badge] : alerts.system.someBadge;
+  const badge = notice.details.skillName ? alerts.system.badgeOfSkill(badgeName, notice.details.skillName) : badgeName;
+  return alerts.system.kinds[notice.kind]({ child, title, guardian, time, skill, level, badge });
 }
 
 /** "Concluída hoje às 19h02", "Concluída ontem às 8h", "Concluída em 20/12 às 21h30". */

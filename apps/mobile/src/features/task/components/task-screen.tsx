@@ -33,7 +33,7 @@ import { useSuggestedTimer, type SuggestedTimer } from '@/features/task/hooks/us
 import { useTaskActions, type PendingAction } from '@/features/task/hooks/use-task-actions';
 import { useMinuteClock } from '@/hooks/use-minute-clock';
 import { errorMessage } from '@/lib/errors/error-message';
-import { asRepositoryError, useGetOccurrenceQuery, useGetStartStateQuery, type OccurrenceActionName } from '@/lib/store';
+import { asRepositoryError, useFinishFocusMutation, useGetOccurrenceQuery, useGetStartStateQuery, type OccurrenceActionName } from '@/lib/store';
 import { formatHour } from '@/lib/time/family-time';
 import { messages } from '@/messages/pt-BR';
 import { useTheme } from '@/theme/theme-provider';
@@ -110,6 +110,8 @@ export function GuidedTask({ occurrenceId, timeZone, mode }: GuidedTaskProps) {
   const taskRunning = occurrence?.status === 'in_progress';
   const timer = useSuggestedTimer(occurrenceId, occurrence?.task.timerMinutes ?? null, taskRunning);
   const [focus, setFocus] = useState(false);
+  // Concentração (B5-1): a badge, said nowhere on this screen; a failure changes nothing here.
+  const [finishFocus] = useFinishFocusMutation();
   const [confirming, setConfirming] = useState(false);
   const [celebration, setCelebration] = useState<CompletionMessage | null>(null);
   const [dismissedHelp, setDismissedHelp] = useState<string | null>(null);
@@ -181,6 +183,7 @@ export function GuidedTask({ occurrenceId, timeZone, mode }: GuidedTaskProps) {
         timer={timer}
         stopping={isRunning(pending, 'pause')}
         onStop={() => void stopFocus()}
+        onTimeUp={() => void finishFocus(occurrenceId)}
       />
     );
   }

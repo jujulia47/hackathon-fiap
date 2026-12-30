@@ -49,4 +49,30 @@ describe('noticeLine', () => {
       'Uma tarefa de uma criança foi confirmada automaticamente depois de 24 horas.',
     );
   });
+
+  it('B5-1: the level, the badge (with its skill or alone) and the confidence suggestions', () => {
+    const [up, down, skillBadge, badge, release, restore] = toSystemNotices([
+      fakeNotice({ action: 'level_up', entity: 'skill', task: null, details: { skillName: 'Organização', level: 'with_reminder', badge: null } }),
+      fakeNotice({ action: 'level_down', entity: 'skill', task: null, details: { skillName: 'Organização', level: 'with_help', badge: null } }),
+      fakeNotice({ action: 'award_badge', entity: 'badge', task: null, details: { skillName: 'Organização', level: null, badge: 'on_my_own' } }),
+      fakeNotice({ action: 'award_badge', entity: 'badge', task: null, details: { skillName: null, level: null, badge: 'focus' } }),
+      fakeNotice({ action: 'suggest_release_confirmation', entity: 'task', pending: true }),
+      fakeNotice({ action: 'suggest_restore_confirmation', entity: 'task', details: { skillName: 'Organização', level: null, badge: null } }),
+    ]);
+    expect(noticeLine(up!, names)).toBe('Organização de Luísa subiu para com lembrete.');
+    expect(noticeLine(down!, names)).toBe('Organização de Luísa voltou para com ajuda. É hora de praticar de novo.');
+    expect(noticeLine(skillBadge!, names)).toBe('Luísa ganhou o carimbo Por conta própria · Organização.');
+    expect(noticeLine(badge!, names)).toBe('Luísa ganhou o carimbo Concentração.');
+    expect(noticeLine(release!, names)).toBe(
+      'Luísa já faz Arrumar a mochila por conta própria. Quer que essa tarefa não precise mais de conferência?',
+    );
+    expect(noticeLine(restore!, names)).toBe(
+      'Organização de Luísa voltou um degrau e Arrumar a mochila está sem conferência. Quer pedir a conferência de novo? Dá para mudar na tarefa.',
+    );
+  });
+
+  it('B5-1: without the details, general words', () => {
+    const [up] = toSystemNotices([fakeNotice({ action: 'level_up', entity: 'skill', task: null })]);
+    expect(noticeLine(up!, names)).toBe('Uma habilidade de Luísa subiu para outro nível.');
+  });
 });

@@ -358,6 +358,11 @@ export const api = createApi({
       invalidatesTags: (_result, _error, { occurrenceId }) => [{ type: 'Occurrences', id: occurrenceId }],
     }),
 
+    /** B5-1: the focus mode reached the end of the suggested time; true when Concentração was earned now. */
+    finishFocus: build.mutation<boolean, string>({
+      queryFn: (occurrenceId, queryApi) => call(queryApi, ({ occurrences }) => occurrences.finishFocus(occurrenceId)),
+    }),
+
     /** Help is an event: the occurrence keeps its status; the new request joins the open task. */
     requestHelp: build.mutation<HelpRequest, RequestHelpInput>({
       queryFn: (input, queryApi) => call(queryApi, ({ occurrences }) => occurrences.requestHelp(input)),
@@ -502,6 +507,7 @@ export const {
   usePostponeOccurrenceMutation,
   useMarkStepMutation,
   useRequestHelpMutation,
+  useFinishFocusMutation,
   usePairDeviceMutation,
   useTouchDeviceMutation,
   useSignOutMutation,

@@ -333,6 +333,27 @@ describe('focus mode', () => {
     expect(fabricStyleProblems(screen.container)).toEqual([]);
   });
 
+  it('open until the suggested time ends: Concentração, said once to the database', async () => {
+    const fakes = await openTask({ status: 'in_progress' });
+    await fireEvent.press(button(text.focus));
+    await tick(60_000);
+    expect(fakes.occurrences.finishFocus).not.toHaveBeenCalled();
+    await tick(61_000);
+    expect(fakes.occurrences.finishFocus).toHaveBeenCalledTimes(1);
+    expect(fakes.occurrences.finishFocus).toHaveBeenCalledWith('occ-1');
+    await tick(60_000);
+    expect(fakes.occurrences.finishFocus).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('focus-mode')).toBeOnTheScreen();
+  });
+
+  it('opened after the time already ended, or left before it ends: no Concentração', async () => {
+    const fakes = await openTask({ status: 'in_progress' });
+    await tick(121_000);
+    await fireEvent.press(button(text.focus));
+    await tick(10_000);
+    expect(fakes.occurrences.finishFocus).not.toHaveBeenCalled();
+  });
+
   it('"Parar" pauses the task and leaves the focus mode', async () => {
     const fakes = await openTask({ status: 'in_progress' });
     await fireEvent.press(button(text.focus));

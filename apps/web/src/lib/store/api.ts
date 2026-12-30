@@ -357,6 +357,15 @@ export const api = createApi({
       queryFn: (helpRequestId, queryApi) => call(queryApi, (r) => r.alerts.attendHelpRequest(helpRequestId)),
       invalidatesTags: ['Alerts'],
     }),
+    // B5-1: the answers to a release suggestion change the task (and today's occurrence) too.
+    acceptConfirmationRelease: build.mutation<void, string>({
+      queryFn: (taskId, queryApi) => call(queryApi, (r) => r.alerts.acceptConfirmationRelease(taskId)),
+      invalidatesTags: ['Alerts', 'Tasks', 'Occurrences', 'Confirmations'],
+    }),
+    declineConfirmationRelease: build.mutation<void, string>({
+      queryFn: (taskId, queryApi) => call(queryApi, (r) => r.alerts.declineConfirmationRelease(taskId)),
+      invalidatesTags: ['Alerts'],
+    }),
   }),
 });
 
@@ -395,6 +404,8 @@ export const {
   useListOpenHelpRequestsQuery,
   useListSystemNoticesQuery,
   useMarkNoticesReadMutation,
+  useAcceptConfirmationReleaseMutation,
+  useDeclineConfirmationReleaseMutation,
   useAttendHelpRequestMutation,
   useGetCorrectionPreviewQuery,
   useCorrectApprovalMutation,

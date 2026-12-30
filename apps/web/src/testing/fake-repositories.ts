@@ -243,6 +243,8 @@ export function fakeNotice(overrides: Partial<SystemNoticeEntry> = {}): SystemNo
     task: { id: 'task-1', title: 'Arrumar a mochila' },
     read: false,
     scheduledAt: null,
+    details: { skillName: null, level: null, badge: null },
+    pending: false,
     ...overrides,
   };
 }
@@ -693,6 +695,15 @@ export function fakeRepositories({
     attendHelpRequest: (helpRequestId: string) =>
       mutate('attendHelpRequest', helpRequestId, () => {
         helpList = helpList.filter((help) => help.id !== helpRequestId);
+      }),
+    // B5-1: answering a release suggestion answers it (no longer pending) and reads it.
+    acceptConfirmationRelease: (taskId: string) =>
+      mutate('acceptConfirmationRelease', taskId, () => {
+        noticeList = noticeList.map((notice) => (notice.task?.id === taskId && notice.pending ? { ...notice, pending: false, read: true } : notice));
+      }),
+    declineConfirmationRelease: (taskId: string) =>
+      mutate('declineConfirmationRelease', taskId, () => {
+        noticeList = noticeList.map((notice) => (notice.task?.id === taskId && notice.pending ? { ...notice, pending: false, read: true } : notice));
       }),
   };
   // The crystals: the statement read page by page (keyset on the list's order).
