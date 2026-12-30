@@ -11,6 +11,14 @@ Supabase (Postgres). 26 tabelas em 3 grupos. Diagramas em `docs/diagramas/er-*.p
 - **Família tem fuso horário** (`timezone`): "fim do dia", "24h" e o tema automático usam a hora da família, não a do servidor.
 - **Ocorrência guarda valor e confirmação:** `occurrences.crystals` e `needs_confirmation` são copiados da tarefa na geração; mudar a tarefa só afeta as próximas ainda não iniciadas.
 - **Categorias e estados são enums;** habilidades são tabela, porque os pais criam novas.
+- **Pegadas são o histórico da habilidade (B5-1):** toda ocorrência encerrada deixa pegadas em `footprints`, na mesma transação que a encerra. Concluída deixa a marca (`mark`) em cada habilidade da tarefa. Não realizada deixa `mark` nulo: no fechamento do dia, no "Hoje não vou fazer" e na escolha não feita (esta só na habilidade principal). O nível (`next_skill_level`) lê só as pegadas ativas, com peso 1 na principal e 0,5 na secundária. A correção marca `removed_at` e recalcula pelo que sobrou.
+- **Nível, carimbo e sugestão vão para o `audit_log` pelo sistema (B5-1):**
+  - `level_up` e `level_down` na entidade `skill`, com o nome da habilidade no momento;
+  - `award_badge` na entidade `badge`;
+  - `suggest_release_confirmation` e `suggest_restore_confirmation` na entidade `task`.
+
+  A central dos pais (`list_system_notices`) mostra essas linhas, com `details` (habilidade, nível, carimbo) e `pending` (sugestão de liberar ainda sem resposta). Os pais respondem com `accept_confirmation_release` ou `decline_confirmation_release`; a resposta conta como lida para quem respondeu.
+- **Carimbos por tipo:** Caminho aberto e Por conta própria têm habilidade (um por habilidade); os outros não têm (um por filho). Uma restrição (`badges_skill_by_type`) garante isso, e o único `(child_id, type, skill_id)` impede repetição. Nada apaga um carimbo: nem a correção, nem a queda de nível, nem a virada para adolescente.
 
 ## Proteções no banco (cenários de ação repetida e concorrência)
 
@@ -22,7 +30,7 @@ Supabase (Postgres). 26 tabelas em 3 grupos. Diagramas em `docs/diagramas/er-*.p
 | Saldo negativo no estorno | A função de correção calcula o mínimo entre o valor e o saldo; o resto vira lançamento `ajuste_familia` |
 | Edição simultânea da tarefa | `tasks.version` (concorrência otimista): salvar envia a versão lida; se mudou, a tela avisa "Bruno alterou esta tarefa agora" e mostra o que mudou |
 | Remover o último responsável | A função de remoção trava a família (`select ... for update`) e conta os responsáveis restantes; com um só, recusa. Remoções simultâneas: uma passa, a outra recebe erro |
-| Carimbo duplicado | Único em `badges(child_id, type, skill_id)` |
+| Carimbo duplicado | Único em `badges(child_id, type, skill_id)` (nulos iguais); `award_badge` grava o aviso só quando o carimbo é novo |
 | Pegada duplicada | Único em `footprints(occurrence_id, skill_id)` |
 
 ## Geração das ocorrências (proposta)
@@ -229,7 +237,7 @@ erDiagram
     uuid id PK
     uuid occurrence_id FK
     uuid skill_id FK
-    enum mark
+    enum mark "nulo: não realizada"
     numeric weight "1 ou 0,5"
     timestamptz removed_at
   }
