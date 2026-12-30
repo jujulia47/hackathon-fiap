@@ -303,14 +303,14 @@ isOneToOne: false
                   ]
                 },"footprints": {
                   Row: {
-                    "child_id": string,"created_at": string,"family_id": string,"id": string,"mark": Database["public"]['Enums']["occurrence_mark"],"occurrence_id": string,"removed_at": string | null,"skill_id": string,"updated_at": string,"weight": number
+                    "child_id": string,"created_at": string,"family_id": string,"id": string,"mark": Database["public"]['Enums']["occurrence_mark"] | null,"occurrence_id": string,"removed_at": string | null,"skill_id": string,"updated_at": string,"weight": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "child_id": string,"created_at"?: string,"family_id": string,"id"?: string,"mark": Database["public"]['Enums']["occurrence_mark"],"occurrence_id": string,"removed_at"?: string | null,"skill_id": string,"updated_at"?: string,"weight": number
+                    "child_id": string,"created_at"?: string,"family_id": string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"occurrence_id": string,"removed_at"?: string | null,"skill_id": string,"updated_at"?: string,"weight": number
                   }
                   Update: {
-                    "child_id"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"],"occurrence_id"?: string,"removed_at"?: string | null,"skill_id"?: string,"updated_at"?: string,"weight"?: number
+                    "child_id"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"mark"?: Database["public"]['Enums']["occurrence_mark"] | null,"occurrence_id"?: string,"removed_at"?: string | null,"skill_id"?: string,"updated_at"?: string,"weight"?: number
                   }
                   Relationships: [
                     {
@@ -788,7 +788,7 @@ isOneToOne: false
 { Args: { "kind": Database["public"]['Enums']["alert_kind"] }; Returns: Database["public"]['Enums']["alert_delivery"]
                            },
 "apply_confirmation_automation":
-{ Args: { "child_id": string,"new_level": Database["public"]['Enums']["skill_level"],"old_level": Database["public"]['Enums']["skill_level"],"skill_id": string }; Returns: undefined
+{ Args: { "child_id": string,"new_level": Database["public"]['Enums']["skill_level"],"old_level": Database["public"]['Enums']["skill_level"],"only_suggest"?: boolean,"skill_id": string }; Returns: undefined
                            },
 "approve_locked":
 { Args: { "actor": Database["public"]['CompositeTypes']["occurrence_actor"],"as_of"?: string,"target": Omit<Database["public"]['Tables']["occurrences"]['Row'], Database["public"]['Tables']["occurrences"]['ComputedFields']> }; Returns: {
@@ -1161,6 +1161,36 @@ isOneToOne: false
 "daily_cleanup":
 { Args: { "as_of"?: string }; Returns: Json
                            },
+"decline_confirmation_release":
+{ Args: { "task_id": string }; Returns: {
+              "category": Database["public"]['Enums']["task_category"],
+"child_id": string,
+"choice_group_id": string | null,
+"choice_position": number | null,
+"confirmation_released_by": Database["public"]['Enums']["confirmation_released_by"] | null,
+"created_at": string,
+"created_by": string,
+"crystals": number,
+"days_of_week": (number)[],
+"due_date": string | null,
+"family_id": string,
+"icon": string,
+"id": string,
+"needs_confirmation": boolean,
+"status": Database["public"]['Enums']["task_status"],
+"time_of_day": string,
+"timer_minutes": number | null,
+"title": string,
+"updated_at": string,
+"updated_by": string | null,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "tasks"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "delete_orphan_anonymous_users":
 { Args: { "as_of"?: string }; Returns: number
                            },
@@ -1172,6 +1202,9 @@ isOneToOne: false
                            },
 "family_timezone":
 { Args: { "family_id": string }; Returns: string
+                           },
+"finish_focus":
+{ Args: { "occurrence_id": string }; Returns: boolean
                            },
 "generate_today":
 { Args: { "as_of": string,"family_id": string }; Returns: number
@@ -1204,7 +1237,7 @@ isOneToOne: false
                            },
 "list_system_notices":
 { Args: { "max_count"?: number }; Returns: {
-              "action": string,"actor_id": string,"actor_name": string,"child_id": string,"created_at": string,"entity": string,"entity_id": string,"id": string,"read": boolean,"scheduled_at": string,"seq": number,"task_id": string,"task_title": string
+              "action": string,"actor_id": string,"actor_name": string,"child_id": string,"created_at": string,"details": Json,"entity": string,"entity_id": string,"id": string,"pending": boolean,"read": boolean,"scheduled_at": string,"seq": number,"task_id": string,"task_title": string
             }[]
                            },
 "lock_child_for":
@@ -1524,8 +1557,17 @@ isOneToOne: false
 "random_pairing_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"read_release_suggestions":
+{ Args: { "reader": string,"task_id": string }; Returns: undefined
+                           },
 "recalculate_skill_levels":
+{ Args: { "after_correction"?: boolean,"occurrence_id": string }; Returns: undefined
+                           },
+"record_footprints":
 { Args: { "occurrence_id": string }; Returns: undefined
+                           },
+"release_suggestion_pending":
+{ Args: { "action": string,"seq": number,"task_id": string }; Returns: boolean
                            },
 "remove_choice_group":
 { Args: { "expected_version": number,"group_id": string }; Returns: Json

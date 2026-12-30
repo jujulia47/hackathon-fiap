@@ -2,6 +2,8 @@
 // did by itself (entries of the audit log with no actor). Each action is a function in the database
 // (ADR-004): attend_help_request, list_system_notices and mark_notices_read.
 import type { RepositoryResult } from '../errors/repository-errors';
+import type { BadgeType } from '../skills/gamification';
+import type { SkillLevel } from '../skills/skill-level';
 import type { TaskCategory } from '../tasks/task-repository';
 
 /** A help request nobody attended yet, with what the center needs to say it in one line. */
@@ -41,6 +43,18 @@ export interface SystemNoticeEntry {
   read: boolean;
   /** An occurrence's time after the change (ISO): the new time of a postpone. Null otherwise. */
   scheduledAt: string | null;
+  /** B5-1: what a level change or a badge says (the skill's name of the moment, the level, the badge). */
+  details: NoticeDetails;
+  /** B5-1: a release suggestion nobody answered yet (the task still asks for confirmation). */
+  pending: boolean;
+}
+
+export interface NoticeDetails {
+  skillName: string | null;
+  /** The level after a level change. */
+  level: SkillLevel | null;
+  /** The badge earned. */
+  badge: BadgeType | null;
 }
 
 export interface AlertRepository {
@@ -52,4 +66,11 @@ export interface AlertRepository {
   markNoticesRead(auditIds: string[]): RepositoryResult<number>;
   /** The child's phone then shows "A ajuda chegou!". Attending one already attended changes nothing. */
   attendHelpRequest(helpRequestId: string): RepositoryResult<void>;
+  /**
+   * B5-1, "Liberar a conferência": the task stops asking for confirmation (the child earns Confiança).
+   * invalid_transition when its primary skill is no longer at the top or it no longer asks.
+   */
+  acceptConfirmationRelease(taskId: string): RepositoryResult<void>;
+  /** B5-1, "Manter a conferência": the suggestion is answered; invalid_transition if it no longer waits. */
+  declineConfirmationRelease(taskId: string): RepositoryResult<void>;
 }

@@ -5,7 +5,7 @@ import type { OpenHelpRequest, SystemNoticeEntry } from './alert-repository';
 
 /**
  * The changes the center knows how to say, by the audit log's action and entity. Others
- * (the kinds of later blocks: level, achievement, exchange) are left out until they get a kind here.
+ * (the kinds of later blocks: the shop's exchanges) are left out until they get a kind here.
  */
 export const SYSTEM_NOTICE_KINDS = {
   auto_approved: { action: 'approve', entity: 'occurrence' },
@@ -20,6 +20,15 @@ export const SYSTEM_NOTICE_KINDS = {
   approval_corrected: { action: 'correct', entity: 'occurrence' },
   /** By another guardian (B4-5): "Ana mudou o horário de hoje de Arrumar a mochila para 16h30". */
   time_changed: { action: 'postpone', entity: 'occurrence' },
+  /** B5-1: "Organização de Luísa subiu para com lembrete" (details: the skill and the new level). */
+  level_up: { action: 'level_up', entity: 'skill' },
+  level_down: { action: 'level_down', entity: 'skill' },
+  /** B5-1: "Luísa ganhou o carimbo Por conta própria · Organização" (details: the badge and the skill). */
+  badge_earned: { action: 'award_badge', entity: 'badge' },
+  /** B5-1: with "Liberar a conferência" and "Manter a conferência" while it waits (pending). */
+  confirmation_release_suggested: { action: 'suggest_release_confirmation', entity: 'task' },
+  /** B5-1: the level fell and the guardians had released the confirmation themselves (or a correction moved it). */
+  confirmation_restore_suggested: { action: 'suggest_restore_confirmation', entity: 'task' },
 } as const satisfies Record<string, { action: string; entity: string }>;
 
 export type SystemNoticeKind = keyof typeof SYSTEM_NOTICE_KINDS;

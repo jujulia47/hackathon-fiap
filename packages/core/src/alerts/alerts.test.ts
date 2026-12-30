@@ -14,6 +14,8 @@ const entry = (id: string, action: string, entity: string, read = false): System
   task: null,
   read,
   scheduledAt: null,
+  details: { skillName: null, level: null, badge: null },
+  pending: false,
 });
 
 describe('systemNoticeKind', () => {
@@ -25,7 +27,19 @@ describe('systemNoticeKind', () => {
 
   it('the same action on another entity, and actions of later blocks, are not notices', () => {
     expect(systemNoticeKind('approve', 'task')).toBeNull();
-    expect(systemNoticeKind('level_up', 'skill')).toBeNull();
+    expect(systemNoticeKind('level_up', 'task')).toBeNull();
+    expect(systemNoticeKind('redeem', 'exchange')).toBeNull();
+  });
+
+  it('B5-1: the level, the badge and the confidence suggestions', () => {
+    expect(systemNoticeKind('level_up', 'skill')).toBe('level_up');
+    expect(systemNoticeKind('level_down', 'skill')).toBe('level_down');
+    expect(systemNoticeKind('award_badge', 'badge')).toBe('badge_earned');
+    expect(systemNoticeKind('suggest_release_confirmation', 'task')).toBe('confirmation_release_suggested');
+    expect(systemNoticeKind('suggest_restore_confirmation', 'task')).toBe('confirmation_restore_suggested');
+    // The guardians' answers are not the system's: no notice.
+    expect(systemNoticeKind('accept_confirmation_release', 'task')).toBeNull();
+    expect(systemNoticeKind('decline_confirmation_release', 'task')).toBeNull();
   });
 });
 

@@ -149,7 +149,9 @@ describe('mark_notices_read', () => {
 
   it('the other family neither sees nor marks this family’s entries', async () => {
     const list = await notices(clients.otherGuardian);
-    expect(list.map((entry) => entry.id)).toEqual([theirs.auditId]);
+    // Their auto approval and the badge it earned (Começo da jornada, B5-1): only their child's.
+    expect(list.map((entry) => entry.id)).toContain(theirs.auditId);
+    expect(list.map((entry) => entry.child_id)).toEqual(list.map(() => other.child.profileId));
     expect(await act<number>(clients.otherGuardian, 'mark_notices_read', { audit_ids: [approved.auditId] })).toBe(0);
     const reads = await clients.otherGuardian.from('audit_log_reads').select('audit_id');
     expect(reads.data).toEqual([]);

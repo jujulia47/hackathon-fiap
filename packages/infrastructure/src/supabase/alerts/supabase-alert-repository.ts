@@ -1,4 +1,15 @@
-import type { AlertRepository, OpenHelpRequest, RepositoryResult, SystemNoticeEntry, TaskCategory } from '@hackathon/core';
+import {
+  BADGE_TYPES,
+  SKILL_LEVELS,
+  type AlertRepository,
+  type BadgeType,
+  type NoticeDetails,
+  type OpenHelpRequest,
+  type RepositoryResult,
+  type SkillLevel,
+  type SystemNoticeEntry,
+  type TaskCategory,
+} from '@hackathon/core';
 import type { DatabaseClient } from '../client';
 import { runQuery } from '../errors';
 
@@ -28,6 +39,20 @@ interface NoticeRow {
   read: boolean;
   /** The occurrence's time after the change (B4-5: a guardian's postpone). */
   scheduled_at: string | null;
+  /** B5-1: skill_name, level and badge, only the ones the entry has. */
+  details: { skill_name?: string; level?: string; badge?: string } | null;
+  pending: boolean;
+}
+
+const isSkillLevel = (value: unknown): value is SkillLevel => SKILL_LEVELS.includes(value as SkillLevel);
+const isBadgeType = (value: unknown): value is BadgeType => BADGE_TYPES.includes(value as BadgeType);
+
+function toNoticeDetails(details: NoticeRow['details']): NoticeDetails {
+  return {
+    skillName: details?.skill_name ?? null,
+    level: isSkillLevel(details?.level) ? details.level : null,
+    badge: isBadgeType(details?.badge) ? details.badge : null,
+  };
 }
 
 function toOpenHelpRequest(row: OpenHelpRow): OpenHelpRequest {
@@ -54,6 +79,8 @@ function toSystemNoticeEntry(row: NoticeRow): SystemNoticeEntry {
     task: row.task_id && row.task_title !== null ? { id: row.task_id, title: row.task_title } : null,
     read: row.read,
     scheduledAt: row.scheduled_at,
+    details: toNoticeDetails(row.details),
+    pending: row.pending,
   };
 }
 
@@ -91,6 +118,20 @@ export class SupabaseAlertRepository implements AlertRepository {
     return runQuery(
       () => this.client.rpc('mark_notices_read', { audit_ids: auditIds }),
       (marked) => marked,
+    );
+  }
+
+  acceptConfirmationRelease(taskId: string): RepositoryResult<void> {
+    return runQuery(
+      () => this.client.rpc('accept_confirmation_release', { task_id: taskId }),
+      () => undefined,
+    );
+  }
+
+  declineConfirmationRelease(taskId: string): RepositoryResult<void> {
+    return runQuery(
+      () => this.client.rpc('decline_confirmation_release', { task_id: taskId }),
+      () => undefined,
     );
   }
 

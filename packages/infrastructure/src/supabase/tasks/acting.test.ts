@@ -86,6 +86,23 @@ describe('acting as the child', () => {
   });
 });
 
+describe('finishFocus (B5-1)', () => {
+  it('Concentração once, as the child; without a suggested time it is a rule error', async () => {
+    const occurrenceId = await occurrenceToday('Ler um capítulo', 0);
+    acting = luisa.id;
+    expect(expectOk(await occurrences.startOccurrence(occurrenceId)).status).toBe('in_progress');
+    expect(expectFail(await occurrences.finishFocus(occurrenceId))).toMatchObject({ kind: 'rule', code: 'invalid_transition' });
+
+    const { data: occurrence } = await admin.from('occurrences').select('task_id').eq('id', occurrenceId).single();
+    expect((await admin.from('tasks').update({ timer_minutes: 15 }).eq('id', occurrence!.task_id)).error).toBeNull();
+    expect(expectOk(await occurrences.finishFocus(occurrenceId))).toBe(true);
+    expect(expectOk(await occurrences.finishFocus(occurrenceId))).toBe(false);
+    const { data: badges } = await admin.from('badges').select('type').eq('child_id', luisa.id).eq('type', 'focus');
+    expect(badges).toHaveLength(1);
+    acting = null;
+  });
+});
+
 describe('checkPassword', () => {
   const settings = { url, key: publishableKey };
 

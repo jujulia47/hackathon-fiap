@@ -383,11 +383,15 @@ describe('skill history of a missed choice', () => {
     const taskId = group.options[0]!.task_id;
     await admin.from('child_skills').update({ level: 'with_reminder' }).eq('child_id', lia.profileId).in('skill_id', [primary, secondary]);
     // Nine earlier missed choices of the same option, and yesterday's group day still open.
+    // Each with its footprint, as record_footprints leaves it: the primary skill only, without a mark.
     for (let back = 2; back <= 10; back++) {
-      await insertRow('occurrences', {
+      const missed = await insertRow('occurrences', {
         family_id: familyId, task_id: taskId, child_id: lia.profileId, day: addDays(today, -back),
         scheduled_at: new Date(Date.now() - back * 24 * 3_600_000).toISOString(), crystals: 0, needs_confirmation: false,
         status: 'not_done', missed_choice: true,
+      });
+      await insertRow('footprints', {
+        family_id: familyId, occurrence_id: missed.id, child_id: lia.profileId, skill_id: primary, mark: null, weight: 1,
       });
     }
     const yesterday = addDays(today, -1);
@@ -405,6 +409,15 @@ describe('skill history of a missed choice', () => {
     // Ten not_done with weight 1 in the primary skill: it moves down. None in the secondary one.
     expect(await level(primary)).toBe('with_help');
     expect(await level(secondary)).toBe('with_reminder');
+    // Yesterday's missed choice left its footprint in the same transaction: the primary skill only.
+    const closed = await admin
+      .from('occurrences')
+      .select('id')
+      .eq('task_id', taskId)
+      .eq('day', yesterday)
+      .single();
+    const footprints = await admin.from('footprints').select('skill_id, mark, weight').eq('occurrence_id', closed.data!.id);
+    expect(footprints.data).toEqual([{ skill_id: primary, mark: null, weight: 1 }]);
   });
 });
 

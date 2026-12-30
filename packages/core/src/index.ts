@@ -97,6 +97,26 @@ export {
   type SkillLevel,
   type SkillResult,
 } from './skills/skill-level';
+export {
+  BADGE_TYPES,
+  LATER_BADGE_TYPES,
+  SKILL_BADGE_TYPES,
+  badgeOfLevelUp,
+  badgesOfDone,
+  confidenceAction,
+  footprintsOf,
+  isMapRevealed,
+  levelChange,
+  newBadges,
+  type BadgeType,
+  type ClosedOccurrence,
+  type ConfidenceAction,
+  type ConfidenceInput,
+  type DoneOccurrence,
+  type EarnedBadge,
+  type Footprint,
+  type LevelChange,
+} from './skills/gamification';
 export { occurrenceDatesBetween, type TaskSchedule, type TaskStatus } from './tasks/recurrence';
 export { AVATAR_COLORS, firstFreeAvatarColor, isAvatarColor, type AvatarColor } from './profiles/avatar-colors';
 export { initials } from './profiles/initials';
@@ -227,7 +247,7 @@ export {
   type CorrectionSplit,
   type CorrectOccurrenceInput,
 } from './tasks/correction';
-export type { AlertRepository, OpenHelpRequest, SystemNoticeEntry } from './alerts/alert-repository';
+export type { AlertRepository, NoticeDetails, OpenHelpRequest, SystemNoticeEntry } from './alerts/alert-repository';
 export {
   SYSTEM_NOTICE_KINDS,
   elapsedSince,

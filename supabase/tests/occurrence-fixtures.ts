@@ -132,7 +132,11 @@ export interface OccurrenceOptions {
   day?: string;
   needsConfirmation?: boolean;
   crystals?: number;
-  /** Inserts a finished occurrence of the history, with its footprints for the given skills. */
+  /**
+   * Inserts a finished occurrence of the history, with its footprints: a done one's for the given
+   * skills; a not_done one's for every skill of its task, without a mark (only the primary one for a
+   * missed choice), as record_footprints leaves them.
+   */
   finished?:
     | { status: 'done'; mark: string; footprints: { skillId: string; weight: number }[] }
     | { status: 'not_done' };
@@ -202,6 +206,22 @@ export function occurrenceFixtures(getFamily: () => FixtureFamily) {
           skill_id: skillId,
           mark: finished.mark,
           weight,
+        });
+      }
+    }
+    if (finished?.status === 'not_done') {
+      const skills = await admin.from('task_skills').select('skill_id, is_primary').eq('task_id', taskId);
+      if (skills.error) throw skills.error;
+      const missedChoice = options.extra?.missed_choice === true;
+      for (const { skill_id: skillId, is_primary: primary } of skills.data) {
+        if (missedChoice && !primary) continue;
+        await insertRow('footprints', {
+          family_id: family.familyId,
+          occurrence_id: occurrence.id,
+          child_id: childId,
+          skill_id: skillId,
+          mark: null,
+          weight: primary ? 1 : 0.5,
         });
       }
     }

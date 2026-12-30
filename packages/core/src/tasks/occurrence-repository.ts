@@ -144,6 +144,11 @@ export interface OccurrenceActionsRepository {
   adjustOccurrence(occurrenceId: string): RepositoryResult<Occurrence>;
   markStep(input: MarkStepInput): RepositoryResult<Occurrence>;
   requestHelp(input: RequestHelpInput): RepositoryResult<HelpRequest>;
+  /**
+   * B5-1: the focus mode stayed open until the suggested time ended (the task in progress, with a
+   * suggested time). True when it earned Concentração now; it is earned once.
+   */
+  finishFocus(occurrenceId: string): RepositoryResult<boolean>;
 }
 
 /**

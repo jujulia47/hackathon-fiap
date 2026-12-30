@@ -223,6 +223,11 @@ describe('SupabaseAlertRepository', () => {
     const notice = expectOk(await alerts.listSystemNotices()).find((entry) => entry.entityId === occurrence.id);
     expect(notice).toMatchObject({ action: 'approve', entity: 'occurrence', childId: luisa.id, read: false });
     expect(notice?.task?.title).toBe(occurrence.title);
+    expect(notice).toMatchObject({ details: { skillName: null, level: null, badge: null }, pending: false });
+    // B5-1: the approval earned Começo da jornada, said with its badge.
+    expect(expectOk(await alerts.listSystemNotices())).toContainEqual(
+      expect.objectContaining({ action: 'award_badge', entity: 'badge', childId: luisa.id, details: { skillName: null, level: null, badge: 'first_task' } }),
+    );
 
     expect(expectOk(await alerts.markNoticesRead([notice!.id]))).toBe(1);
     expect(expectOk(await alerts.markNoticesRead([notice!.id]))).toBe(0);
@@ -232,6 +237,14 @@ describe('SupabaseAlertRepository', () => {
       { occurrenceId: occurrence.id, status: 'done', approvedBy: null },
     ]);
     expect(expectOk(await guardian.listConfirmationOutcomes([]))).toEqual([]);
+  });
+
+  it('B5-1: answering a release suggestion that does not wait is a rule error, said as such', async () => {
+    const occurrence = await todayOccurrence();
+    const taskId = (await admin.from('occurrences').select('task_id').eq('id', occurrence.id).single()).data!.task_id as string;
+    expect(expectFail(await alerts.declineConfirmationRelease(taskId))).toMatchObject({ kind: 'rule', code: 'invalid_transition' });
+    expect(expectFail(await alerts.acceptConfirmationRelease(taskId))).toMatchObject({ kind: 'rule', code: 'invalid_transition' });
+    expect(expectFail(await phoneAlerts.declineConfirmationRelease(taskId))).toMatchObject({ kind: 'rule', code: 'not_allowed_for_actor' });
   });
 
   it('the child’s phone may not list or mark the notices', async () => {

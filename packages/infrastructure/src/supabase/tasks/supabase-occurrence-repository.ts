@@ -65,7 +65,8 @@ export type ChildAction =
   | 'mark_step'
   | 'request_help'
   | 'choose_option'
-  | 'set_order';
+  | 'set_order'
+  | 'finish_focus';
 
 export interface OccurrenceRepositoryOptions {
   /**
@@ -190,6 +191,13 @@ export class SupabaseOccurrenceRepository
           ...(stepPosition === null ? {} : { step_position: stepPosition }),
         }) as PromiseLike<{ data: HelpRequestRow; error: null } | { data: null; error: unknown }>,
       toHelpRequest,
+    );
+  }
+
+  finishFocus(occurrenceId: string): RepositoryResult<boolean> {
+    return runQuery(
+      () => this.childRpc('finish_focus', { occurrence_id: occurrenceId }) as PromiseLike<{ data: boolean; error: null } | { data: null; error: unknown }>,
+      (earned) => earned,
     );
   }
 
