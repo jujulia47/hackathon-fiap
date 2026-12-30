@@ -44,6 +44,8 @@ export type ColorName =
   | 'period-night-accent'
   | 'period-night-band'
   | 'period-night-band-ink'
+  | 'map-fog-day'
+  | 'map-fog-night'
   | 'category-home-surface'
   | 'category-home-ink'
   | 'category-school-surface'
@@ -119,6 +121,8 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'period-night-accent': '#6a5fd0',
     'period-night-band': '#ebe8ff',
     'period-night-band-ink': '#3f3596',
+    'map-fog-day': '#fbf7ee',
+    'map-fog-night': '#5d6488',
     'category-home-surface': '#e3f4e8',
     'category-home-ink': '#2f7a4f',
     'category-school-surface': '#e4ecff',
@@ -193,6 +197,8 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'period-night-accent': '#9c8cf0',
     'period-night-band': '#2b2a5e',
     'period-night-band-ink': '#ddd6ff',
+    'map-fog-day': '#fbf7ee',
+    'map-fog-night': '#5d6488',
     'category-home-surface': '#1f3d33',
     'category-home-ink': '#8fe0b5',
     'category-school-surface': '#25305e',
@@ -267,6 +273,8 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'period-night-accent': '#003f8a',
     'period-night-band': '#f2f2f2',
     'period-night-band-ink': '#000000',
+    'map-fog-day': '#fbf7ee',
+    'map-fog-night': '#5d6488',
     'category-home-surface': '#ffffff',
     'category-home-ink': '#000000',
     'category-school-surface': '#ffffff',
@@ -341,6 +349,8 @@ export const colors: Record<ThemeId, Record<ColorName, string>> = {
     'period-night-accent': '#9ccbff',
     'period-night-band': '#1a1a1a',
     'period-night-band-ink': '#ffffff',
+    'map-fog-day': '#fbf7ee',
+    'map-fog-night': '#5d6488',
     'category-home-surface': '#0e0c0a',
     'category-home-ink': '#ffffff',
     'category-school-surface': '#0e0c0a',

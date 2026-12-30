@@ -245,6 +245,16 @@ describe('period ambient (colored layer, 26/12/2026)', () => {
   });
 });
 
+describe('map fog (B5-3)', () => {
+  it('has a day and a night fog, the same in every theme (the illustration does not change with the theme)', () => {
+    for (const name of ['map-fog-day', 'map-fog-night'] as const) {
+      const values = new Set(themeIds.map((id) => (colors[id] as Record<string, string>)[name]));
+      expect(values.size, name).toBe(1);
+      expect([...values][0]).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+});
+
 describe('category colors', () => {
   it('has category-<key>-surface and -ink per category of the core', () => {
     const names = Object.keys(colors.light).filter((name) => name.startsWith('category-')).sort();
