@@ -11,6 +11,7 @@ import ParentAlertsRoute from '@/app/(child)/parent/alerts';
 import ParentChildrenRoute from '@/app/(child)/parent/children';
 import ParentConfirmationsRoute from '@/app/(child)/parent/confirmations';
 import ParentLoginRoute from '@/app/(child)/parent-login';
+import TaskRoute from '@/app/(child)/task/[id]';
 import IndexRoute from '@/app/index';
 import { setUpReminders } from '@/lib/reminders/notifications';
 import { messages } from '@/messages/pt-BR';
@@ -19,6 +20,7 @@ import {
   FAKE_GUARDIAN_CONTEXT,
   fakeConfirmation,
   fakeOccurrence,
+  fakeOccurrenceDetail,
   fakeRepositories,
   type FakeOptions,
 } from '@/testing/fake-repositories';
@@ -39,6 +41,7 @@ const ROUTES = {
   '(child)/parent/alerts': ParentAlertsRoute,
   '(child)/parent/confirmations': ParentConfirmationsRoute,
   '(child)/parent/children': ParentChildrenRoute,
+  '(child)/task/[id]': TaskRoute,
 };
 
 const notifications = notificationsMock();
@@ -261,6 +264,75 @@ describe('"Área dos pais" on the child\'s paired phone', () => {
 
     expect(notifications.scheduled().map((request) => request.identifier)).toEqual(before);
     expect(cancelScheduledNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('switching tabs inside the area keeps the session', async () => {
+    const fakes = await openChildPhone();
+    await signInAsParent();
+    await screen.findByRole('header', { name: guardian.alerts.title });
+    await fireEvent.press(screen.getByRole('tab', { name: guardian.tabs.confirmations }));
+    expect(screen).toHavePathname('/parent/confirmations');
+    await fireEvent.press(screen.getByRole('tab', { name: guardian.tabs.children }));
+    expect(await screen.findByRole('header', { name: guardian.children.title })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: guardian.tabs.alerts }));
+    expect(await screen.findByRole('header', { name: guardian.alerts.title })).toBeOnTheScreen();
+    expect(fakes.parentsSessions[0]!.end).not.toHaveBeenCalled();
+  });
+
+  it('a reminder tapped with the area open ends the session; the task sits on "Meu dia", and back is "Meu dia"', async () => {
+    const fakes = await openChildPhone({ details: [fakeOccurrenceDetail({ id: 'backpack' })] });
+    await signInAsParent();
+    await screen.findByRole('header', { name: guardian.alerts.title });
+
+    await act(async () => notifications.tap('/task/backpack'));
+    expect(await screen.findByRole('button', { name: messages.task.back })).toBeOnTheScreen();
+    expect(screen).toHavePathname('/task/backpack');
+    expect(fakes.parentsSessions[0]!.end).toHaveBeenCalledTimes(1);
+    expect(fakes.session.signOut).not.toHaveBeenCalled();
+
+    await act(() => router.back());
+    await tick(1_000);
+    expect(await screen.findByTestId('my-day')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/home');
+    expect(router.canGoBack()).toBe(false);
+  });
+
+  it('any route change out of the area ends the session; back never opens the area again', async () => {
+    const fakes = await openChildPhone({ details: [fakeOccurrenceDetail({ id: 'backpack' })] });
+    await signInAsParent();
+    await screen.findByRole('header', { name: guardian.alerts.title });
+
+    // Pushed over the area (not a reminder: the area stays under it in the stack).
+    await act(() => router.push('/task/backpack'));
+    expect(await screen.findByRole('button', { name: messages.task.back })).toBeOnTheScreen();
+    expect(fakes.parentsSessions[0]!.end).toHaveBeenCalledTimes(1);
+
+    await act(() => router.back());
+    await tick(1_000);
+    expect(await screen.findByTestId('my-day')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/home');
+    expect(screen.queryByTestId('parents-area')).toBeNull();
+    expect(fakes.parentsSessions[0]!.end).toHaveBeenCalledTimes(1);
+  });
+
+  it('a sign-in that finishes after the navigation left the login opens nothing', async () => {
+    let finish: () => void = () => {};
+    const held = new Promise<void>((resolve) => (finish = resolve));
+    const fakes = await openChildPhone({ details: [fakeOccurrenceDetail({ id: 'backpack' })] });
+    const signIn = fakes.parentsArea.signIn.getMockImplementation()!;
+    // The password is still being checked when the reminder is tapped.
+    fakes.parentsArea.signIn.mockImplementationOnce(async (input) => {
+      await held;
+      return signIn(input);
+    });
+    await signInAsParent();
+    await act(async () => notifications.tap('/task/backpack'));
+    expect(await screen.findByRole('button', { name: messages.task.back })).toBeOnTheScreen();
+
+    await act(async () => finish());
+    expect(screen).toHavePathname('/task/backpack');
+    expect(fakes.parentsSessions[0]!.end).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('parents-area')).toBeNull();
   });
 
   it('an address of the area without a session (the app restarted) goes back to "Meu dia"', async () => {

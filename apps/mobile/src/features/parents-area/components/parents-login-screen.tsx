@@ -17,9 +17,10 @@ function ParentsLogin({ child }: { child: MyContext }) {
       title={text.title}
       description={text.description(firstName)}
       onSignIn={async (input) => {
-        const problem = await signIn(input);
-        if (problem === null) router.replace('/parent/alerts');
-        return problem;
+        const result = await signIn(input);
+        if ('problem' in result) return result.problem;
+        if (result.opened) router.replace('/parent/alerts');
+        return null;
       }}
       onBack={() => router.back()}
     />

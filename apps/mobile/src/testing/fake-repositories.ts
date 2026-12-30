@@ -39,7 +39,7 @@ import {
   type SetOrderInput,
 } from '@hackathon/core';
 
-import type { Repositories } from '@/lib/repositories/repositories';
+import type { ParentsAreaSignIn, Repositories } from '@/lib/repositories/repositories';
 
 /** Midnight of 22/12 in São Paulo: the end of the fake day (the tests' frozen clock is on 22/12). */
 const END_OF_FAKE_DAY = '2026-12-23T03:00:00Z';
@@ -657,7 +657,7 @@ export function fakeRepositories({ parents = {}, ...options }: FakeOptions = {})
   const { signIn = null, ...parentsOptions } = parents;
   const parentsSessions: { fakes: BaseFakes; end: jest.Mock<() => Promise<void>> }[] = [];
   const parentsArea = {
-    signIn: jest.fn((_input: { email: string; password: string }) => {
+    signIn: jest.fn((_input: { email: string; password: string }): Promise<ParentsAreaSignIn> => {
       if (signIn !== null) return Promise.resolve({ ok: false as const, code: signIn });
       const fakes = baseFakeRepositories({ userId: 'parent-user', context: FAKE_GUARDIAN_CONTEXT, ...parentsOptions });
       const end = jest.fn(() => Promise.resolve());

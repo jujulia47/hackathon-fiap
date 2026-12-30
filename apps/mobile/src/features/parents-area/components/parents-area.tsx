@@ -1,5 +1,5 @@
-import { Redirect, useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { Redirect, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect } from 'react';
 import { View } from 'react-native';
 import { useDispatch } from 'react-redux';
 
@@ -14,7 +14,8 @@ const text = messages.parentsArea;
 
 /**
  * The guardian's tabs (the guardian's area, B4-8) on the guardian's session. "Voltar para [nome]" asks
- * for nothing. Leaving in any way (the button, the back button, the time limits) ends the session.
+ * for nothing. Leaving in any way (the button, the back button, the time limits, any other route: the
+ * provider watches the address) ends the session.
  */
 function ParentsShell({ session }: { session: OpenParentsArea }) {
   const router = useRouter();
@@ -59,15 +60,30 @@ function ParentsShell({ session }: { session: OpenParentsArea }) {
 }
 
 /**
+ * What stays of the area once its session ended while it was under another screen (a link opened over
+ * it, B5-0b): coming back to it (the back button) goes on down to "Meu dia", never to the area again.
+ */
+function EndedArea() {
+  const router = useRouter();
+  useFocusEffect(
+    useCallback(() => {
+      if (router.canDismiss()) router.dismissTo('/home');
+      else router.replace('/home');
+    }, [router]),
+  );
+  return null;
+}
+
+/**
  * The /parent group (B5-0): the parents' area on the child's paired phone. Its screens run on a store
  * of their own, on the guardian's repositories (the memory-only client): nothing they read stays in
  * the child's store, and the store goes away with the session. Without a session, back to "Meu dia".
  */
 export function ParentsArea() {
   const { session, ended } = useParentsArea();
-  // A session that ended navigates back by itself (leave); an address opened without a session (the
-  // app restarted) goes back to "Meu dia".
-  if (!session) return ended ? null : <Redirect href="/home" />;
+  // A session that ended: back down to "Meu dia" whenever the area is on the screen again; an address
+  // opened without a session (the app restarted) goes back to "Meu dia" too.
+  if (!session) return ended ? <EndedArea /> : <Redirect href="/home" />;
   return (
     <AppProviders key={session.id} getRepositories={() => session.repositories}>
       <ParentsShell session={session} />
