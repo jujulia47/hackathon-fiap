@@ -1,5 +1,6 @@
 import type {
   BadgeType,
+  ChildMode,
   CompletionMessageKey,
   DayPeriod,
   Greeting,
@@ -7,6 +8,7 @@ import type {
   PostponeSuggestionKind,
   RuleErrorCode,
   SkillLevel,
+  SkillResult,
   SystemNoticeKind,
   TaskCategory,
 } from '@hackathon/core';
@@ -470,6 +472,78 @@ export const messages = {
       const crystals = Math.abs(amount) === 1 ? '1 cristal' : `${Math.abs(amount)} cristais`;
       return amount < 0 ? `menos ${crystals}` : `mais ${crystals}`;
     },
+  },
+  // "Meu progresso" (B5-2): the skills, the footprint trail and the level. The first screen of the
+  // future Mapa tab. The teen mode says the same, more directly, with the week's summary.
+  progress: {
+    /** The button beside the CrystalChip in "Meu dia". */
+    open: { child: 'Meu progresso', teen: 'Progresso' } satisfies Record<ChildMode, string>,
+    openHint: 'Mostra suas habilidades e suas pegadas',
+    title: { child: 'Meu progresso', teen: 'Progresso' } satisfies Record<ChildMode, string>,
+    intro: {
+      child: 'Cada tarefa feita deixa uma pegada. Quanto mais você faz sozinho, mais o mapa se revela.',
+      teen: 'Cada tarefa deixa uma pegada. O nível sobe com o que você faz sozinho.',
+    } satisfies Record<ChildMode, string>,
+    back: 'Voltar para o Meu dia',
+    backToList: { child: 'Voltar para Meu progresso', teen: 'Voltar para Progresso' } satisfies Record<ChildMode, string>,
+    loading: 'Carregando suas habilidades…',
+    loadError: 'Não deu para abrir suas habilidades',
+    notFound: 'Não encontramos esta habilidade.',
+    empty: {
+      title: 'Suas habilidades vão aparecer aqui',
+      description: 'Quando você fizer as tarefas, as pegadas de cada habilidade aparecem nesta tela.',
+    },
+    /** The level in words, as a heading of the card. */
+    levels: { with_help: 'Com ajuda', with_reminder: 'Com lembrete', independent: 'Sozinho' } satisfies Record<SkillLevel, string>,
+    /** The 3 steps, read as one: "Nível 2 de 3: com lembrete". */
+    steps: (step: number, level: string) => `Nível ${step} de 3: ${level.toLowerCase()}`,
+    /** Toward which level the footprints count: with_reminder counts reminded and alone. */
+    towards: { with_reminder: 'com lembrete ou sozinho', independent: 'sozinho' } satisfies Record<Exclude<SkillLevel, 'with_help'>, string>,
+    /** "4 de 5 sozinho para revelar a próxima parte do mapa". */
+    goal: {
+      child: (have: string, of: number, towards: string) => `${have} de ${of} ${towards} para revelar a próxima parte do mapa`,
+      teen: (have: string, of: number, towards: string) => `${have} de ${of} ${towards} para o próximo nível`,
+    },
+    /** "Faltam 2 pegadas sozinho para subir". */
+    missing: {
+      child: (missing: number, towards: string) =>
+        missing === 1 ? `Falta 1 pegada ${towards} para subir` : `Faltam ${missing} pegadas ${towards} para subir`,
+      teen: (missing: number, towards: string) =>
+        missing === 1 ? `Falta 1 ${towards} para subir de nível` : `Faltam ${missing} ${towards} para subir de nível`,
+    },
+    top: {
+      child: 'Você já faz sozinho. Continue praticando!',
+      teen: 'Nível máximo: você já faz sozinho. Siga praticando.',
+    } satisfies Record<ChildMode, string>,
+    /** The teen's week: "Praticou Organização em 5 dos 7 dias". */
+    week: (skill: string, days: number) => (days === 1 ? `Praticou ${skill} em 1 dos 7 dias` : `Praticou ${skill} em ${days} dos 7 dias`),
+    /** Each footprint's mark, in words (lower case, inside sentences). */
+    results: {
+      independent: 'sozinho',
+      reminded: 'com lembrete',
+      helped: 'com ajuda',
+      not_done: 'não feita',
+    } satisfies Record<SkillResult, string>,
+    half: 'meia pegada',
+    /** The trail read as one: "Últimas 5: 3 sozinho, 1 com lembrete, 1 não feita". */
+    trail: (total: number, parts: string[]) => (total === 1 ? `Última 1: ${parts.join(', ')}` : `Últimas ${total}: ${parts.join(', ')}`),
+    trailPart: (count: number, result: string) => `${count} ${result}`,
+    noFootprints: { child: 'Ainda sem pegadas. A primeira vem com a próxima tarefa.', teen: 'Sem pegadas ainda.' } satisfies Record<ChildMode, string>,
+    noFootprintsLabel: 'Ainda sem pegadas',
+    /** One footprint for TalkBack: "Sozinho, Preparar a mochila, ontem". */
+    footprintLabel: (result: string, task: string, day: string, half: boolean) =>
+      [result.charAt(0).toUpperCase() + result.slice(1), task, day, half ? 'meia pegada' : null].filter(Boolean).join(', '),
+    /** A footprint in the detail: "Preparar a mochila · ontem · sozinho". */
+    footprintLine: (task: string, day: string, result: string) => `${task} · ${day} · ${result}`,
+    day: {
+      today: 'hoje',
+      yesterday: 'ontem',
+      other: (date: string) => date,
+    },
+    /** The card's button: opens the skill's detail. */
+    openSkill: (skill: string) => `Ver as pegadas de ${skill}`,
+    footprintsTitle: { child: 'Suas pegadas', teen: 'Pegadas' } satisfies Record<ChildMode, string>,
+    footprintsHint: 'Da mais nova para a mais antiga.',
   },
   // The guided task (/task/[id]): steps, suggested time, help, focus mode and the read-only states.
   task: {

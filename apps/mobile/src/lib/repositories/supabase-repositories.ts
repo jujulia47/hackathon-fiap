@@ -18,6 +18,7 @@ import {
   SupabaseFamilyLiveRepository,
   SupabaseFamilyRepository,
   SupabaseOccurrenceRepository,
+  SupabaseSkillProgressRepository,
   SupabaseTaskRepository,
 } from '@hackathon/infrastructure';
 
@@ -42,6 +43,7 @@ function repositoriesOn(
     // In the child's mode (ADR-019) the child's actions go through act_as_child.
     occurrences: new SupabaseOccurrenceRepository(client, { actingChildId: () => childMode.current() }),
     crystals: new SupabaseCrystalRepository(client),
+    skills: new SupabaseSkillProgressRepository(client),
     alerts: new SupabaseAlertRepository(client),
     live: new SupabaseFamilyLiveRepository(client),
     childMode,

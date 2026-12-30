@@ -25,6 +25,8 @@ import {
   type CrystalStatementPage,
   type CrystalStatementQuery,
   type CrystalSummary,
+  type SkillProgressEntry,
+  type TrailFootprint,
   type HelpRequest,
   type MarkStepInput,
   type MyContext,
@@ -137,6 +139,8 @@ export interface FakeOptions {
   choiceDays?: ChoiceDay[];
   /** The crystals (B4-7): the balance, on the way, and the statement newest first (or an error). */
   crystals?: { balance?: number; onTheWay?: number; entries?: CrystalEntry[] } | RepositoryError;
+  /** "Meu progresso" (B5-2): the child's skills with level and trail (or an error). */
+  skills?: SkillProgressEntry[] | RepositoryError;
   /** The family's members (listMembers). */
   members?: FamilyMember[] | RepositoryError;
   /** The child the phone was left in "Usar como" (B4-8), or null. */
@@ -201,6 +205,56 @@ function fakeCrystals(initial: FakeOptions['crystals']) {
       state.entries.unshift(entry);
       state.balance += entry.amount;
       if (changes.onTheWay !== undefined) state.onTheWay = changes.onTheWay;
+      channel.change();
+    },
+  };
+}
+
+/** A footprint of Luísa's trail: "Preparar a mochila" on 22/12, done alone, a whole footprint, unless told otherwise. */
+export function fakeFootprint(overrides: Partial<TrailFootprint> & { id: string }): TrailFootprint {
+  return {
+    occurrenceId: `occ-${overrides.id}`,
+    result: 'independent',
+    weight: 1,
+    day: '2026-12-22',
+    task: { title: 'Preparar a mochila', icon: 'backpack', category: 'school' },
+    ...overrides,
+  };
+}
+
+/** One of Luísa's skills: Organização, "com lembrete", with no footprint yet, unless told otherwise. */
+export function fakeSkillProgress(overrides: Partial<SkillProgressEntry> = {}): SkillProgressEntry {
+  return {
+    skillId: 'skill-organization',
+    key: 'organization',
+    name: 'Organização',
+    icon: 'organization',
+    level: 'with_reminder',
+    daysPracticed: 0,
+    footprints: [],
+    ...overrides,
+  };
+}
+
+/**
+ * The skills in memory and their channel. receive() replaces them, as a new footprint or a level
+ * that moved would, and tells the channel.
+ */
+function fakeSkills(initial: FakeOptions['skills']) {
+  const failure = isError(initial) ? initial : null;
+  const state = { entries: isError(initial) ? [] : [...(initial ?? [])] };
+  const channel = fakeChildDayChannel();
+  const repository = {
+    listSkillProgress: jest.fn((_childId: string) =>
+      answer<SkillProgressEntry[]>(failure ?? (JSON.parse(JSON.stringify(state.entries)) as SkillProgressEntry[])),
+    ),
+    subscribeToSkillProgress: channel.subscribeToChildDay,
+  };
+  return {
+    repository,
+    channel,
+    receive(entries: SkillProgressEntry[]) {
+      state.entries = [...entries];
       channel.change();
     },
   };
@@ -588,6 +642,7 @@ function baseFakeRepositories({
   details = [],
   choiceDays = [],
   crystals = {},
+  skills = [],
   members = FAKE_MEMBERS,
   childMode = null,
   signIn = null,
@@ -644,6 +699,7 @@ function baseFakeRepositories({
     ...confirmations,
   };
   const crystalFakes = fakeCrystals(crystals);
+  const skillFakes = fakeSkills(skills);
   const repositories = {
     session,
     family,
@@ -651,6 +707,7 @@ function baseFakeRepositories({
     tasks: {},
     occurrences,
     crystals: crystalFakes.repository,
+    skills: skillFakes.repository,
     alerts,
     live: familyChannel.repository,
     childMode: childModeStore,
@@ -662,6 +719,8 @@ function baseFakeRepositories({
     addHelpRequest,
     crystalsChannel: crystalFakes.channel,
     receiveCrystals: crystalFakes.receive,
+    skillsChannel: skillFakes.channel,
+    receiveSkills: skillFakes.receive,
     channel,
     occurrenceChannel,
     guardian: { update, attendHelp },

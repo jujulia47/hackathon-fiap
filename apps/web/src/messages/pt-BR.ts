@@ -7,6 +7,7 @@ import type {
   PostponeSuggestionKind,
   RuleErrorCode,
   SkillLevel,
+  SkillResult,
   SystemNoticeKind,
   TaskCategory,
 } from '@hackathon/core';
@@ -384,6 +385,41 @@ export const messages = {
         const crystals = Math.abs(amount) === 1 ? '1 cristal' : `${Math.abs(amount)} cristais`;
         return amount < 0 ? `menos ${crystals}` : `mais ${crystals}`;
       },
+    },
+    // The "Habilidades" section of the child's profile (B5-2): what the child sees in "Meu progresso",
+    // for the guardians: the level, the trail of the latest footprints and how far to the next level.
+    skills: {
+      title: 'Habilidades',
+      description: (name: string) =>
+        `O nível sobe com o que ${name} faz sozinho: com ajuda, com lembrete, sozinho. As pegadas mais novas ficam à direita.`,
+      loading: 'Carregando as habilidades…',
+      loadError: 'Não deu para carregar as habilidades',
+      empty: 'Nenhuma habilidade ativa',
+      emptyDescription: (name: string) => `As habilidades aparecem aqui quando ${name} tiver tarefas que as treinam.`,
+      levels: { with_help: 'Com ajuda', with_reminder: 'Com lembrete', independent: 'Sozinho' } satisfies Record<SkillLevel, string>,
+      /** The 3 steps, for screen readers: "Nível 2 de 3: com lembrete". */
+      steps: (step: number, level: string) => `Nível ${step} de 3: ${level.toLowerCase()}`,
+      towards: { with_reminder: 'com lembrete ou sozinho', independent: 'sozinho' } satisfies Record<Exclude<SkillLevel, 'with_help'>, string>,
+      /** The same sentence the child reads: "4 de 5 sozinho para revelar a próxima parte do mapa". */
+      goal: (have: string, of: number, towards: string) => `${have} de ${of} ${towards} para revelar a próxima parte do mapa`,
+      missing: (missing: number, towards: string) =>
+        missing === 1 ? `Falta 1 pegada ${towards} para subir` : `Faltam ${missing} pegadas ${towards} para subir`,
+      top: 'Já faz sozinho. Agora é continuar praticando.',
+      week: (days: number) => (days === 1 ? 'Praticou em 1 dos últimos 7 dias' : `Praticou em ${days} dos últimos 7 dias`),
+      results: {
+        independent: 'sozinho',
+        reminded: 'com lembrete',
+        helped: 'com ajuda',
+        not_done: 'não feita',
+      } satisfies Record<SkillResult, string>,
+      trail: (total: number, parts: string[]) => (total === 1 ? `Última 1: ${parts.join(', ')}` : `Últimas ${total}: ${parts.join(', ')}`),
+      trailPart: (count: number, result: string) => `${count} ${result}`,
+      noFootprints: 'Ainda sem pegadas',
+      /** One footprint, for screen readers: "Sozinho, Preparar a mochila, 22/12". */
+      footprint: (result: string, task: string, day: string, half: boolean) =>
+        [result.charAt(0).toUpperCase() + result.slice(1), task, day, half ? 'meia pegada (habilidade secundária)' : null]
+          .filter(Boolean)
+          .join(', '),
     },
     // The "Celular" section of the child's profile.
     phone: {

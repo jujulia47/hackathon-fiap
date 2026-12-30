@@ -5,6 +5,7 @@ import type {
   ConfirmationRepository,
   ChoiceDayRepository,
   CrystalRepository,
+  SkillProgressRepository,
   DeviceRepository,
   FamilyLiveRepository,
   FamilyRepository,
@@ -94,6 +95,8 @@ export interface Repositories {
   childMode: ChildModeStore;
   /** The child's balance, crystals on the way and statement, live (B4-7). */
   crystals: CrystalRepository;
+  /** "Meu progresso" (B5-2): the child's skills, levels and footprint trail, live. */
+  skills: SkillProgressRepository;
   session: PhoneSession;
   /** "Área dos pais" on the child's paired phone (B5-0). */
   parentsArea: ParentsAreaPort;

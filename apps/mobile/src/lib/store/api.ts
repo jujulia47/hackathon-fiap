@@ -38,6 +38,7 @@ import {
   type RepositoryResult,
   type RequestHelpInput,
   type SetOrderInput,
+  type SkillProgressEntry,
 } from '@hackathon/core';
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 
@@ -63,6 +64,7 @@ export const TAG_TYPES = [
   'Occurrences',
   'Devices',
   'Crystals',
+  'SkillProgress',
   'Confirmations',
   'Alerts',
 ] as const;
@@ -87,6 +89,8 @@ export const GUARDIAN_TAGS_BY_SOURCE: Record<FamilyLiveSource, readonly TagType[
   devices: ['Members'],
   choice_group_days: ['Occurrences'],
   ledger_entries: ['Crystals'],
+  footprints: ['SkillProgress'],
+  child_skills: ['SkillProgress'],
 };
 
 /** Every tag the family's channel keeps fresh: read again when it (re)connects. */
@@ -386,6 +390,15 @@ export const api = createApi({
     }),
 
     /**
+     * "Meu progresso" (B5-2): the child's active skills with the level and the latest footprints.
+     * The skills' channel (footprints, child_skills) keeps it fresh.
+     */
+    listSkillProgress: build.query<SkillProgressEntry[], string>({
+      queryFn: (childId, queryApi) => call(queryApi, ({ skills }) => skills.listSkillProgress(childId)),
+      providesTags: ['SkillProgress'],
+    }),
+
+    /**
      * "Meus cristais": the statement, newest first, a page at a time ("Ver mais"). Read again as a
      * whole when the Crystals tag goes stale (a new entry), every page loaded so far.
      */
@@ -500,6 +513,7 @@ export const {
   useGetChildChoiceDaysQuery,
   useGetCrystalSummaryQuery,
   useGetCrystalStatementInfiniteQuery,
+  useListSkillProgressQuery,
   useChooseOptionMutation,
   useSetOrderMutation,
   useGetOccurrenceQuery,

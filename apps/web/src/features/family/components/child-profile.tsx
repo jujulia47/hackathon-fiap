@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/ui/loading-state';
 import { CrystalsSection } from '@/features/crystals/components/crystals-section';
 import { ChildPhoneSection } from '@/features/family/components/child-phone-section';
 import { EditChildForm } from '@/features/family/components/edit-child-form';
+import { SkillsSection } from '@/features/skills/components/skills-section';
 import { useMyContext } from '@/hooks/use-my-context';
 import { CHILDREN_PATH } from '@/lib/paths';
 import { useListMembersQuery } from '@/lib/store';
@@ -49,6 +50,7 @@ export function ChildProfile() {
           <PageTitle>{text.profile.title(child.displayName)}</PageTitle>
         </div>
         <EditChildForm key={child.id} child={child} timeZone={context.data.family.timezone} />
+        <SkillsSection key={`skills-${child.id}`} child={child} />
         <CrystalsSection key={`crystals-${child.id}`} child={child} timeZone={context.data.family.timezone} />
         <ChildPhoneSection key={`phone-${child.id}`} child={child} timeZone={context.data.family.timezone} />
       </>

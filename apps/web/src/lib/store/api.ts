@@ -46,6 +46,7 @@ import {
   type SetTaskStatusInput,
   type Skill,
   type SkillFilter,
+  type SkillProgressEntry,
   type Task,
   type TaskDetail,
   type TaskFilter,
@@ -84,6 +85,7 @@ export const TAG_TYPES = [
   'Alerts',
   'ChoiceGroups',
   'Crystals',
+  'SkillProgress',
 ] as const;
 
 type TagType = (typeof TAG_TYPES)[number];
@@ -104,6 +106,9 @@ export const TAGS_BY_SOURCE: Record<FamilyLiveSource, readonly TagType[]> = {
   choice_group_days: ['ChoiceGroups', 'Occurrences'],
   // A new entry of a child's statement (B4-7): the balance and the statement read again.
   ledger_entries: ['Crystals'],
+  // A new footprint, or one a correction took back, and a level that moved (B5-2).
+  footprints: ['SkillProgress'],
+  child_skills: ['SkillProgress'],
 };
 
 /** Every tag the channel keeps fresh: read again when it (re)connects, since missed changes are not replayed. */
@@ -315,6 +320,14 @@ export const api = createApi({
       providesTags: ['Crystals'],
     }),
 
+    // Skills (B5-2) ---------------------------------------------------------------------------
+    // A child's active skills with the level and the latest footprints; the family's channel
+    // (footprints, child_skills) keeps it fresh.
+    listSkillProgress: build.query<SkillProgressEntry[], string>({
+      queryFn: (childId, queryApi) => call(queryApi, (r) => r.skills.listSkillProgress(childId)),
+      providesTags: ['SkillProgress'],
+    }),
+
     // Correcting an approval (B4-3) ---------------------------------------------------------
     // What a correction would reverse now (the dialog's explanation). Tagged with the occurrences:
     // a live change of the ledger's source (an approval, a correction) reads it again.
@@ -412,4 +425,5 @@ export const {
   usePostponeOccurrenceMutation,
   useGetCrystalSummaryQuery,
   useGetCrystalStatementInfiniteQuery,
+  useListSkillProgressQuery,
 } = api;

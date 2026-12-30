@@ -14,6 +14,8 @@ import {
   type CrystalStatementPage,
   type CrystalStatementQuery,
   type CrystalSummary,
+  type SkillProgressEntry,
+  type TrailFootprint,
   type CorrectionOutcome,
   type CorrectionPreview,
   type BatchApprovalItem,
@@ -318,6 +320,31 @@ export function fakeCrystalEntry(overrides: Partial<CrystalEntry> & { id: string
   };
 }
 
+/** A footprint of a trail: "Preparar a mochila", done alone, a whole footprint, unless told otherwise. */
+export function fakeFootprint(overrides: Partial<TrailFootprint> & { id: string }): TrailFootprint {
+  return {
+    occurrenceId: `occ-${overrides.id}`,
+    result: 'independent',
+    weight: 1,
+    day: '2026-12-22',
+    task: { title: 'Preparar a mochila', icon: 'backpack', category: 'school' },
+    ...overrides,
+  };
+}
+
+/** A skill with its trail: Organização, "com lembrete", with no footprint, unless told otherwise. */
+export function fakeSkillProgress(overrides: Partial<SkillProgressEntry> & { skillId: string }): SkillProgressEntry {
+  return {
+    key: 'organization',
+    name: 'Organização',
+    icon: 'organization',
+    level: 'with_reminder',
+    daysPracticed: 0,
+    footprints: [],
+    ...overrides,
+  };
+}
+
 export interface FakeOptions {
   /** How the mutations answer. */
   mutations?: FakeBehavior;
@@ -372,6 +399,10 @@ export interface FakeOptions {
   crystals?: Record<string, { balance?: number; onTheWay?: number; entries?: CrystalEntry[] }>;
   /** How the crystal queries answer (default: as queries). */
   crystalQueries?: FakeBehavior;
+  /** Each child's skills with level and trail (B5-2), by child id. */
+  skillProgress?: Record<string, SkillProgressEntry[]>;
+  /** How the skill progress query answers (default: as queries). */
+  skillQueries?: FakeBehavior;
   /** Receives every mutation call, for the tests. */
   onCall?: (method: string, input: unknown) => void;
 }
@@ -410,6 +441,8 @@ export function fakeRepositories({
   live = new FakeFamilyLive(),
   crystals: crystalsByChild = {},
   crystalQueries,
+  skillProgress = {},
+  skillQueries,
   onCall,
 }: FakeOptions = {}): Repositories {
   const list = [...members];
@@ -720,5 +753,23 @@ export function fakeRepositories({
         return { entries, next: nextCrystalCursor(entries, limit) };
       }),
   };
-  return { family, invites, tasks, occurrences, corrections, postpones, choiceGroups, choiceDays, confirmations, devices, alerts, live, crystals } as unknown as Repositories;
+  const skills = {
+    listSkillProgress: (childId: string) => answer(skillQueries ?? queries, () => skillProgress[childId] ?? []),
+  };
+  return {
+    family,
+    invites,
+    tasks,
+    occurrences,
+    corrections,
+    postpones,
+    choiceGroups,
+    choiceDays,
+    confirmations,
+    devices,
+    alerts,
+    live,
+    crystals,
+    skills,
+  } as unknown as Repositories;
 }

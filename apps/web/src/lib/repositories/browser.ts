@@ -8,6 +8,7 @@ import type {
   CrystalRepository,
   CorrectionRepository,
   PostponeRepository,
+  SkillProgressRepository,
   DeviceRepository,
   FamilyLiveRepository,
   FamilyRepository,
@@ -25,6 +26,7 @@ import {
   SupabaseFamilyRepository,
   SupabaseInviteRepository,
   SupabaseOccurrenceRepository,
+  SupabaseSkillProgressRepository,
   SupabaseTaskRepository,
 } from '@hackathon/infrastructure';
 import { supabaseSettings } from '@/lib/auth/env';
@@ -50,6 +52,8 @@ export interface Repositories {
   live: FamilyLiveRepository;
   /** A child's balance, crystals on the way and statement (B4-7). */
   crystals: CrystalRepository;
+  /** A child's skills, levels and footprint trail (B5-2). */
+  skills: SkillProgressRepository;
 }
 
 let repositories: Repositories | undefined;
@@ -72,6 +76,7 @@ export function getBrowserRepositories(): Repositories {
       alerts: new SupabaseAlertRepository(client),
       live: new SupabaseFamilyLiveRepository(client),
       crystals: new SupabaseCrystalRepository(client),
+      skills: new SupabaseSkillProgressRepository(client),
     };
   }
   return repositories;

@@ -31,6 +31,7 @@ import { DayOccurrence, NowCard } from '@/features/child/components/day-occurren
 import { MyDayBanner } from '@/features/child/components/my-day-banner';
 import { useChildDayRealtime } from '@/features/child/hooks/use-child-day-realtime';
 import { CrystalBalanceButton } from '@/features/crystals/components/crystal-balance-button';
+import { ProgressButton } from '@/features/progress/components/progress-button';
 import { RemindersIntro } from '@/features/reminders/components/reminders-intro';
 import { useMinuteClock } from '@/hooks/use-minute-clock';
 import { formatHour, hourAndMinute, localDateIn } from '@/lib/time/family-time';
@@ -348,6 +349,8 @@ export function MyDay({ childId, name, timeZone, mode, childModeOf }: MyDayProps
               {text.clock(hour, formatHour(now, timeZone))}
             </Text>
           </View>
+          {/* "Meu progresso" (B5-2), beside the balance until the Mapa tab (B5-3). */}
+          <ProgressButton mode={mode} />
           {/* The bar of "Meu dia": the balance, live; a tap opens "Meus cristais" (B4-7). */}
           <CrystalBalanceButton childId={childId} />
           {childModeOf ? (
