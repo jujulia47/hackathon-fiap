@@ -36,6 +36,7 @@ Complementa `fase5/decisoes-de-produto.md`. Entre parênteses, o requisito que a
 - Responsável: login com e-mail e senha.
 - Filho: código de conexão ou QR. Entra direto no Meu dia, sem senha. Sessão salva no aparelho; conectar um celular novo desconecta o anterior.
 - No celular do responsável: "Usar como [filho]" abre o modo criança; sair pede a senha do responsável ou a biometria.
+- No celular pareado da criança: "Área dos pais", no fim do Meu dia, pede o e-mail e a senha de um responsável da família (nunca a biometria) e abre as abas do responsável sem desfazer o pareamento. "Voltar para [nome]" não pede nada. A área fecha sozinha depois de 1 minuto em segundo plano, de 10 minutos sem toque ou ao fechar o app (ADR-019, adendo B5-0).
 - Reflexões do adolescente: na primeira vez, o app oferece criar um PIN só para elas.
 - Primeiro acesso da criança: tour lúdico com voz, dentro da metáfora ("Esse é o seu mapa…").
 
@@ -54,6 +55,7 @@ Telas que abrem a partir das abas: tarefa guiada (etapas, timer, voz, preciso de
 - Confirmações: aprovar individual ou em lote, pedir revisão.
 - Filhos: o saldo de cada um e "Usar como [nome]" (ADR-019). Tarefas não são criadas no celular, só na web.
 - Abas com contadores em tempo real (o canal da família, o mesmo da web) e "Sair".
+- Na área dos pais do celular da criança (/parent): as mesmas abas, com "Voltar para [nome]" no lugar de "Sair" e sem "Usar como".
 
 ## Prioridade dos protótipos
 1. Meu dia (mobile)

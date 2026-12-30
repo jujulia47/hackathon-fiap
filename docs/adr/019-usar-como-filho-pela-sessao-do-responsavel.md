@@ -31,3 +31,32 @@ Opções consideradas:
 - Uma ação nova da criança precisa entrar na lista de `act_as_child` e no tipo `ChildAction` do `infrastructure`. Os testes de integração recusam qualquer ação fora da lista.
 - O valor padrão da coluna cobre todo registro do `audit_log`, inclusive os escritos por gatilhos e funções futuras.
 - Quem tem o celular desbloqueado e a senha do responsável sai do modo, como era o pedido. A biometria do Android aceita qualquer digital cadastrada no aparelho: o responsável não deve cadastrar a digital do filho no próprio celular.
+
+## Adendo de 30/12/2026 (B5-0): a área dos pais no celular pareado da criança
+
+**Contexto:** o app guardava uma sessão só. No celular pareado, "Sou responsável" trocava a sessão anônima da criança pela do responsável e desfazia o pareamento: o aparelho deixava de ser dela e, para voltar, era preciso um código novo. Mas os pais precisam abrir alertas e confirmações no celular da criança sem perder o pareamento.
+
+**Decisão:**
+- O celular pareado continua pareado. A sessão da criança (anônima, ADR-018) não muda, nem o armazenamento dela nem os lembretes locais.
+- "Área dos pais" fica no fim do Meu dia, como botão discreto, só no celular da própria criança. No modo "Usar como", que já tem a sua saída, o botão não aparece. Pede o e-mail e a senha de um responsável. **Sempre a senha, nunca a biometria:** a digital cadastrada no celular da criança pode ser da própria criança.
+- O login cria um **segundo cliente do Supabase só na memória**, ao lado do cliente da criança:
+  - `createSupabaseMemoryClient`, com `persistSession: false` e uma `storageKey` própria;
+  - nada vai para o AsyncStorage nem para o SecureStore;
+  - cada login cria um cliente novo, com os seus repositórios.
+- Só entra responsável da família da criança pareada (`parentsAreaAccess` no core). Qualquer outra conta sai na hora (`signOut` local), com uma frase clara: "Esta conta não é de um responsável de Luísa. O celular continua de Luísa."
+- A área usa as abas do responsável no celular (Alertas, Confirmações e Filhos) num **store do RTK Query próprio**, montado sobre os repositórios do cliente temporário. Nada do que ela lê vai para o store da criança. Em Filhos não há "Usar como": o celular já é da criança.
+- "Voltar para [nome]" não pede nada. Faz `signOut` (escopo local) do cliente temporário, fecha os canais dele, esvazia o cache do store da área e volta ao Meu dia. O botão voltar do Android faz o mesmo.
+- A sessão temporária termina sozinha:
+  - ao ficar mais de 1 minuto em segundo plano, conferido na volta, porque os timers não rodam em segundo plano;
+  - depois de 10 minutos sem toque na área;
+  - ao fechar o app, porque só existia na memória.
+
+  Os números ficam em `PARENTS_AREA_LIMITS` (core), e não no `rules_config`: valem só no celular, e o banco não distingue essa sessão da sessão da web.
+- A área abre dentro do grupo da criança. A área dela (lembretes, `touch_device`, Realtime do dia) continua montada por baixo e não é desfeita.
+- No celular sem nada, "Sou responsável" continua igual (B4-8): o celular vira do responsável, com o "Usar como".
+
+**Consequências:**
+- O pareamento nunca se perde por um responsável entrar no celular da criança.
+- Duas sessões vivem ao mesmo tempo no aparelho, cada uma no seu cliente. O banco não precisa saber disso: a RLS e as funções veem um responsável comum.
+- Quem tem a senha de um responsável da família entra, como na web. A senha nunca fica salva no aparelho.
+- Uma tela nova da área do responsável no celular aparece nos dois lugares se for posta nas abas (`GuardianShell` com o prefixo `/parent`). Se ela usar algo da sessão do aparelho, precisa conferir em qual dos dois clientes está.

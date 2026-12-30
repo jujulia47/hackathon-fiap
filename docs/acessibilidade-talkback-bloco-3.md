@@ -302,6 +302,17 @@ Tela de sair (/child-mode-exit), ordem:
 - [ ] Certo: volta para a área do responsável, na aba "Alertas".
 - [ ] "Continuar no modo criança" volta para o Meu dia, sem pedir nada.
 
+### Área dos pais no celular da criança (B5-0)
+
+No celular pareado da própria criança (não no modo "Usar como"):
+
+- [ ] No fim do Meu dia, depois de tudo: "Área dos pais" (botão), com a dica "Pede o e-mail e a senha de um responsável".
+- [ ] A tela de login lê "Área dos pais" (título) e "Para quem cuida de Luísa: entre com o seu e-mail e a sua senha. O celular continua conectado a Luísa.", depois os mesmos campos e botões do login do responsável (seção 11).
+- [ ] Conta de outra família: "Esta conta não é de um responsável de Luísa. O celular continua de Luísa." é anunciado e recebe o foco.
+- [ ] Dentro: as abas da seção 11. No topo, "Olá, Ana" e "Voltar para Luísa" (botão), com a dica "Fecha a área dos pais neste celular". Não existe "Sair" nem "Usar como".
+- [ ] "Voltar para Luísa" volta ao Meu dia sem pedir nada. O gesto de voltar do Android faz o mesmo.
+- [ ] Depois de 10 minutos sem tocar: volta ao Meu dia e anuncia "A área dos pais fechou depois de 10 minutos sem uso.". Depois de mais de 1 minuto em segundo plano, ao voltar: "A área dos pais fechou porque o app ficou em segundo plano.".
+
 ## 13. Lembretes (bloco 4)
 
 - [ ] Antes do pedido do sistema: "Posso te avisar na hora das tarefas?", a explicação e os botões "Ativar avisos" e "Agora não".
