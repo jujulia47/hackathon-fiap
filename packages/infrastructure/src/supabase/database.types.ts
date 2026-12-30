@@ -1237,7 +1237,7 @@ isOneToOne: false
                            },
 "list_skill_progress":
 { Args: { "child_id": string,"max_footprints"?: number }; Returns: {
-              "days_practiced": number,"footprints": Json,"icon": string,"level": Database["public"]['Enums']["skill_level"],"level_changed_at": string,"name": string,"skill_id": string,"skill_key": string
+              "days_practiced": number,"footprints": Json,"icon": string,"level": Database["public"]['Enums']["skill_level"],"level_changed_at": string,"level_dropped": boolean,"name": string,"skill_id": string,"skill_key": string
             }[]
                            },
 "list_system_notices":

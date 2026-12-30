@@ -145,7 +145,7 @@ describe('SupabaseSkillProgressRepository', () => {
 
     const progress = expectOk(await guardian.listSkillProgress(luisa.id));
     const organizationProgress = progress.find((entry) => entry.skillId === organization)!;
-    expect(organizationProgress).toMatchObject({ name: 'Organização da Luísa', key: null, icon: 'star', level: 'with_reminder' });
+    expect(organizationProgress).toMatchObject({ name: 'Organização da Luísa', key: null, icon: 'star', level: 'with_reminder', levelDropped: false });
     expect(organizationProgress.footprints.map((footprint) => [footprint.result, footprint.weight])).toEqual([
       ['independent', 1],
       ['not_done', 1],

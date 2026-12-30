@@ -27,6 +27,7 @@ interface Progress {
   level_changed_at: string | null;
   days_practiced: number;
   footprints: FootprintJson[];
+  level_dropped: boolean;
 }
 
 let familyId: string;
@@ -139,6 +140,35 @@ describe('list_skill_progress', () => {
 
     await act(clients.ana, 'correct_occurrence', { occurrence_id: todays, reason: 'Ficou faltando' });
     expect((await footprintsNow())[0]!.day).toBe(addDays(today, -1));
+  });
+
+  it("level_dropped: the skill's last level change for this child was a level_down (the map's light fog, B5-3)", async () => {
+    const skill = await fixtures.createSkill('Queda');
+    const skillRow = await admin.from('child_skills').insert({ child_id: caio.profileId, skill_id: skill, level: 'with_reminder', active: true });
+    expect(skillRow.error).toBeNull();
+    const droppedNow = async () => (await progressOf(clients.caio, caio.profileId)).find((entry) => entry.skill_id === skill)!.level_dropped;
+    expect(await droppedNow()).toBe(false);
+
+    // The engine's lines (B5-1 writes them in recalculate_skill_levels), in time order.
+    const move = async (action: 'level_up' | 'level_down', childId: string, minutesAgo: number) => {
+      const { error } = await admin.from('audit_log').insert({
+        family_id: familyId,
+        action,
+        entity: 'skill',
+        entity_id: skill,
+        after: { child_id: childId, skill_id: skill },
+        created_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+      });
+      expect(error).toBeNull();
+    };
+    await move('level_up', caio.profileId, 30);
+    await move('level_down', caio.profileId, 20);
+    expect(await droppedNow()).toBe(true);
+    // Another child's move of the same skill does not count for Caio.
+    await move('level_up', lia.profileId, 10);
+    expect(await droppedNow()).toBe(true);
+    await move('level_up', caio.profileId, 5);
+    expect(await droppedNow()).toBe(false);
   });
 
   it('the child reads their own, a guardian the family\'s; a sibling and another family get not_found', async () => {

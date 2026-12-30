@@ -32,6 +32,7 @@ interface ProgressRow {
   level: SkillLevel;
   days_practiced: number;
   footprints: FootprintJson[] | null;
+  level_dropped: boolean;
 }
 
 function toTrailFootprint(row: FootprintJson): TrailFootprint {
@@ -54,6 +55,7 @@ function toSkillProgress(row: ProgressRow): SkillProgressEntry {
     level: row.level,
     daysPracticed: row.days_practiced,
     footprints: (row.footprints ?? []).map(toTrailFootprint),
+    levelDropped: row.level_dropped,
   };
 }
 

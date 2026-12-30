@@ -34,6 +34,8 @@ export interface SkillProgressEntry {
   daysPracticed: number;
   /** The latest footprints, newest first (at most a dozen). */
   footprints: TrailFootprint[];
+  /** The level's last move was down (B5-3): the map shows a light fog until it moves up again. */
+  levelDropped: boolean;
 }
 
 export interface SkillProgressRepository {

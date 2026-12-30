@@ -128,6 +128,7 @@ export {
   type TrailCount,
   type TrailFootprint,
 } from './skills/skill-progress';
+export { MAX_MAP_REGIONS, REGION_FOGS, placeOnMap, regionFog, type RegionFog } from './skills/skill-map';
 export { occurrenceDatesBetween, type TaskSchedule, type TaskStatus } from './tasks/recurrence';
 export { AVATAR_COLORS, firstFreeAvatarColor, isAvatarColor, type AvatarColor } from './profiles/avatar-colors';
 export { initials } from './profiles/initials';
