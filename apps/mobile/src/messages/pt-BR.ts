@@ -6,6 +6,7 @@ import type {
   Greeting,
   Mark,
   PostponeSuggestionKind,
+  RegionFog,
   RuleErrorCode,
   SkillLevel,
   SkillResult,
@@ -484,7 +485,7 @@ export const messages = {
       child: 'Cada tarefa feita deixa uma pegada. Quanto mais você faz sozinho, mais o mapa se revela.',
       teen: 'Cada tarefa deixa uma pegada. O nível sobe com o que você faz sozinho.',
     } satisfies Record<ChildMode, string>,
-    back: 'Voltar para o Meu dia',
+    back: 'Voltar',
     backToList: { child: 'Voltar para Meu progresso', teen: 'Voltar para Progresso' } satisfies Record<ChildMode, string>,
     loading: 'Carregando suas habilidades…',
     loadError: 'Não deu para abrir suas habilidades',
@@ -544,6 +545,39 @@ export const messages = {
     openSkill: (skill: string) => `Ver as pegadas de ${skill}`,
     footprintsTitle: { child: 'Suas pegadas', teen: 'Pegadas' } satisfies Record<ChildMode, string>,
     footprintsHint: 'Da mais nova para a mais antiga.',
+  },
+  // The Mapa tab (B5-3): each skill a region of the map, covered by fog by its level; the atlas in
+  // the teen mode, with level markers instead of the fog.
+  map: {
+    title: { child: 'Mapa', teen: 'Atlas' } satisfies Record<ChildMode, string>,
+    intro: {
+      child: 'Cada região é uma habilidade. Quanto mais você faz sozinho, mais a névoa some.',
+      teen: 'Cada região é uma habilidade, com o seu nível marcado.',
+    } satisfies Record<ChildMode, string>,
+    seeList: 'Ver em lista',
+    loading: 'Carregando o mapa…',
+    loadError: 'Não deu para abrir o mapa',
+    empty: {
+      title: 'O mapa aparece com as suas habilidades',
+      description: 'Quando você tiver tarefas que treinam uma habilidade, a região dela aparece aqui.',
+    },
+    /** The regions, for TalkBack: "Mapa, 5 regiões". */
+    regionsLabel: (mode: ChildMode, count: number) =>
+      `${mode === 'teen' ? 'Atlas' : 'Mapa'}, ${count === 1 ? '1 região' : `${count} regiões`}`,
+    fog: {
+      dense: 'névoa densa',
+      partial: 'névoa parcial',
+      light: 'névoa leve',
+      none: 'região revelada',
+    } satisfies Record<RegionFog, string>,
+    /** "Organização, com lembrete, névoa parcial". */
+    regionLabel: (name: string, level: string, fog: string) => `${name}, ${level.toLowerCase()}, ${fog}`,
+    /** The atlas: "Organização, com lembrete, nível 2 de 3", and ", voltou um nível" after a drop. */
+    atlasLabel: (name: string, level: string, step: number, dropped: boolean) =>
+      `${name}, ${level.toLowerCase()}, nível ${step} de 3${dropped ? ', voltou um nível' : ''}`,
+    regionHint: 'Toque para ver as pegadas',
+    /** More than 8 skills: the rest is only in the list. */
+    moreInList: (count: number) => (count === 1 ? 'Mais 1 habilidade na lista' : `Mais ${count} habilidades na lista`),
   },
   // The guided task (/task/[id]): steps, suggested time, help, focus mode and the read-only states.
   task: {

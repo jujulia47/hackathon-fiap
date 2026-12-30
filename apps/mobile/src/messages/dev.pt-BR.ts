@@ -47,6 +47,16 @@ export const devMessages = {
     colored: 'Camada colorida: CategorySquare, TaskCard, StatusMark',
     progress: 'ProgressRing',
     tabBar: 'TabBar',
+    map: 'Mapa: névoa por nível e troca rápida de período',
+  },
+  map: {
+    mode: 'Modo',
+    modes: { child: 'Criança', teen: 'Adolescente' },
+    period: 'Período do mapa',
+    periods: { morning: 'Manhã', afternoon: 'Tarde', evening: 'Fim do dia', night: 'Noite' },
+    hint: 'Troque o período rápido: o mapa mostra sempre o último escolhido, mesmo que um anterior termine de carregar depois.',
+    lastOpen: (ms: number | null) => (ms === null ? 'Aba Mapa: ainda não medida' : `Última abertura da aba Mapa: ${ms} ms`),
+    sampleSkills: { organization: 'Organização', school: 'Escola e estudos', time: 'Tempo e rotina', home: 'Casa e família' },
   },
   sample: {
     start: 'Começar',

@@ -345,6 +345,22 @@ Ordem:
 4. "Suas pegadas" (título) e "Da mais nova para a mais antiga."
 5. Cada pegada lida com a marca, a tarefa e o dia: "Sozinho, Preparar a mochila, ontem"; a de habilidade secundária termina com "meia pegada"; a não feita diz "Não feita", sem tom de erro.
 
+## 13c. As abas e o Mapa (bloco 5)
+
+- [ ] Embaixo do Meu dia: a barra lida como "Menu", com as abas "Hoje" e "Mapa"; a aberta é lida como "selecionada". Na tarefa, nos cristais e em Meu progresso a barra não aparece.
+- [ ] O botão voltar do Android no Mapa leva para o Hoje.
+
+Ordem no Mapa (/map):
+1. "Mapa" (título; adolescente: "Atlas") e "Ver em lista" (botão)
+2. A frase de abertura
+3. A lista "Mapa, 5 regiões" e, de cima para baixo, cada região **um botão**: "Organização, com lembrete, névoa parcial", com a dica "Toque para ver as pegadas". A região revelada diz "região revelada"; a que desceu de nível, "névoa leve".
+4. Com mais de 8 habilidades: "Mais 1 habilidade na lista"
+
+- [ ] A ilustração não é lida; só as regiões.
+- [ ] Adolescente: "Organização, com lembrete, nível 2 de 3", e ", voltou um nível" depois de uma queda.
+- [ ] Movimento reduzido ligado (no app ou no Android): a região que acabou de ser revelada aparece já sem névoa, sem animação.
+- [ ] Uma tarefa concluída com o mapa aberto: a névoa muda sozinha, sem o foco pular.
+
 ## 14. Fora das telas
 
 - [ ] Instalação do APK: o Android pede a câmera só quando a pessoa toca em "Ler QR code", e as notificações (Android 13 ou mais novo) só depois de "Ativar avisos". A biometria não pede permissão na hora: é usada só em "Usar biometria". Configurações > Apps > Hackathon FIAP > Permissões mostra "Câmera" e "Notificações".

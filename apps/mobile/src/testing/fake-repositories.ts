@@ -232,6 +232,7 @@ export function fakeSkillProgress(overrides: Partial<SkillProgressEntry> = {}): 
     level: 'with_reminder',
     daysPracticed: 0,
     footprints: [],
+    levelDropped: false,
     ...overrides,
   };
 }

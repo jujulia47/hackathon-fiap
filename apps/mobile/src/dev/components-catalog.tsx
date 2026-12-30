@@ -7,11 +7,15 @@ import {
   THEME_PREFERENCES,
   defaultPreferences,
   FONT_SCALE_LEVELS,
+  DAY_PERIODS,
+  type ChildMode,
+  type DayPeriod,
   type OccurrenceStatus,
   type SavedPreferences,
+  type SkillProgressEntry,
   type TaskCategory,
 } from '@hackathon/core';
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -38,6 +42,8 @@ import { TextLink } from '@/components/ui/text-link';
 import { TextField } from '@/components/ui/text-field';
 import { Toggle } from '@/components/ui/toggle';
 import { devHour, setDevHour } from '@/dev/dev-clock';
+import { mapRegions, SkillMap } from '@/features/map/components/skill-map';
+import { lastMark, MAP_TAB_MARK, subscribeToMarks } from '@/lib/perf/marks';
 import { askPermission, scheduleTestReminder } from '@/lib/reminders/notifications';
 import { devMessages } from '@/messages/dev.pt-BR';
 import { messages } from '@/messages/pt-BR';
@@ -180,6 +186,50 @@ const TABS = [
   { key: 'journal', label: messages.tabBar.tabs.journal, icon: 'journal' },
 ] as const;
 
+const MAP_MODES = ['child', 'teen'] as const;
+
+/** The map's sample: one skill per fog (dense, partial, light after a drop, revealed). */
+const SAMPLE_SKILLS: SkillProgressEntry[] = (
+  [
+    ['school', 'with_help', false],
+    ['time', 'with_reminder', false],
+    ['home', 'with_reminder', true],
+    ['organization', 'independent', false],
+  ] as const
+).map(([key, level, levelDropped]) => ({
+  skillId: `sample-${key}`,
+  key,
+  name: text.map.sampleSkills[key],
+  icon: key,
+  level,
+  levelDropped,
+  daysPracticed: 0,
+  footprints: [],
+}));
+
+/**
+ * The map in each mode and period (B5-3). Switching periods quickly shows the last one chosen: the
+ * map hook drops a load that answers late (ADR-011). Also the last time of the Mapa tab on this phone.
+ */
+function MapSection() {
+  const [mode, setMode] = useState<ChildMode>('child');
+  const [period, setPeriod] = useState<DayPeriod>('morning');
+  const lastOpen = useSyncExternalStore(subscribeToMarks, () => lastMark(MAP_TAB_MARK));
+  return (
+    <Section title={text.sections.map}>
+      <Choice label={text.map.mode} options={MAP_MODES} value={mode} nameOf={(option) => text.map.modes[option]} onChange={setMode} />
+      <Choice label={text.map.period} options={DAY_PERIODS} value={period} nameOf={(option) => text.map.periods[option]} onChange={setPeriod} />
+      <Text variant="caption" color="ink-muted">
+        {text.map.hint}
+      </Text>
+      <Text testID="map-last-open" variant="caption" color="ink-muted">
+        {text.map.lastOpen(lastOpen)}
+      </Text>
+      <SkillMap mode={mode} period={period} regions={mapRegions(SAMPLE_SKILLS).regions} />
+    </Section>
+  );
+}
+
 /** The components of the colored layer (26/12/2026), in the current period and theme. */
 function ColoredLayer() {
   const theme = useTheme();
@@ -244,6 +294,7 @@ function ColoredLayer() {
       <Section title={text.sections.tabBar}>
         <TabBar tabs={TABS} active={tab} onChange={setTab} />
       </Section>
+      <MapSection />
     </>
   );
 }

@@ -70,6 +70,7 @@
     ],
     "moduleNameMapper": {
       "^@/assets/images/banners/(.*)\\.png$": "<rootDir>/assets/images/banners/$1@2x.png",
+      "^@/assets/images/map/(.*)\\.webp$": "<rootDir>/assets/images/map/$1@2x.webp",
       "^@/assets/(.*)$": "<rootDir>/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1"
     },

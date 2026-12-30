@@ -333,7 +333,7 @@ export function MyDay({ childId, name, timeZone, mode, childModeOf }: MyDayProps
 
   const { hour } = hourAndMinute(now, timeZone);
   return (
-    <SafeAreaView testID="my-day" style={[styles.screen, { backgroundColor: theme.colors[theme.ambient.page] }]}>
+    <SafeAreaView testID="my-day" edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: theme.colors[theme.ambient.page] }]}>
       <ScrollView
         testID="my-day-scroll"
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void refresh()} />}
