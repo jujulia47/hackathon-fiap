@@ -48,6 +48,8 @@ Complementa `fase5/decisoes-de-produto.md`. Entre parênteses, o requisito que a
 | Loja | Saldo e cristais a caminho, experiências, "faltam X", extrato de ganhos e gastos |
 | Diário | Página de cada dia, carimbos, retrospectiva semanal e mensal |
 
+Hoje (B5-2), antes da aba Mapa (B5-3): **Meu progresso** (/progress) abre pelo botão de pegada ao lado dos cristais no Meu dia e vira a primeira tela da aba Mapa. Lista as habilidades ativas (ícone, nome, nível em palavras e em 3 degraus, trilha das últimas pegadas com pé/sino/mão e meia pegada menor, "4 de 5 sozinho para revelar a próxima parte do mapa" e "Faltam 2 pegadas sozinho para subir"); o toque abre o detalhe (/progress/[id]) com cada pegada e a tarefa ("Preparar a mochila · ontem · sozinho"). O adolescente vê o mesmo, mais direto, com "Praticou Organização em 5 dos 7 dias". Na web, o perfil do filho tem a seção **Habilidades** com o mesmo conteúdo, ao vivo.
+
 Telas que abrem a partir das abas: tarefa guiada (etapas, timer, voz, preciso de ajuda, concluir), modo foco (tela cheia), Eu escolho, feedback de conclusão ("+20 cristais a caminho", carimbo novo), "Vamos ajustar?" (revisão com a nota dos pais), adiar. Só no adolescente: propor tarefa, meus lembretes, "hoje não vou fazer", minha semana.
 
 ### Área do responsável no mobile (mínimo exigido pela aula)

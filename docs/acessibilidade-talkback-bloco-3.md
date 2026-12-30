@@ -320,6 +320,31 @@ No celular pareado da própria criança (não no modo "Usar como"):
 - [ ] Avisos negados: "Os avisos das tarefas estão desligados. Dá para ligar nas configurações do celular." e "Abrir configurações".
 - [ ] A notificação é lida como "Agora: Arrumar a mochila. Oi, Luísa! Quando quiser, é só tocar para abrir." (só o primeiro nome e a tarefa).
 
+## 13b. Meu progresso (bloco 5)
+
+Para chegar aqui: no Meu dia, o botão de pegada ao lado dos cristais. Vira a primeira tela da aba Mapa (B5-3).
+
+- [ ] No Meu dia, o botão é lido como "Meu progresso" (adolescente: "Progresso"), com a dica "Mostra suas habilidades e suas pegadas".
+
+Ordem:
+1. "Voltar para o Meu dia" (botão)
+2. "Meu progresso" (título) e a frase de abertura
+3. Cada habilidade, **um botão** lido inteiro: o nome, o nível ("Nível 2 de 3: com lembrete"), a trilha como resumo ("Últimas 5: 3 sozinho, 1 com lembrete, 1 não feita"), a meta ("3 de 5 sozinho para revelar a próxima parte do mapa") e o quanto falta ("Falta 1 pegada sozinho para subir"). Dica: "Ver as pegadas de Organização".
+
+- [ ] Os degraus e as pegadas sozinhas não são lidas na lista: o resumo da trilha diz tudo.
+- [ ] Já no nível mais alto: "Você já faz sozinho. Continue praticando!", sem meta.
+- [ ] Habilidade sem pegada: "Ainda sem pegadas. A primeira vem com a próxima tarefa."
+- [ ] Uma tarefa concluída com a tela aberta: a trilha e a frase mudam sozinhas, sem o foco pular.
+- [ ] Adolescente: "Progresso", "3 de 5 sozinho para o próximo nível", "Falta 1 sozinho para subir de nível" e o resumo da semana, "Praticou Organização em 5 dos 7 dias".
+
+### Detalhe da habilidade (/progress/[id])
+
+1. "Voltar para Meu progresso" (botão)
+2. O nome da habilidade (título)
+3. O nível, a meta, o quanto falta (e a semana, no adolescente), lidos juntos
+4. "Suas pegadas" (título) e "Da mais nova para a mais antiga."
+5. Cada pegada lida com a marca, a tarefa e o dia: "Sozinho, Preparar a mochila, ontem"; a de habilidade secundária termina com "meia pegada"; a não feita diz "Não feita", sem tom de erro.
+
 ## 14. Fora das telas
 
 - [ ] Instalação do APK: o Android pede a câmera só quando a pessoa toca em "Ler QR code", e as notificações (Android 13 ou mais novo) só depois de "Ativar avisos". A biometria não pede permissão na hora: é usada só em "Usar biometria". Configurações > Apps > Hackathon FIAP > Permissões mostra "Câmera" e "Notificações".

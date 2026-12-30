@@ -18,6 +18,7 @@ Supabase (Postgres). 26 tabelas em 3 grupos. Diagramas em `docs/diagramas/er-*.p
   - `suggest_release_confirmation` e `suggest_restore_confirmation` na entidade `task`.
 
   A central dos pais (`list_system_notices`) mostra essas linhas, com `details` (habilidade, nível, carimbo) e `pending` (sugestão de liberar ainda sem resposta). Os pais respondem com `accept_confirmation_release` ou `decline_confirmation_release`; a resposta conta como lida para quem respondeu.
+- **Leitura do progresso (B5-2):** `list_skill_progress(child_id, max_footprints)` devolve as habilidades ativas do filho com o nível, as últimas pegadas ativas de ocorrências encerradas (marca, peso, dia e tarefa, da mais nova para a mais antiga; 12 por padrão, de 1 a 30) e os dias praticados nos últimos 7 (para o resumo do adolescente). Lê quem pode ler os cristais do filho: ele mesmo e os responsáveis da família; os outros recebem `not_found`. `footprints` e `child_skills` estão na publicação `supabase_realtime`: o celular assina as do filho, a web as ouve pelo canal da família. O "quanto falta" é calculado no core (`skillProgress`), com as mesmas regras do nível.
 - **Carimbos por tipo:** Caminho aberto e Por conta própria têm habilidade (um por habilidade); os outros não têm (um por filho). Uma restrição (`badges_skill_by_type`) garante isso, e o único `(child_id, type, skill_id)` impede repetição. Nada apaga um carimbo: nem a correção, nem a queda de nível, nem a virada para adolescente.
 
 ## Proteções no banco (cenários de ação repetida e concorrência)
