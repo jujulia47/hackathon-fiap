@@ -16,6 +16,7 @@ export type { DatabaseClient } from './supabase/client';
 export { runQuery, toRepositoryError } from './supabase/errors';
 export { SupabaseAlertRepository } from './supabase/alerts/supabase-alert-repository';
 export { SupabaseCrystalRepository } from './supabase/crystals/supabase-crystal-repository';
+export { SupabaseSkillProgressRepository } from './supabase/skills/supabase-skill-progress-repository';
 export { SupabaseDeviceRepository } from './supabase/devices/supabase-device-repository';
 export { SupabaseFamilyLiveRepository } from './supabase/family/supabase-family-live-repository';
 export { SupabaseFamilyRepository } from './supabase/family/supabase-family-repository';

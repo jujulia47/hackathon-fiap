@@ -117,6 +117,17 @@ export {
   type Footprint,
   type LevelChange,
 } from './skills/gamification';
+export {
+  countsTowards,
+  skillProgress,
+  trailCount,
+  windowOf,
+  type SkillProgressEntry,
+  type SkillProgressRepository,
+  type SkillProgressSummary,
+  type TrailCount,
+  type TrailFootprint,
+} from './skills/skill-progress';
 export { occurrenceDatesBetween, type TaskSchedule, type TaskStatus } from './tasks/recurrence';
 export { AVATAR_COLORS, firstFreeAvatarColor, isAvatarColor, type AvatarColor } from './profiles/avatar-colors';
 export { initials } from './profiles/initials';

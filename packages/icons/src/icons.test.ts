@@ -1,10 +1,10 @@
-import { TASK_CATEGORIES } from '@hackathon/core';
+import { DEFAULT_SKILLS, TASK_CATEGORIES } from '@hackathon/core';
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { CATEGORY_ICONS, ICONS, TASK_ICON_KEYS, isTaskIconKey, taskIconName } from '@hackathon/icons';
+import { CATEGORY_ICONS, ICONS, MARK_ICONS, SKILL_ICONS, TASK_ICON_KEYS, isTaskIconKey, skillIconName, taskIconName } from '@hackathon/icons';
 
 const GENERATOR = fileURLToPath(new URL('../scripts/generate.mjs', import.meta.url));
 const SOURCE_DIR = fileURLToPath(new URL('../../../design/ilustracoes/icones/', import.meta.url));
@@ -51,5 +51,22 @@ describe('task icons', () => {
     expect(isTaskIconKey('constructor')).toBe(false);
     expect(taskIconName({ icon: 'constructor', category: 'leisure' })).toBe(CATEGORY_ICONS.leisure);
     expect(taskIconName({ icon: 'rocket', category: 'school' })).toBe('book');
+  });
+
+  it('every default skill (its icon is its key) draws its own icon', () => {
+    expect(Object.keys(SKILL_ICONS).sort()).toEqual(DEFAULT_SKILLS.map((skill) => skill.key).sort());
+    for (const { key } of DEFAULT_SKILLS) expect(ICONS[skillIconName(key)]).toBeDefined();
+    expect(skillIconName('organization')).toBe('backpack');
+  });
+
+  it("a family's own skill with a task icon draws it; anything else draws the star", () => {
+    expect(skillIconName('plant')).toBe('plant');
+    expect(skillIconName('rocket')).toBe('star');
+    expect(skillIconName('constructor')).toBe('star');
+  });
+
+  it('the marks: foot, bell and hand, each its own icon', () => {
+    expect(MARK_ICONS).toEqual({ independent: 'footprint', reminded: 'bell', helped: 'hand' });
+    for (const icon of Object.values(MARK_ICONS)) expect(ICONS[icon]).toBeDefined();
   });
 });

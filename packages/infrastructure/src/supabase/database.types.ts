@@ -1235,6 +1235,11 @@ isOneToOne: false
               "amount": number,"author_kind": string,"author_name": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["ledger_kind"],"linked_id": string,"occurrence_id": string,"reason": string,"reverses_id": string,"task_title": string
             }[]
                            },
+"list_skill_progress":
+{ Args: { "child_id": string,"max_footprints"?: number }; Returns: {
+              "days_practiced": number,"footprints": Json,"icon": string,"level": Database["public"]['Enums']["skill_level"],"level_changed_at": string,"name": string,"skill_id": string,"skill_key": string
+            }[]
+                           },
 "list_system_notices":
 { Args: { "max_count"?: number }; Returns: {
               "action": string,"actor_id": string,"actor_name": string,"child_id": string,"created_at": string,"details": Json,"entity": string,"entity_id": string,"id": string,"pending": boolean,"read": boolean,"scheduled_at": string,"seq": number,"task_id": string,"task_title": string

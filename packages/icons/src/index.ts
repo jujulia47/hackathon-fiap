@@ -7,3 +7,4 @@ export {
   taskIconName,
   type TaskIconKey,
 } from './task-icons';
+export { MARK_ICONS, SKILL_ICONS, skillIconName, type SkillIconKey } from './skill-icons';
